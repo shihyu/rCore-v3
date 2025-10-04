@@ -1,0 +1,992 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="練習" href="5exercise.html"><link rel="prev" title="實現批處理操作系統" href="3batch-system.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>實現特權級的切換 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" checked="" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 current has-children current-page"><a class="current reference internal" href="#">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" checked="" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter2/4trap-handling.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="term-trap-handle">
+<span id="id1"></span><h1>實現特權級的切換<a class="headerlink" href="#term-trap-handle" title="Link to this heading">¶</a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<section id="id2">
+<h2>本節導讀<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>由於處理器具有硬件級的特權級機制，應用程序在用戶態特權級運行時，是無法直接通過函數調用訪問處於內核態特權級的批處理操作系統內核中的函數。但應用程序又需要得到操作系統提供的服務，所以應用程序與操作系統需要通過某種合作機制完成特權級之間的切換，使得用戶態應用程序可以得到內核態操作系統函數的服務。本節將講解在 RISC-V 64 處理器提供的 U/S 特權級下，批處理操作系統和應用程序如何相互配合，完成特權級切換的。</p>
+</section>
+<section id="risc-v">
+<h2>RISC-V特權級切換<a class="headerlink" href="#risc-v" title="Link to this heading">¶</a></h2>
+<section id="id3">
+<h3>特權級切換的起因<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<p>我們知道，批處理操作系統被設計為運行在內核態特權級（RISC-V 的 S 模式），這是作為 SEE（Supervisor Execution Environment）的 RustSBI 所保證的。而應用程序被設計為運行在用戶態特權級（RISC-V 的 U 模式），被操作系統為核心的執行環境監管起來。在本章中，這個應用程序的執行環境即是由“鄧式魚” 批處理操作系統提供的 AEE（Application Execution Environment) 。批處理操作系統為了建立好應用程序的執行環境，需要在執行應用程序之前進行一些初始化工作，並監控應用程序的執行，具體體現在：</p>
+<ul class="simple">
+<li><p>當啟動應用程序的時候，需要初始化應用程序的用戶態上下文，並能切換到用戶態執行應用程序；</p></li>
+<li><p>當應用程序發起系統調用（即發出 Trap）之後，需要到批處理操作系統中進行處理；</p></li>
+<li><p>當應用程序執行出錯的時候，需要到批處理操作系統中殺死該應用並加載運行下一個應用；</p></li>
+<li><p>當應用程序執行結束的時候，需要到批處理操作系統中加載運行下一個應用（實際上也是通過系統調用 <code class="docutils literal notranslate"><span class="pre">sys_exit</span></code> 來實現的）。</p></li>
+</ul>
+<p>這些處理都涉及到特權級切換，因此需要應用程序、操作系統和硬件一起協同，完成特權級切換機制。</p>
+</section>
+<section id="id4">
+<h3>特權級切換相關的控制狀態寄存器<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p>當從一般意義上討論 RISC-V 架構的 Trap 機制時，通常需要注意兩點：</p>
+<ul class="simple">
+<li><p>在觸發 Trap 之前 CPU 運行在哪個特權級；</p></li>
+<li><p>CPU 需要切換到哪個特權級來處理該 Trap ，並在處理完成之後返回原特權級。</p></li>
+</ul>
+<p>但本章中我們僅考慮如下流程：當 CPU 在用戶態特權級（ RISC-V 的 U 模式）運行應用程序，執行到 Trap，切換到內核態特權級（ RISC-V的S 模式），批處理操作系統的對應代碼響應 Trap，並執行系統調用服務，處理完畢後，從內核態返回到用戶態應用程序繼續執行後續指令。</p>
+<p id="term-s-mod-csr">在 RISC-V 架構中，關於 Trap 有一條重要的規則：在 Trap 前的特權級不會高於 Trap 後的特權級。因此如果觸發 Trap 之後切換到 S 特權級（下稱 Trap 到 S），說明 Trap 發生之前 CPU 只能運行在 S/U 特權級。但無論如何，只要是 Trap 到 S 特權級，操作系統就會使用 S 特權級中與 Trap 相關的 <strong>控制狀態寄存器</strong> (CSR, Control and Status Register) 來輔助 Trap 處理。我們在編寫運行在 S 特權級的批處理操作系統中的 Trap 處理相關代碼的時候，就需要使用如下所示的 S 模式的 CSR 寄存器。</p>
+<div class="table-wrapper colwidths-given docutils container" id="id12">
+<table class="docutils align-center" id="id12">
+<caption><span class="caption-text">進入 S 特權級 Trap 的相關 CSR</span><a class="headerlink" href="#id12" title="Link to this table">¶</a></caption>
+<colgroup>
+<col style="width: 23.1%" />
+<col style="width: 76.9%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>CSR 名</p></th>
+<th class="head"><p>該 CSR 與 Trap 相關的功能</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>sstatus</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SPP</span></code> 等字段給出 Trap 發生之前 CPU 處在哪個特權級（S/U）等信息</p></td>
+</tr>
+<tr class="row-odd"><td><p>sepc</p></td>
+<td><p>當 Trap 是一個異常的時候，記錄 Trap 發生之前執行的最後一條指令的地址</p></td>
+</tr>
+<tr class="row-even"><td><p>scause</p></td>
+<td><p>描述 Trap 的原因</p></td>
+</tr>
+<tr class="row-odd"><td><p>stval</p></td>
+<td><p>給出 Trap 附加信息</p></td>
+</tr>
+<tr class="row-even"><td><p>stvec</p></td>
+<td><p>控制 Trap 處理代碼的入口地址</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>S模式下最重要的 sstatus 寄存器</strong></p>
+<p>注意 <code class="docutils literal notranslate"><span class="pre">sstatus</span></code> 是 S 特權級最重要的 CSR，可以從多個方面控制 S 特權級的 CPU 行為和執行狀態。</p>
+</div>
+</section>
+<section id="id5">
+<h3>特權級切換<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
+<p>當執行一條 Trap 類指令（如 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 時），CPU 發現觸發了一個異常並需要進行特殊處理，這涉及到 <a class="reference internal" href="../chapter0/3os-hw-abstract.html#term-ee-switch"><span class="std std-ref">執行環境切換</span></a> 。具體而言，用戶態執行環境中的應用程序通過 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 指令向內核態執行環境中的操作系統請求某項服務功能，那麼處理器和操作系統會完成到內核態執行環境的切換，並在操作系統完成服務後，再次切換回用戶態執行環境，然後應用程序會緊接著 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 指令的後一條指令位置處繼續執行，參考 <a class="reference internal" href="1rv-privilege.html#environment-call-flow"><span class="std std-ref">圖示</span></a> 。</p>
+<p>應用程序被切換回來之後需要從發出系統調用請求的執行位置恢復應用程序上下文並繼續執行，這需要在切換前後維持應用程序的上下文保持不變。應用程序的上下文包括通用寄存器和棧兩個主要部分。由於 CPU 在不同特權級下共享一套通用寄存器，所以在運行操作系統的 Trap 處理過程中，操作系統也會用到這些寄存器，這會改變應用程序的上下文。因此，與函數調用需要保存函數調用上下文/活動記錄一樣，在執行操作系統的 Trap 處理過程（會修改通用寄存器）之前，我們需要在某個地方（某內存塊或內核的棧）保存這些寄存器並在 Trap 處理結束後恢復這些寄存器。</p>
+<p>除了通用寄存器之外還有一些可能在處理 Trap 過程中會被修改的 CSR，比如 CPU 所在的特權級。我們要保證它們的變化在我們的預期之內。比如，對於特權級轉換而言，應該是 Trap 之前在 U 特權級，處理 Trap 的時候在 S 特權級，返回之後又需要回到 U 特權級。而對於棧問題則相對簡單，只要兩個應用程序執行過程中用來記錄執行歷史的棧所對應的內存區域不相交，就不會產生令我們頭痛的覆蓋問題或數據破壞問題，也就無需進行保存/恢復。</p>
+<p>特權級切換的具體過程一部分由硬件直接完成，另一部分則需要由操作系統來實現。</p>
+</section>
+</section>
+<section id="trap-hw-mechanism">
+<span id="id6"></span><h2>特權級切換的硬件控制機制<a class="headerlink" href="#trap-hw-mechanism" title="Link to this heading">¶</a></h2>
+<p>當 CPU 執行完一條指令（如 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> ）並準備從用戶特權級 陷入（ <code class="docutils literal notranslate"><span class="pre">Trap</span></code> ）到 S 特權級的時候，硬件會自動完成如下這些事情：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sstatus</span></code> 的 <code class="docutils literal notranslate"><span class="pre">SPP</span></code> 字段會被修改為 CPU 當前的特權級（U/S）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sepc</span></code> 會被修改為被中斷或觸發異常的指令的地址。如 CPU 執行 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 指令會觸發異常，則 <code class="docutils literal notranslate"><span class="pre">sepc</span></code> 會被設置為 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 指令的地址。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scause/stval</span></code> 分別會被修改成這次 Trap 的原因以及相關的附加信息。</p></li>
+<li><p>CPU 會跳轉到 <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 所設置的 Trap 處理入口地址，並將當前特權級設置為 S ，然後從Trap 處理入口地址處開始執行。</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>stvec 相關細節</strong></p>
+<p>在 RV64 中， <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 是一個 64 位的 CSR，在中斷使能的情況下，保存了中斷處理的入口地址。它有兩個字段：</p>
+<ul class="simple">
+<li><p>MODE 位於 [1:0]，長度為 2 bits；</p></li>
+<li><p>BASE 位於 [63:2]，長度為 62 bits。</p></li>
+</ul>
+<p>當 MODE 字段為 0 的時候， <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 被設置為 Direct 模式，此時進入 S 模式的 Trap 無論原因如何，處理 Trap 的入口地址都是 <code class="docutils literal notranslate"><span class="pre">BASE&lt;&lt;2</span></code> ， CPU 會跳轉到這個地方進行異常處理。本書中我們只會將 <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 設置為 Direct 模式。而 <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 還可以被設置為 Vectored 模式，有興趣的同學可以自行參考 RISC-V 指令集特權級規範。</p>
+</div>
+<p>而當 CPU 完成 Trap 處理準備返回的時候，需要通過一條 S 特權級的特權指令 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 來完成，這一條指令具體完成以下功能：</p>
+<ul class="simple">
+<li><p>CPU 會將當前的特權級按照 <code class="docutils literal notranslate"><span class="pre">sstatus</span></code> 的 <code class="docutils literal notranslate"><span class="pre">SPP</span></code> 字段設置為 U 或者 S ；</p></li>
+<li><p>CPU 會跳轉到 <code class="docutils literal notranslate"><span class="pre">sepc</span></code> 寄存器指向的那條指令，然後繼續執行。</p></li>
+</ul>
+<p>這些基本上都是硬件不得不完成的事情，還有一些剩下的收尾工作可以都交給軟件，讓操作系統能有更大的靈活性。</p>
+</section>
+<section id="id7">
+<h2>用戶棧與內核棧<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
+<p>在 Trap 觸發的一瞬間， CPU 就會切換到 S 特權級並跳轉到 <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 所指示的位置。但是在正式進入 S 特權級的 Trap 處理之前，上面
+提到過我們必須保存原控制流的寄存器狀態，這一般通過內核棧來保存。注意，我們需要用專門為操作系統準備的內核棧，而不是應用程序運行時用到的用戶棧。</p>
+<p>使用兩個不同的棧主要是為了安全性：如果兩個控制流（即應用程序的控制流和內核的控制流）使用同一個棧，在返回之後應用程序就能讀到 Trap 控制流的歷史信息，比如內核一些函數的地址，這樣會帶來安全隱患。於是，我們要做的是，在批處理操作系統中添加一段彙編代碼，實現從用戶棧切換到內核棧，並在內核棧上保存應用程序控制流的寄存器狀態。不過需要注意的是，在沒有啟用虛擬內存的情況下，用戶態代碼依然可以通過物理地址訪問整個內存空間，包括內核棧區域。</p>
+<p>我們聲明兩個類型 <code class="docutils literal notranslate"><span class="pre">KernelStack</span></code> 和 <code class="docutils literal notranslate"><span class="pre">UserStack</span></code> 分別表示內核棧和用戶棧，它們都只是字節數組的簡單包裝：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/batch.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">const</span><span class="w"> </span><span class="n">USER_STACK_SIZE</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4096</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="linenos"> 4</span><span class="k">const</span><span class="w"> </span><span class="n">KERNEL_STACK_SIZE</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4096</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="cp">#[repr(align(4096))]</span>
+<span class="linenos"> 7</span><span class="k">struct</span><span class="w"> </span><span class="nc">KernelStack</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="n">KERNEL_STACK_SIZE</span><span class="p">],</span>
+<span class="linenos"> 9</span><span class="p">}</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="cp">#[repr(align(4096))]</span>
+<span class="linenos">12</span><span class="k">struct</span><span class="w"> </span><span class="nc">UserStack</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">13</span><span class="w">    </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="n">USER_STACK_SIZE</span><span class="p">],</span>
+<span class="linenos">14</span><span class="p">}</span>
+<span class="linenos">15</span>
+<span class="linenos">16</span><span class="k">static</span><span class="w"> </span><span class="n">KERNEL_STACK</span><span class="p">:</span><span class="w"> </span><span class="nc">KernelStack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">KernelStack</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">KERNEL_STACK_SIZE</span><span class="p">]</span><span class="w"> </span><span class="p">};</span>
+<span class="linenos">17</span><span class="k">static</span><span class="w"> </span><span class="n">USER_STACK</span><span class="p">:</span><span class="w"> </span><span class="nc">UserStack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">UserStack</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">USER_STACK_SIZE</span><span class="p">]</span><span class="w"> </span><span class="p">};</span>
+</pre></div>
+</div>
+<p>常數 <code class="docutils literal notranslate"><span class="pre">USER_STACK_SIZE</span></code> 和 <code class="docutils literal notranslate"><span class="pre">KERNEL_STACK_SIZE</span></code> 指出用戶棧和內核棧的大小分別為 <span class="math notranslate nohighlight">\(8\text{KiB}\)</span> 。兩個類型是以全局變量的形式實例化在批處理操作系統的 <code class="docutils literal notranslate"><span class="pre">.bss</span></code> 段中的。</p>
+<p>我們為兩個類型實現了 <code class="docutils literal notranslate"><span class="pre">get_sp</span></code> 方法來獲取棧頂地址。由於在 RISC-V 中棧是向下增長的，我們只需返回包裹的數組的結尾地址，以用戶棧類型 <code class="docutils literal notranslate"><span class="pre">UserStack</span></code> 為例：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="k">impl</span><span class="w"> </span><span class="n">UserStack</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">2</span><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">get_sp</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">3</span><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">data</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">USER_STACK_SIZE</span>
+<span class="linenos">4</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">5</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>於是換棧是非常簡單的，只需將 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 寄存器的值修改為 <code class="docutils literal notranslate"><span class="pre">get_sp</span></code> 的返回值即可。</p>
+<p id="term-trap-context">接下來是Trap上下文（即數據結構 <code class="docutils literal notranslate"><span class="pre">TrapContext</span></code> ），類似前面提到的函數調用上下文，即在 Trap 發生時需要保存的物理資源內容，並將其一起放在一個名為 <code class="docutils literal notranslate"><span class="pre">TrapContext</span></code> 的類型中，定義如下：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// os/src/trap/context.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="cp">#[repr(C)]</span>
+<span class="linenos">4</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">TrapContext</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">5</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">usize</span><span class="p">;</span><span class="w"> </span><span class="mi">32</span><span class="p">],</span>
+<span class="linenos">6</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">sstatus</span><span class="p">:</span><span class="w"> </span><span class="nc">Sstatus</span><span class="p">,</span>
+<span class="linenos">7</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">sepc</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos">8</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>可以看到裡面包含所有的通用寄存器 <code class="docutils literal notranslate"><span class="pre">x0~x31</span></code> ，還有 <code class="docutils literal notranslate"><span class="pre">sstatus</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sepc</span></code> 。那麼為什麼需要保存它們呢？</p>
+<ul class="simple">
+<li><p>對於通用寄存器而言，兩條控制流（應用程序控制流和內核控制流）運行在不同的特權級，所屬的軟件也可能由不同的編程語言編寫，雖然在 Trap 控制流中只是會執行 Trap 處理相關的代碼，但依然可能直接或間接調用很多模塊，因此很難甚至不可能找出哪些寄存器無需保存。既然如此我們就只能全部保存了。但這裡也有一些例外，如 <code class="docutils literal notranslate"><span class="pre">x0</span></code> 被硬編碼為 0 ，它自然不會有變化；還有 <code class="docutils literal notranslate"><span class="pre">tp(x4)</span></code> 寄存器，除非我們手動出於一些特殊用途使用它，否則一般也不會被用到。雖然它們無需保存，但我們仍然在 <code class="docutils literal notranslate"><span class="pre">TrapContext</span></code> 中為它們預留空間，主要是為了後續的實現方便。</p></li>
+<li><p>對於 CSR 而言，我們知道進入 Trap 的時候，硬件會立即覆蓋掉 <code class="docutils literal notranslate"><span class="pre">scause/stval/sstatus/sepc</span></code> 的全部或是其中一部分。<code class="docutils literal notranslate"><span class="pre">scause/stval</span></code> 的情況是：它總是在 Trap 處理的第一時間就被使用或者是在其他地方保存下來了，因此它沒有被修改並造成不良影響的風險。而對於 <code class="docutils literal notranslate"><span class="pre">sstatus/sepc</span></code> 而言，它們會在 Trap 處理的全程有意義（在 Trap 控制流最後 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 的時候還用到了它們），而且確實會出現 Trap 嵌套的情況使得它們的值被覆蓋掉。所以我們需要將它們也一起保存下來，並在 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 之前恢復原樣。</p></li>
+</ul>
+</section>
+<section id="trap">
+<h2>Trap 管理<a class="headerlink" href="#trap" title="Link to this heading">¶</a></h2>
+<p>特權級切換的核心是對Trap的管理。這主要涉及到如下一些內容：</p>
+<ul class="simple">
+<li><p>應用程序通過 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 進入到內核狀態時，操作系統保存被打斷的應用程序的 Trap 上下文；</p></li>
+<li><p>操作系統根據Trap相關的CSR寄存器內容，完成系統調用服務的分發與處理；</p></li>
+<li><p>操作系統完成系統調用服務後，需要恢復被打斷的應用程序的Trap 上下文，並通 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 讓應用程序繼續執行。</p></li>
+</ul>
+<p>接下來我們具體介紹上述內容。</p>
+<section id="id8">
+<h3>Trap 上下文的保存與恢復<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
+<p>首先是具體實現 Trap 上下文保存和恢復的彙編代碼。</p>
+<p id="trap-context-save-restore">在批處理操作系統初始化的時候，我們需要修改 <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 寄存器來指向正確的 Trap 處理入口點。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/trap/mod.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="fm">global_asm!</span><span class="p">(</span><span class="fm">include_str!</span><span class="p">(</span><span class="s">&quot;trap.S&quot;</span><span class="p">));</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">init</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">__alltraps</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="n">stvec</span><span class="p">::</span><span class="n">write</span><span class="p">(</span><span class="n">__alltraps</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">TrapMode</span><span class="p">::</span><span class="n">Direct</span><span class="p">);</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">10</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡我們引入了一個外部符號 <code class="docutils literal notranslate"><span class="pre">__alltraps</span></code> ，並將 <code class="docutils literal notranslate"><span class="pre">stvec</span></code> 設置為 Direct 模式指向它的地址。我們在 <code class="docutils literal notranslate"><span class="pre">os/src/trap/trap.S</span></code> 中實現 Trap 上下文保存/恢復的彙編代碼，分別用外部符號 <code class="docutils literal notranslate"><span class="pre">__alltraps</span></code> 和 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 標記為函數，並通過 <code class="docutils literal notranslate"><span class="pre">global_asm!</span></code> 宏將 <code class="docutils literal notranslate"><span class="pre">trap.S</span></code> 這段彙編代碼插入進來。</p>
+<p>Trap 處理的總體流程如下：首先通過 <code class="docutils literal notranslate"><span class="pre">__alltraps</span></code> 將 Trap 上下文保存在內核棧上，然後跳轉到使用 Rust 編寫的 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 函數完成 Trap 分發及處理。當 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 返回之後，使用 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 從保存在內核棧上的 Trap 上下文恢復寄存器。最後通過一條 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 指令回到應用程序執行。</p>
+<p>首先是保存 Trap 上下文的 <code class="docutils literal notranslate"><span class="pre">__alltraps</span></code> 的實現：</p>
+<div class="highlight-riscv notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c"># os/src/trap/trap.S</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="nf">.macro</span><span class="w"> </span><span class="nb">SAVE_GP</span><span class="w"> </span><span class="ni">n</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="nd">sd</span><span class="w"> </span>x\<span class="ni">n</span>,<span class="w"> </span>\<span class="ni">n</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos"> 5</span><span class="nf">.endm</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="nf">.align</span><span class="w"> </span><span class="m">2</span>
+<span class="linenos"> 8</span><span class="nb">__alltraps:</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="nd">csrrw</span><span class="w"> </span><span class="na">sp</span>,<span class="w"> </span><span class="no">sscratch</span>,<span class="w"> </span><span class="na">sp</span>
+<span class="linenos">10</span><span class="w">    </span><span class="c"># now sp-&gt;kernel stack, sscratch-&gt;user stack</span>
+<span class="linenos">11</span><span class="w">    </span><span class="c"># allocate a TrapContext on kernel stack</span>
+<span class="linenos">12</span><span class="w">    </span><span class="nd">addi</span><span class="w"> </span><span class="na">sp</span>,<span class="w"> </span><span class="na">sp</span>,<span class="w"> </span>-<span class="m">34</span>*<span class="m">8</span>
+<span class="linenos">13</span><span class="w">    </span><span class="c"># save general-purpose registers</span>
+<span class="linenos">14</span><span class="w">    </span><span class="nd">sd</span><span class="w"> </span><span class="na">x1</span>,<span class="w"> </span><span class="m">1</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">15</span><span class="w">    </span><span class="c"># skip sp(x2), we will save it later</span>
+<span class="linenos">16</span><span class="w">    </span><span class="nd">sd</span><span class="w"> </span><span class="na">x3</span>,<span class="w"> </span><span class="m">3</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">17</span><span class="w">    </span><span class="c"># skip tp(x4), application does not use it</span>
+<span class="linenos">18</span><span class="w">    </span><span class="c"># save x5~x31</span>
+<span class="linenos">19</span><span class="w">    </span><span class="nf">.set</span><span class="w"> </span><span class="ni">n</span>,<span class="w"> </span><span class="m">5</span>
+<span class="linenos">20</span><span class="w">    </span><span class="nf">.rept</span><span class="w"> </span><span class="m">27</span>
+<span class="linenos">21</span><span class="w">        </span><span class="nb">SAVE_GP</span><span class="w"> </span>%<span class="ni">n</span>
+<span class="linenos">22</span><span class="w">        </span><span class="nf">.set</span><span class="w"> </span><span class="ni">n</span>,<span class="w"> </span><span class="ni">n</span>+<span class="m">1</span>
+<span class="linenos">23</span><span class="w">    </span><span class="nf">.endr</span>
+<span class="linenos">24</span><span class="w">    </span><span class="c"># we can use t0/t1/t2 freely, because they were saved on kernel stack</span>
+<span class="linenos">25</span><span class="w">    </span><span class="nd">csrr</span><span class="w"> </span><span class="na">t0</span>,<span class="w"> </span><span class="no">sstatus</span>
+<span class="linenos">26</span><span class="w">    </span><span class="nd">csrr</span><span class="w"> </span><span class="na">t1</span>,<span class="w"> </span><span class="no">sepc</span>
+<span class="linenos">27</span><span class="w">    </span><span class="nd">sd</span><span class="w"> </span><span class="na">t0</span>,<span class="w"> </span><span class="m">32</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">28</span><span class="w">    </span><span class="nd">sd</span><span class="w"> </span><span class="na">t1</span>,<span class="w"> </span><span class="m">33</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">29</span><span class="w">    </span><span class="c"># read user stack from sscratch and save it on the kernel stack</span>
+<span class="linenos">30</span><span class="w">    </span><span class="nd">csrr</span><span class="w"> </span><span class="na">t2</span>,<span class="w"> </span><span class="no">sscratch</span>
+<span class="linenos">31</span><span class="w">    </span><span class="nd">sd</span><span class="w"> </span><span class="na">t2</span>,<span class="w"> </span><span class="m">2</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">32</span><span class="w">    </span><span class="c"># set input argument of trap_handler(cx: &amp;mut TrapContext)</span>
+<span class="linenos">33</span><span class="w">    </span><span class="nd">mv</span><span class="w"> </span><span class="na">a0</span>,<span class="w"> </span><span class="na">sp</span>
+<span class="linenos">34</span><span class="w">    </span><span class="nd">call</span><span class="w"> </span><span class="nb">trap_handler</span>
+</pre></div>
+</div>
+<ul>
+<li><p>第 7 行我們使用 <code class="docutils literal notranslate"><span class="pre">.align</span></code> 將 <code class="docutils literal notranslate"><span class="pre">__alltraps</span></code> 的地址 4 字節對齊，這是 RISC-V 特權級規範的要求；</p></li>
+<li><p>第 9 行的 <code class="docutils literal notranslate"><span class="pre">csrrw</span></code> 原型是 <span class="math notranslate nohighlight">\(\text{csrrw rd, csr, rs}\)</span> 可以將 CSR 當前的值讀到通用寄存器 <span class="math notranslate nohighlight">\(\text{rd}\)</span> 中，然後將通用寄存器 <span class="math notranslate nohighlight">\(\text{rs}\)</span> 的值寫入該 CSR 。因此這裡起到的是交換 sscratch 和 sp 的效果。在這一行之前 sp 指向用戶棧， sscratch 指向內核棧（原因稍後說明），現在 sp 指向內核棧， sscratch 指向用戶棧。</p></li>
+<li><p>第 12 行，我們準備在內核棧上保存 Trap 上下文，於是預先分配 <span class="math notranslate nohighlight">\(34\times 8\)</span> 字節的棧幀，這裡改動的是 sp ，說明確實是在內核棧上。</p></li>
+<li><p>第 13~24 行，保存 Trap 上下文的通用寄存器 x0~x31，跳過 x0 和 tp(x4)，原因之前已經說明。我們在這裡也不保存 sp(x2)，因為我們要基於它來找到每個寄存器應該被保存到的正確的位置。實際上，在棧幀分配之後，我們可用於保存 Trap 上下文的地址區間為 <span class="math notranslate nohighlight">\([\text{sp},\text{sp}+8\times34)\)</span> ，按照  <code class="docutils literal notranslate"><span class="pre">TrapContext</span></code> 結構體的內存佈局，基於內核棧的位置（sp所指地址）來從低地址到高地址分別按順序放置 x0~x31這些通用寄存器，最後是 sstatus 和 sepc 。因此通用寄存器 xn 應該被保存在地址區間 <span class="math notranslate nohighlight">\([\text{sp}+8n,\text{sp}+8(n+1))\)</span> 。</p>
+<p>為了簡化代碼，x5~x31 這 27 個通用寄存器我們通過類似循環的 <code class="docutils literal notranslate"><span class="pre">.rept</span></code> 每次使用 <code class="docutils literal notranslate"><span class="pre">SAVE_GP</span></code> 宏來保存，其實質是相同的。注意我們需要在 <code class="docutils literal notranslate"><span class="pre">trap.S</span></code> 開頭加上 <code class="docutils literal notranslate"><span class="pre">.altmacro</span></code> 才能正常使用 <code class="docutils literal notranslate"><span class="pre">.rept</span></code> 命令。</p>
+</li>
+<li><p>第 25~28 行，我們將 CSR sstatus 和 sepc 的值分別讀到寄存器 t0 和 t1 中然後保存到內核棧對應的位置上。指令 <span class="math notranslate nohighlight">\(\text{csrr rd, csr}\)</span>  的功能就是將 CSR 的值讀到寄存器 <span class="math notranslate nohighlight">\(\text{rd}\)</span> 中。這裡我們不用擔心 t0 和 t1 被覆蓋，因為它們剛剛已經被保存了。</p></li>
+<li><p>第 30~31 行專門處理 sp 的問題。首先將 sscratch 的值讀到寄存器 t2 並保存到內核棧上，注意： sscratch 的值是進入 Trap 之前的 sp 的值，指向用戶棧。而現在的 sp 則指向內核棧。</p></li>
+<li><p>第 33 行令 <span class="math notranslate nohighlight">\(\text{a}_0\leftarrow\text{sp}\)</span>，讓寄存器 a0 指向內核棧的棧指針也就是我們剛剛保存的 Trap 上下文的地址，這是由於我們接下來要調用 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 進行 Trap 處理，它的第一個參數 <code class="docutils literal notranslate"><span class="pre">cx</span></code> 由調用規範要從 a0 中獲取。而 Trap 處理函數 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 需要 Trap 上下文的原因在於：它需要知道其中某些寄存器的值，比如在系統調用的時候應用程序傳過來的 syscall ID 和對應參數。我們不能直接使用這些寄存器現在的值，因為它們可能已經被修改了，因此要去內核棧上找已經被保存下來的值。</p></li>
+</ul>
+<div class="admonition note" id="term-atomic-instruction">
+<p class="admonition-title">备注</p>
+<p><strong>CSR 相關原子指令</strong></p>
+<p>RISC-V 中讀寫 CSR 的指令是一類能不會被打斷地完成多個讀寫操作的指令。這種不會被打斷地完成多個操作的指令被稱為 <strong>原子指令</strong> (Atomic Instruction)。這裡的 <strong>原子</strong> 的含義是“不可分割的最小個體”，也就是說指令的多個操作要麼都不完成，要麼全部完成，而不會處於某種中間狀態。</p>
+<p>另外，RISC-V 架構中常規的數據處理和訪存類指令只能操作通用寄存器而不能操作 CSR 。因此，當想要對 CSR 進行操作時，需要先使用讀取 CSR 的指令將 CSR 讀到一個通用寄存器中，而後操作該通用寄存器，最後再使用寫入 CSR 的指令將該通用寄存器的值寫入到 CSR 中。</p>
+</div>
+<p>當 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 返回之後會從調用 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 的下一條指令開始執行，也就是從棧上的 Trap 上下文恢復的 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> ：</p>
+<div class="highlight-riscv notranslate" id="code-restore"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c"># os/src/trap/trap.S</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="nf">.macro</span><span class="w"> </span><span class="nb">LOAD_GP</span><span class="w"> </span><span class="ni">n</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="nd">ld</span><span class="w"> </span>x\<span class="ni">n</span>,<span class="w"> </span>\<span class="ni">n</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos"> 5</span><span class="nf">.endm</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="nb">__restore:</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="c"># case1: start running app by __restore</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="c"># case2: back to U after handling trap</span>
+<span class="linenos">10</span><span class="w">    </span><span class="nd">mv</span><span class="w"> </span><span class="na">sp</span>,<span class="w"> </span><span class="na">a0</span>
+<span class="linenos">11</span><span class="w">    </span><span class="c"># now sp-&gt;kernel stack(after allocated), sscratch-&gt;user stack</span>
+<span class="linenos">12</span><span class="w">    </span><span class="c"># restore sstatus/sepc</span>
+<span class="linenos">13</span><span class="w">    </span><span class="nd">ld</span><span class="w"> </span><span class="na">t0</span>,<span class="w"> </span><span class="m">32</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">14</span><span class="w">    </span><span class="nd">ld</span><span class="w"> </span><span class="na">t1</span>,<span class="w"> </span><span class="m">33</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">15</span><span class="w">    </span><span class="nd">ld</span><span class="w"> </span><span class="na">t2</span>,<span class="w"> </span><span class="m">2</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">16</span><span class="w">    </span><span class="nd">csrw</span><span class="w"> </span><span class="no">sstatus</span>,<span class="w"> </span><span class="na">t0</span>
+<span class="linenos">17</span><span class="w">    </span><span class="nd">csrw</span><span class="w"> </span><span class="no">sepc</span>,<span class="w"> </span><span class="na">t1</span>
+<span class="linenos">18</span><span class="w">    </span><span class="nd">csrw</span><span class="w"> </span><span class="no">sscratch</span>,<span class="w"> </span><span class="na">t2</span>
+<span class="linenos">19</span><span class="w">    </span><span class="c"># restore general-purpuse registers except sp/tp</span>
+<span class="linenos">20</span><span class="w">    </span><span class="nd">ld</span><span class="w"> </span><span class="na">x1</span>,<span class="w"> </span><span class="m">1</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">21</span><span class="w">    </span><span class="nd">ld</span><span class="w"> </span><span class="na">x3</span>,<span class="w"> </span><span class="m">3</span>*<span class="m">8</span>(<span class="na">sp</span>)
+<span class="linenos">22</span><span class="w">    </span><span class="nf">.set</span><span class="w"> </span><span class="ni">n</span>,<span class="w"> </span><span class="m">5</span>
+<span class="linenos">23</span><span class="w">    </span><span class="nf">.rept</span><span class="w"> </span><span class="m">27</span>
+<span class="linenos">24</span><span class="w">        </span><span class="nb">LOAD_GP</span><span class="w"> </span>%<span class="ni">n</span>
+<span class="linenos">25</span><span class="w">        </span><span class="nf">.set</span><span class="w"> </span><span class="ni">n</span>,<span class="w"> </span><span class="ni">n</span>+<span class="m">1</span>
+<span class="linenos">26</span><span class="w">    </span><span class="nf">.endr</span>
+<span class="linenos">27</span><span class="w">    </span><span class="c"># release TrapContext on kernel stack</span>
+<span class="linenos">28</span><span class="w">    </span><span class="nd">addi</span><span class="w"> </span><span class="na">sp</span>,<span class="w"> </span><span class="na">sp</span>,<span class="w"> </span><span class="m">34</span>*<span class="m">8</span>
+<span class="linenos">29</span><span class="w">    </span><span class="c"># now sp-&gt;kernel stack, sscratch-&gt;user stack</span>
+<span class="linenos">30</span><span class="w">    </span><span class="nd">csrrw</span><span class="w"> </span><span class="na">sp</span>,<span class="w"> </span><span class="no">sscratch</span>,<span class="w"> </span><span class="na">sp</span>
+<span class="linenos">31</span><span class="w">    </span><span class="nd">sret</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>第 10 行比較奇怪我們暫且不管，假設它從未發生，那麼 sp 仍然指向內核棧的棧頂。</p></li>
+<li><p>第 13~26 行負責從內核棧頂的 Trap 上下文恢復通用寄存器和 CSR 。注意我們要先恢復 CSR 再恢復通用寄存器，這樣我們使用的三個臨時寄存器才能被正確恢復。</p></li>
+<li><p>在第 28 行之前，sp 指向保存了 Trap 上下文之後的內核棧棧頂， sscratch 指向用戶棧棧頂。我們在第 28 行在內核棧上回收 Trap 上下文所佔用的內存，迴歸進入 Trap 之前的內核棧棧頂。第 30 行，再次交換 sscratch 和 sp，現在 sp 重新指向用戶棧棧頂，sscratch 也依然保存進入 Trap 之前的狀態並指向內核棧棧頂。</p></li>
+<li><p>在應用程序控制流狀態被還原之後，第 31 行我們使用 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 指令回到 U 特權級繼續運行應用程序控制流。</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>sscratch CSR 的用途</strong></p>
+<p>在特權級切換的時候，我們需要將 Trap 上下文保存在內核棧上，因此需要一個寄存器暫存內核棧地址，並以它作為基地址指針來依次保存 Trap 上下文的內容。但是所有的通用寄存器都不能夠用作基地址指針，因為它們都需要被保存，如果覆蓋掉它們，就會影響後續應用控制流的執行。</p>
+<p>事實上我們缺少了一個重要的中轉寄存器，而 <code class="docutils literal notranslate"><span class="pre">sscratch</span></code> CSR 正是為此而生。從上面的彙編代碼中可以看出，在保存 Trap 上下文的時候，它起到了兩個作用：首先是保存了內核棧的地址，其次它可作為一箇中轉站讓 <code class="docutils literal notranslate"><span class="pre">sp</span></code> （目前指向的用戶棧的地址）的值可以暫時保存在 <code class="docutils literal notranslate"><span class="pre">sscratch</span></code> 。這樣僅需一條 <code class="docutils literal notranslate"><span class="pre">csrrw</span>&#160; <span class="pre">sp,</span> <span class="pre">sscratch,</span> <span class="pre">sp</span></code> 指令（交換對 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sscratch</span></code> 兩個寄存器內容）就完成了從用戶棧到內核棧的切換，這是一種極其精巧的實現。</p>
+</div>
+</section>
+<section id="id9">
+<h3>Trap 分發與處理<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h3>
+<p>Trap 在使用 Rust 實現的 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 函數中完成分發和處理：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/trap/mod.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="cp">#[no_mangle]</span>
+<span class="linenos"> 4</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">trap_handler</span><span class="p">(</span><span class="n">cx</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">TrapContext</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">TrapContext</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">scause</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scause</span><span class="p">::</span><span class="n">read</span><span class="p">();</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">stval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stval</span><span class="p">::</span><span class="n">read</span><span class="p">();</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">scause</span><span class="p">.</span><span class="n">cause</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="n">Trap</span><span class="p">::</span><span class="n">Exception</span><span class="p">(</span><span class="n">Exception</span><span class="p">::</span><span class="n">UserEnvCall</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">            </span><span class="n">cx</span><span class="p">.</span><span class="n">sepc</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">10</span><span class="w">            </span><span class="n">cx</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">syscall</span><span class="p">(</span><span class="n">cx</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">17</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="n">cx</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">10</span><span class="p">],</span><span class="w"> </span><span class="n">cx</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">11</span><span class="p">],</span><span class="w"> </span><span class="n">cx</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">12</span><span class="p">]])</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="linenos">11</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">12</span><span class="w">        </span><span class="n">Trap</span><span class="p">::</span><span class="n">Exception</span><span class="p">(</span><span class="n">Exception</span><span class="p">::</span><span class="n">StoreFault</span><span class="p">)</span><span class="w"> </span><span class="o">|</span>
+<span class="linenos">13</span><span class="w">        </span><span class="n">Trap</span><span class="p">::</span><span class="n">Exception</span><span class="p">(</span><span class="n">Exception</span><span class="p">::</span><span class="n">StorePageFault</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">14</span><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;[kernel] PageFault in application, kernel killed it.&quot;</span><span class="p">);</span>
+<span class="linenos">15</span><span class="w">            </span><span class="n">run_next_app</span><span class="p">();</span>
+<span class="linenos">16</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">17</span><span class="w">        </span><span class="n">Trap</span><span class="p">::</span><span class="n">Exception</span><span class="p">(</span><span class="n">Exception</span><span class="p">::</span><span class="n">IllegalInstruction</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">18</span><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;[kernel] IllegalInstruction in application, kernel killed it.&quot;</span><span class="p">);</span>
+<span class="linenos">19</span><span class="w">            </span><span class="n">run_next_app</span><span class="p">();</span>
+<span class="linenos">20</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">21</span><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">22</span><span class="w">            </span><span class="fm">panic!</span><span class="p">(</span><span class="s">&quot;Unsupported trap {:?}, stval = {:#x}!&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">scause</span><span class="p">.</span><span class="n">cause</span><span class="p">(),</span><span class="w"> </span><span class="n">stval</span><span class="p">);</span>
+<span class="linenos">23</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">24</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">25</span><span class="w">    </span><span class="n">cx</span>
+<span class="linenos">26</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul>
+<li><p>第 4 行聲明返回值為 <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">TrapContext</span></code> 並在第 25 行實際將傳入的Trap 上下文 <code class="docutils literal notranslate"><span class="pre">cx</span></code> 原樣返回，因此在 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 的時候 <code class="docutils literal notranslate"><span class="pre">a0</span></code> 寄存器在調用 <code class="docutils literal notranslate"><span class="pre">trap_handler</span></code> 前後並沒有發生變化，仍然指向分配 Trap 上下文之後的內核棧棧頂，和此時 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 的值相同，這裡的 <span class="math notranslate nohighlight">\(\text{sp}\leftarrow\text{a}_0\)</span> 並不會有問題；</p></li>
+<li><p>第 7 行根據 <code class="docutils literal notranslate"><span class="pre">scause</span></code> 寄存器所保存的 Trap 的原因進行分發處理。這裡我們無需手動操作這些 CSR ，而是使用 Rust 的 riscv 庫來更加方便的做這些事情。要引入 riscv 庫，我們需要：</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># os/Cargo.toml</span>
+
+<span class="k">[dependencies]</span>
+<span class="n">riscv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;https://github.com/rcore-os/riscv&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;inline-asm&quot;</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+</li>
+<li><p>第 8~11 行，發現觸發 Trap 的原因是來自 U 特權級的 Environment Call，也就是系統調用。這裡我們首先修改保存在內核棧上的 Trap 上下文裡面 sepc，讓其增加 4。這是因為我們知道這是一個由 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 指令觸發的系統調用，在進入 Trap 的時候，硬件會將 sepc 設置為這條 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 指令所在的地址（因為它是進入 Trap 之前最後一條執行的指令）。而在 Trap 返回之後，我們希望應用程序控制流從 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 的下一條指令開始執行。因此我們只需修改 Trap 上下文裡面的 sepc，讓它增加 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 指令的碼長，也即 4 字節。這樣在 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 的時候 sepc 在恢復之後就會指向 <code class="docutils literal notranslate"><span class="pre">ecall</span></code> 的下一條指令，並在 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 之後從那裡開始執行。</p>
+<p>用來保存系統調用返回值的 a0 寄存器也會同樣發生變化。我們從 Trap 上下文取出作為 syscall ID 的 a7 和系統調用的三個參數 a0~a2 傳給 <code class="docutils literal notranslate"><span class="pre">syscall</span></code> 函數並獲取返回值。 <code class="docutils literal notranslate"><span class="pre">syscall</span></code> 函數是在 <code class="docutils literal notranslate"><span class="pre">syscall</span></code> 子模塊中實現的。 這段代碼是處理正常系統調用的控制邏輯。</p>
+</li>
+<li><p>第 12~20 行，分別處理應用程序出現訪存錯誤和非法指令錯誤的情形。此時需要打印錯誤信息並調用 <code class="docutils literal notranslate"><span class="pre">run_next_app</span></code> 直接切換並運行下一個應用程序。</p></li>
+<li><p>第 21 行開始，當遇到目前還不支持的 Trap 類型的時候，“鄧式魚” 批處理操作系統整個 panic 報錯退出。</p></li>
+</ul>
+</section>
+<section id="id10">
+<h3>實現系統調用功能<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
+<p>對於系統調用而言， <code class="docutils literal notranslate"><span class="pre">syscall</span></code> 函數並不會實際處理系統調用，而只是根據 syscall ID 分發到具體的處理函數：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// os/src/syscall/mod.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">syscall</span><span class="p">(</span><span class="n">syscall_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">usize</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">4</span><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">syscall_id</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">5</span><span class="w">        </span><span class="n">SYSCALL_WRITE</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sys_write</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span>
+<span class="linenos">6</span><span class="w">        </span><span class="n">SYSCALL_EXIT</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sys_exit</span><span class="p">(</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">i32</span><span class="p">),</span>
+<span class="linenos">7</span><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="fm">panic!</span><span class="p">(</span><span class="s">&quot;Unsupported syscall_id: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">syscall_id</span><span class="p">),</span>
+<span class="linenos">8</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">9</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡我們會將傳進來的參數 <code class="docutils literal notranslate"><span class="pre">args</span></code> 轉化成能夠被具體的系統調用處理函數接受的類型。它們的實現都非常簡單：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/syscall/fs.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">const</span><span class="w"> </span><span class="n">FD_STDOUT</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_write</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="n">FD_STDOUT</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">slice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="linenos"> 9</span><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="n">slice</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">10</span><span class="w">            </span><span class="fm">print!</span><span class="p">(</span><span class="s">&quot;{}&quot;</span><span class="p">,</span><span class="w"> </span><span class="kt">str</span><span class="p">);</span>
+<span class="linenos">11</span><span class="w">            </span><span class="n">len</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">isize</span>
+<span class="linenos">12</span><span class="w">        </span><span class="p">},</span>
+<span class="linenos">13</span><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">14</span><span class="w">            </span><span class="fm">panic!</span><span class="p">(</span><span class="s">&quot;Unsupported fd in sys_write!&quot;</span><span class="p">);</span>
+<span class="linenos">15</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">16</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">17</span><span class="p">}</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span><span class="c1">// os/src/syscall/process.rs</span>
+<span class="linenos">20</span>
+<span class="linenos">21</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_exit</span><span class="p">(</span><span class="n">xstate</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">22</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;[kernel] Application exited with code {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">xstate</span><span class="p">);</span>
+<span class="linenos">23</span><span class="w">    </span><span class="n">run_next_app</span><span class="p">()</span>
+<span class="linenos">24</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sys_write</span></code> 我們將傳入的位於應用程序內的緩衝區的開始地址和長度轉化為一個字符串 <code class="docutils literal notranslate"><span class="pre">&amp;str</span></code> ，然後使用批處理操作系統已經實現的 <code class="docutils literal notranslate"><span class="pre">print!</span></code> 宏打印出來。注意這裡我們並沒有檢查傳入參數的安全性，即使會在出錯嚴重的時候 panic，還是會存在安全隱患。這裡我們出於實現方便暫且不做修補。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sys_exit</span></code> 打印退出的應用程序的返回值並同樣調用 <code class="docutils literal notranslate"><span class="pre">run_next_app</span></code> 切換到下一個應用程序。</p></li>
+</ul>
+</section>
+</section>
+<section id="ch2-app-execution">
+<span id="id11"></span><h2>執行應用程序<a class="headerlink" href="#ch2-app-execution" title="Link to this heading">¶</a></h2>
+<p>當批處理操作系統初始化完成，或者是某個應用程序運行結束或出錯的時候，我們要調用 <code class="docutils literal notranslate"><span class="pre">run_next_app</span></code> 函數切換到下一個應用程序。此時 CPU 運行在 S 特權級，而它希望能夠切換到 U 特權級。在 RISC-V 架構中，唯一一種能夠使得 CPU 特權級下降的方法就是執行 Trap 返回的特權指令，如 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 、<code class="docutils literal notranslate"><span class="pre">mret</span></code> 等。事實上，在從操作系統內核返回到運行應用程序之前，要完成如下這些工作：</p>
+<ul class="simple">
+<li><p>構造應用程序開始執行所需的 Trap 上下文；</p></li>
+<li><p>通過 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 函數，從剛構造的 Trap 上下文中，恢復應用程序執行的部分寄存器；</p></li>
+<li><p>設置 <code class="docutils literal notranslate"><span class="pre">sepc</span></code> CSR的內容為應用程序入口點 <code class="docutils literal notranslate"><span class="pre">0x80400000</span></code>；</p></li>
+<li><p>切換 <code class="docutils literal notranslate"><span class="pre">scratch</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 寄存器，設置 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 指向應用程序用戶棧；</p></li>
+<li><p>執行 <code class="docutils literal notranslate"><span class="pre">sret</span></code> 從 S 特權級切換到 U 特權級。</p></li>
+</ul>
+<p>它們可以通過複用 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 的代碼來更容易的實現上述工作。我們只需要在內核棧上壓入一個為啟動應用程序而特殊構造的 Trap 上下文，再通過 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 函數，就能讓這些寄存器到達啟動應用程序所需要的上下文狀態。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/trap/context.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">impl</span><span class="w"> </span><span class="n">TrapContext</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">set_sp</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">sp</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sp</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">app_init_context</span><span class="p">(</span><span class="n">entry</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">sp</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">sstatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sstatus</span><span class="p">::</span><span class="n">read</span><span class="p">();</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="n">sstatus</span><span class="p">.</span><span class="n">set_spp</span><span class="p">(</span><span class="n">SPP</span><span class="p">::</span><span class="n">User</span><span class="p">);</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">cx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">            </span><span class="n">x</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="mi">32</span><span class="p">],</span>
+<span class="linenos">10</span><span class="w">            </span><span class="n">sstatus</span><span class="p">,</span>
+<span class="linenos">11</span><span class="w">            </span><span class="n">sepc</span><span class="p">:</span><span class="w"> </span><span class="nc">entry</span><span class="p">,</span>
+<span class="linenos">12</span><span class="w">        </span><span class="p">};</span>
+<span class="linenos">13</span><span class="w">        </span><span class="n">cx</span><span class="p">.</span><span class="n">set_sp</span><span class="p">(</span><span class="n">sp</span><span class="p">);</span>
+<span class="linenos">14</span><span class="w">        </span><span class="n">cx</span>
+<span class="linenos">15</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">16</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>為 <code class="docutils literal notranslate"><span class="pre">TrapContext</span></code> 實現 <code class="docutils literal notranslate"><span class="pre">app_init_context</span></code> 方法，修改其中的 sepc 寄存器為應用程序入口點 <code class="docutils literal notranslate"><span class="pre">entry</span></code>， sp 寄存器為我們設定的一個棧指針，並將 sstatus 寄存器的 <code class="docutils literal notranslate"><span class="pre">SPP</span></code> 字段設置為 User 。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">run_next_app</span></code> 函數中我們能夠看到：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/batch.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">run_next_app</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">app_manager</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">APP_MANAGER</span><span class="p">.</span><span class="n">exclusive_access</span><span class="p">();</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">current_app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app_manager</span><span class="p">.</span><span class="n">get_current_app</span><span class="p">();</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="n">app_manager</span><span class="p">.</span><span class="n">load_app</span><span class="p">(</span><span class="n">current_app</span><span class="p">);</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="n">app_manager</span><span class="p">.</span><span class="n">move_to_next_app</span><span class="p">();</span>
+<span class="linenos">10</span><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">app_manager</span><span class="p">);</span>
+<span class="linenos">11</span><span class="w">    </span><span class="c1">// before this we have to drop local variables related to resources manually</span>
+<span class="linenos">12</span><span class="w">    </span><span class="c1">// and release the resources</span>
+<span class="linenos">13</span><span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">__restore</span><span class="p">(</span><span class="n">cx_addr</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="hll"><span class="linenos">14</span><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">15</span><span class="w">        </span><span class="n">__restore</span><span class="p">(</span><span class="n">KERNEL_STACK</span><span class="p">.</span><span class="n">push_context</span><span class="p">(</span>
+</span><span class="hll"><span class="linenos">16</span><span class="w">            </span><span class="n">TrapContext</span><span class="p">::</span><span class="n">app_init_context</span><span class="p">(</span><span class="n">APP_BASE_ADDRESS</span><span class="p">,</span><span class="w"> </span><span class="n">USER_STACK</span><span class="p">.</span><span class="n">get_sp</span><span class="p">())</span>
+</span><span class="hll"><span class="linenos">17</span><span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+</span><span class="hll"><span class="linenos">18</span><span class="w">    </span><span class="p">}</span>
+</span><span class="linenos">19</span><span class="w">    </span><span class="fm">panic!</span><span class="p">(</span><span class="s">&quot;Unreachable in batch::run_current_app!&quot;</span><span class="p">);</span>
+<span class="linenos">20</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>在高亮行所做的事情是在內核棧上壓入一個 Trap 上下文，其 <code class="docutils literal notranslate"><span class="pre">sepc</span></code> 是應用程序入口地址 <code class="docutils literal notranslate"><span class="pre">0x80400000</span></code> ，其 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 寄存器指向用戶棧，其 <code class="docutils literal notranslate"><span class="pre">sstatus</span></code> 的 <code class="docutils literal notranslate"><span class="pre">SPP</span></code> 字段被設置為 User 。<code class="docutils literal notranslate"><span class="pre">push_context</span></code> 的返回值是內核棧壓入 Trap 上下文之後的棧頂，它會被作為 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 的參數（回看 <a class="reference internal" href="#code-restore"><span class="std std-ref">__restore 代碼</span></a> ，這時我們可以理解為何 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 函數的起始部分會完成 <span class="math notranslate nohighlight">\(\text{sp}\leftarrow\text{a}_0\)</span> ），這使得在 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 函數中 <code class="docutils literal notranslate"><span class="pre">sp</span></code> 仍然可以指向內核棧的棧頂。這之後，就和執行一次普通的 <code class="docutils literal notranslate"><span class="pre">__restore</span></code> 函數調用一樣了。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>有興趣的同學可以思考： sscratch 是何時被設置為內核棧頂的？</p>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="5exercise.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">練習</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="3batch-system.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">實現批處理操作系統</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">實現特權級的切換</a><ul>
+<li><a class="reference internal" href="#id2">本節導讀</a></li>
+<li><a class="reference internal" href="#risc-v">RISC-V特權級切換</a><ul>
+<li><a class="reference internal" href="#id3">特權級切換的起因</a></li>
+<li><a class="reference internal" href="#id4">特權級切換相關的控制狀態寄存器</a></li>
+<li><a class="reference internal" href="#id5">特權級切換</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#trap-hw-mechanism">特權級切換的硬件控制機制</a></li>
+<li><a class="reference internal" href="#id7">用戶棧與內核棧</a></li>
+<li><a class="reference internal" href="#trap">Trap 管理</a><ul>
+<li><a class="reference internal" href="#id8">Trap 上下文的保存與恢復</a></li>
+<li><a class="reference internal" href="#id9">Trap 分發與處理</a></li>
+<li><a class="reference internal" href="#id10">實現系統調用功能</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ch2-app-execution">執行應用程序</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

@@ -1,0 +1,931 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="併發中的問題" href="5concurrency-problem.html"><link rel="prev" title="信號量機制" href="3semaphore.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>條件變量機制 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" checked="" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter8/4condition-variable.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="id1">
+<h1>條件變量機制<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h1>
+<section id="id2">
+<h2>本節導讀<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>到目前為止，我們已經瞭解了操作系統提供的互斥鎖和信號量兩種同步原語。它們可以用來實現各種同步互斥需求，但是它們比較複雜（特別是信號量），對於程序員的要求較高。如果使用不當，就有可能導致效率低下或者產生競態條件、死鎖或一些不可預測的情況。為了簡化編程，避免錯誤，計算機科學家針對某些情況設計了一種抽象層級較高、更易於使用的同步原語，這就是本節要介紹的條件變量機制。</p>
+</section>
+<section id="id3">
+<h2>條件變量的背景<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<p id="link-condsync-problem">首先來看我們需要解決的一類一種同步互斥問題。在信號量一節中提到的 <a class="reference internal" href="3semaphore.html#link-cond-sync"><span class="std std-ref">條件同步問題</span></a> 的基礎上，有的時候我們還需要基於共享資源的狀態進行同步。如下面的例子所示：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">A</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="linenos"> 2</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">first</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos"> 5</span><span class="p">}</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">second</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">      </span><span class="c1">// 忙等直到 A==1</span>
+<span class="linenos">10</span><span class="w">    </span><span class="p">};</span>
+<span class="linenos">11</span><span class="w">    </span><span class="c1">//繼續執行相關事務</span>
+<span class="linenos">12</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>其中，全局變量 <code class="docutils literal notranslate"><span class="pre">A</span></code> 初始值為 0。假設兩個線程併發運行，分別執行 <code class="docutils literal notranslate"><span class="pre">first</span></code> 和 <code class="docutils literal notranslate"><span class="pre">second</span></code> 函數，那麼這裡的同步需求是第二個線程必須等待第一個線程將 <code class="docutils literal notranslate"><span class="pre">A</span></code> 修改成 1 之後再繼續執行。</p>
+<p>如何實現這種同步需求呢？首先需要注意到全局變量 <code class="docutils literal notranslate"><span class="pre">A</span></code> 是一種共享資源，需要用互斥鎖保護它的併發訪問：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">first</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 2</span><span class="w">    </span><span class="n">mutex_lock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos"> 3</span><span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos"> 6</span><span class="p">}</span>
+<span class="linenos"> 7</span>
+<span class="linenos"> 8</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">second</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="n">mutex_lock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">10</span><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">11</span><span class="w">    </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">12</span><span class="w">    </span><span class="c1">//繼續執行相關事務</span>
+<span class="linenos">13</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>然而，這種實現並不正確。假設執行 <code class="docutils literal notranslate"><span class="pre">second</span></code> 的線程先拿到鎖，那麼它需要等到執行 <code class="docutils literal notranslate"><span class="pre">first</span></code> 的線程將 <code class="docutils literal notranslate"><span class="pre">A</span></code> 改成 1 之後才能退出忙等並釋放鎖。然而，由於線程 <code class="docutils literal notranslate"><span class="pre">second</span></code> 一開始就拿著鎖也不會釋放，線程 <code class="docutils literal notranslate"><span class="pre">first</span></code> 無法拿到鎖並修改 <code class="docutils literal notranslate"><span class="pre">A</span></code> 。這樣，實際上構成了死鎖，線程 <code class="docutils literal notranslate"><span class="pre">first</span></code> 可能被阻塞，而線程 <code class="docutils literal notranslate"><span class="pre">second</span></code> 一直在忙等，兩個線程無法做任何有意義的事情。</p>
+<p>為了解決這個問題，我們需要修改 <code class="docutils literal notranslate"><span class="pre">second</span></code> 中忙等時鎖的使用方式：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">second</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">mutex_lock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">//繼續執行相關事務</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>在這種實現中，我們對忙等循環中的每一次對 <code class="docutils literal notranslate"><span class="pre">A</span></code> 的讀取獨立加鎖。這樣的話，當 <code class="docutils literal notranslate"><span class="pre">second</span></code> 線程發現 <code class="docutils literal notranslate"><span class="pre">first</span></code> 還沒有對 <code class="docutils literal notranslate"><span class="pre">A</span></code> 進行修改的時候，就可以先將鎖釋放讓 <code class="docutils literal notranslate"><span class="pre">first</span></code> 可以進行修改。這種實現是正確的，但是基於忙等會浪費大量 CPU 資源和產生不必要的上下文切換。於是，我們可以利用基於阻塞機制的信號量進一步進行改造：</p>
+<div class="highlight-rust notranslate" id="link-condsync-sem"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/condsync_sem.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">first</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="n">mutex_lock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="hll"><span class="linenos"> 6</span><span class="w">    </span><span class="n">semaphore_up</span><span class="p">(</span><span class="n">SEM_ID</span><span class="p">);</span>
+</span><span class="linenos"> 7</span><span class="w">    </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos"> 9</span><span class="p">}</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">second</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">13</span><span class="w">        </span><span class="n">mutex_lock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">14</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">15</span><span class="w">            </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="hll"><span class="linenos">16</span><span class="w">            </span><span class="n">semaphore_down</span><span class="p">(</span><span class="n">SEM_ID</span><span class="p">);</span>
+</span><span class="linenos">17</span><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">18</span><span class="w">            </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">19</span><span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="linenos">20</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">21</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">22</span><span class="w">    </span><span class="c1">//繼續執行相關事務</span>
+<span class="linenos">23</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>按照使用信號量解決條件同步問題的通用做法，我們創建一個 <span class="math notranslate nohighlight">\(N=0\)</span> 的信號量，其 ID 為 <code class="docutils literal notranslate"><span class="pre">SEM_ID</span></code> 。在線程 <code class="docutils literal notranslate"><span class="pre">first</span></code> 成功修改 <code class="docutils literal notranslate"><span class="pre">A</span></code> 之後，進行 <code class="docutils literal notranslate"><span class="pre">SEM_ID</span></code> 的 up 操作喚醒線程 <code class="docutils literal notranslate"><span class="pre">second</span></code> ；而在線程 <code class="docutils literal notranslate"><span class="pre">second</span></code> 發現 <code class="docutils literal notranslate"><span class="pre">A</span></code> 為 0，也即線程 <code class="docutils literal notranslate"><span class="pre">first</span></code> 還沒有完成修改的時候，會進行 <code class="docutils literal notranslate"><span class="pre">SEM_ID</span></code> 的 down 操作進入阻塞狀態。這樣的話，在線程 <code class="docutils literal notranslate"><span class="pre">first</span></code> 喚醒它之前，操作系統都不會調度到它。</p>
+<p>上面的實現中有一個非常重要的細節：請同學思考， <code class="docutils literal notranslate"><span class="pre">second</span></code> 函數中第 15 行解鎖和第 16 行信號量的 down 操作可以交換順序嗎？顯然是不能的。如果這樣做的話，假設 <code class="docutils literal notranslate"><span class="pre">second</span></code> 先拿到鎖，它發現 <code class="docutils literal notranslate"><span class="pre">A</span></code> 為 0 就會進行信號量的 down 操作在拿著鎖的情況下進入阻塞。這將會導致什麼問題？如果想要線程 <code class="docutils literal notranslate"><span class="pre">second</span></code> 被喚醒，就需要線程 <code class="docutils literal notranslate"><span class="pre">first</span></code> 修改 <code class="docutils literal notranslate"><span class="pre">A</span></code> 並進行信號量 up 操作，然而前提條件是線程 <code class="docutils literal notranslate"><span class="pre">first</span></code> 能拿到鎖。這是做不到的，因為線程 <code class="docutils literal notranslate"><span class="pre">second</span></code> 已經拿著鎖進入阻塞狀態了，在被喚醒之前都不會將鎖釋放。於是兩個線程都會進入阻塞狀態，再一次構成了死鎖。可見，這種 <strong>帶著鎖進入阻塞的情形是我們需要特別小心的</strong> 。</p>
+<p>從上面的例子可以看出，互斥鎖和信號量能實現很多功能，但是它們對於程序員的要求較高，一旦使用不當就很容易出現難以調試的死鎖問題。對於這種比較複雜的同步互斥問題，就可以用本節介紹的條件變量來解決。</p>
+</section>
+<section id="id4">
+<h2>管程與條件變量<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<p>我們再回顧一下我們需要解決的一類同步互斥問題：首先，線程間共享一些資源，於是必須使用互斥鎖對這些資源進行保護，確保同一時間最多隻有一個線程在資源的臨界區內；其次，我們還希望能夠高效且靈活地支持線程間的條件同步。這應該基於阻塞機制實現：即線程在條件未滿足時將自身阻塞，之後另一個線程執行到了某階段之後，發現條件已經滿足，於是將之前阻塞的線程喚醒。 <a class="reference internal" href="#link-condsync-sem"><span class="std std-ref">剛剛</span></a> ，我們用信號量與互斥鎖的組合解決了這一問題，但是這並不是一種通用的解決方案，而是有侷限性的：</p>
+<ul class="simple">
+<li><p>信號量本質上是一個整數，它不足以描述所有類型的等待條件/事件；</p></li>
+<li><p>在使用信號量的時候需要特別小心。比如，up 和 down 操作必須配對使用。而且在和互斥鎖組合使用的時候需要注意操作順序，不然容易導致死鎖。</p></li>
+</ul>
+<p id="term-monitor">針對這種情況，Brinch Hansen（1973）和 Hoare（1974）結合操作系統和 Concurrent Pascal 編程語言，提出了一種高級同步原語，稱為 <strong>管程</strong> (Monitor)。管程是一個由過程（Procedures，是 Pascal 語言中的術語，等同於我們今天所說的函數）、共享變量及數據結構等組成的一個集合，體現了面向對象思想。編程語言負責提供管程的底層機制，程序員則可以根據需求設計自己的管程，包括自定義管程中的過程和共享資源。在管程幫助下，線程可以更加方便、安全、高效地進行協作：線程只需調用管程中的過程即可，過程會對管程中線程間的共享資源進行操作。需要注意的是，管程中的共享資源不允許直接訪問，而是隻能通過管程中的過程間接訪問，這是在編程語言層面對共享資源的一種保護，與 C++/Java 等語言中類的私有成員類似。</p>
+<p>下面這段代碼是 <a class="reference external" href="https://en.wikipedia.org/wiki/Concurrent_Pascal#Example">使用 Concurrent Pascal 語言編寫的管程示例的一部分</a> ：</p>
+<div class="highlight-pascal notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">type</span>
+<span class="linenos"> 2</span><span class="w">    </span><span class="n">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Monitor</span>
+<span class="linenos"> 3</span><span class="w">        </span><span class="cm">{ 管程數據成員定義 }</span>
+<span class="linenos"> 4</span><span class="w">        </span><span class="k">var</span>
+<span class="linenos"> 5</span><span class="w">            </span><span class="cm">{ 共享資源 }</span>
+<span class="linenos"> 6</span><span class="w">            </span><span class="n">saved</span><span class="o">:</span><span class="w"> </span><span class="kt">Integer</span><span class="o">;</span>
+<span class="linenos"> 7</span><span class="w">            </span><span class="n">full</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Boolean</span><span class="o">;</span>
+<span class="linenos"> 8</span><span class="w">            </span><span class="cm">{ 條件變量 }</span>
+<span class="linenos"> 9</span><span class="w">            </span><span class="n">fullq</span><span class="o">,</span><span class="w"> </span><span class="n">emptyq</span><span class="o">:</span><span class="w"> </span><span class="n">Queue</span><span class="o">;</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="w">        </span><span class="cm">{ 管程過程定義 }</span>
+<span class="linenos">12</span><span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="nf">entry</span><span class="w"> </span><span class="n">put</span><span class="p">(</span><span class="n">item</span><span class="o">:</span><span class="w"> </span><span class="kt">Integer</span><span class="p">)</span><span class="o">;</span>
+<span class="linenos">13</span><span class="w">        </span><span class="k">begin</span>
+<span class="linenos">14</span><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">full</span><span class="w"> </span><span class="k">then</span>
+<span class="linenos">15</span><span class="w">                </span><span class="cm">{ 條件不滿足，阻塞當前線程 }</span>
+<span class="linenos">16</span><span class="w">                </span><span class="n">delay</span><span class="p">(</span><span class="n">fullq</span><span class="p">)</span><span class="o">;</span>
+<span class="linenos">17</span><span class="w">            </span><span class="n">saved</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">item</span><span class="o">;</span>
+<span class="linenos">18</span><span class="w">            </span><span class="n">full</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">true</span><span class="o">;</span>
+<span class="linenos">19</span><span class="w">            </span><span class="cm">{ 條件已經滿足，喚醒其他線程 }</span>
+<span class="linenos">20</span><span class="w">            </span><span class="k">continue</span><span class="p">(</span><span class="n">emptyq</span><span class="p">)</span><span class="o">;</span>
+<span class="linenos">21</span><span class="w">        </span><span class="k">end</span><span class="o">;</span>
+</pre></div>
+</div>
+<p>那麼，管程是如何滿足互斥訪問和條件同步這兩個要求的呢？</p>
+<ul class="simple">
+<li><p><strong>互斥訪問</strong> ：區別於 Pascal 語言中的一般過程，管程中的過程使用 <code class="docutils literal notranslate"><span class="pre">entry</span></code> 關鍵字（見第 12 行）描述。編程語言保證同一時刻最多隻有一個活躍線程在執行管程中的過程，這保證了線程併發調用管程過程的時候能保證管程中共享資源的互斥訪問。管程是編程語言的組成部分，編譯器知道其特殊性，因此可以採用與其他過程調用不同的方法來處理對管程的調用，比如編譯器可以在管程中的每個過程的入口/出口處自動加上互斥鎖的獲取/釋放操作。這一過程對程序員是透明的，降低了程序員的心智負擔，也避免了程序員誤用互斥鎖而出錯。</p></li>
+<li><p><strong>條件同步</strong> ：管程還支持線程間的條件同步機制，它也是基於阻塞等待的，因而也分成阻塞和喚醒兩部分。對於阻塞而言，第 14 行發現條件不滿足，當前線程需要等待，於是在第 16 行阻塞當前線程；對於喚醒而言，第 17~18 行的執行滿足了某些條件，隨後在第 20 行喚醒等待該條件的線程（如果存在）。</p></li>
+</ul>
+<p id="term-condition-variable">在上面的代碼片段中，阻塞和喚醒操作分別叫做 <code class="docutils literal notranslate"><span class="pre">delay</span></code> 和 <code class="docutils literal notranslate"><span class="pre">continue</span></code> （分別在第 16 和 20 行），它們都是在數據類型 <code class="docutils literal notranslate"><span class="pre">Queue</span></code> 上進行的。這裡的 <code class="docutils literal notranslate"><span class="pre">Queue</span></code> 本質上是一個阻塞隊列： <code class="docutils literal notranslate"><span class="pre">delay</span></code> 會將當前線程阻塞並加入到該阻塞隊列中；而 <code class="docutils literal notranslate"><span class="pre">continue</span></code> 會從該阻塞隊列中移除一個線程並將其喚醒。今天我們通常將這個 <code class="docutils literal notranslate"><span class="pre">Queue</span></code> 稱為 <strong>條件變量</strong> (Condition Variable) ，而將條件變量的阻塞和喚醒操作分別叫做 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 和 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 。</p>
+<a class="reference internal image-reference" href="../_images/monitor-condvar.png" id="monitor-and-condition-variable"><img alt="管程和條件變量示意圖" class="align-center" id="monitor-and-condition-variable" src="../_images/monitor-condvar.png" style="width: 535.9px; height: 294.40000000000003px;" />
+</a>
+<p>一個管程中可以有多個不同的條件變量，每個條件變量代表多線程併發執行中需要等待的一種特定的條件，並保存所有阻塞等待該條件的線程。注意條件變量與管程過程自帶的互斥鎖是如何交互的：當調用條件變量的 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 操作阻塞當前線程的時候，注意到該操作是在管程過程中，因此此時當前線程是持有鎖的。經驗告訴我們 <strong>不要在持有鎖的情況下陷入阻塞</strong> ，因此在陷入阻塞狀態之前當前線程必須先釋放鎖；當被阻塞的線程被其他線程使用 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 操作喚醒之後，需要重新獲取到鎖才能繼續執行，不然的話就無法保證管程過程的互斥訪問。因此，站在線程的視角，必須持有鎖才能調用條件變量的 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 操作阻塞自身，且 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 的功能按順序分成下述多個階段，由編程語言保證其原子性：</p>
+<ul class="simple">
+<li><p>釋放鎖；</p></li>
+<li><p>阻塞當前線程；</p></li>
+<li><p>當前線程被喚醒之後，重新獲取到鎖。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wait</span></code> 返回，當前線程成功向下執行。</p></li>
+</ul>
+<p>由於互斥鎖的存在， <code class="docutils literal notranslate"><span class="pre">signal</span></code> 操作也不只是簡單的喚醒操作。當線程 <span class="math notranslate nohighlight">\(T_1\)</span> 在執行過程（位於管程過程中）中發現某條件滿足準備喚醒線程 <span class="math notranslate nohighlight">\(T_2\)</span> 的時候，如果直接讓線程 <span class="math notranslate nohighlight">\(T_2\)</span> 繼續執行（也位於管程過程中），就會違背管程過程的互斥訪問要求。因此，問題的關鍵是，在 <span class="math notranslate nohighlight">\(T_1\)</span> 喚醒 <span class="math notranslate nohighlight">\(T_2\)</span> 的時候， <span class="math notranslate nohighlight">\(T_1\)</span> 如何處理它正持有的鎖。具體來說，根據相關線程的優先級順序，喚醒操作有這幾種語義：</p>
+<ul class="simple">
+<li><p>Hoare 語義：優先級 <span class="math notranslate nohighlight">\(T_2&gt;T_1&gt;\text{other processes}\)</span> 。也就是說，當 <span class="math notranslate nohighlight">\(T_1\)</span> 發現條件滿足之後，立即通過 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 喚醒 <span class="math notranslate nohighlight">\(T_2\)</span> 並 <strong>將鎖轉交</strong> 給 <span class="math notranslate nohighlight">\(T_2\)</span> ，這樣 <span class="math notranslate nohighlight">\(T_2\)</span> 就能立即繼續執行，而 <span class="math notranslate nohighlight">\(T_1\)</span> 則暫停執行並進入一個 <em>緊急等待隊列</em> 。當 <span class="math notranslate nohighlight">\(T_2\)</span> 退出管程過程後會將鎖交回給緊急等待隊列中的 <span class="math notranslate nohighlight">\(T_1\)</span> ，從而 <span class="math notranslate nohighlight">\(T_1\)</span> 可以繼續執行。</p></li>
+<li><p>Hansen 語義：優先級 <span class="math notranslate nohighlight">\(T_1&gt;T_2&gt;\text{other processes}\)</span> 。即 <span class="math notranslate nohighlight">\(T_1\)</span> 發現條件滿足之後，先繼續執行，直到退出管程之前再使用 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 喚醒並 <strong>將鎖轉交</strong> 給 <span class="math notranslate nohighlight">\(T_2\)</span> ，於是 <span class="math notranslate nohighlight">\(T_2\)</span> 可以繼續執行。注意在 Hansen 語義下， <code class="docutils literal notranslate"><span class="pre">signal</span></code> 必須位於管程過程末尾。</p></li>
+<li><p>Mesa 語義：優先級 <span class="math notranslate nohighlight">\(T_1&gt;T_2=\text{other processes}\)</span> 。即 <span class="math notranslate nohighlight">\(T_1\)</span> 發現條件滿足之後，就可以使用 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 喚醒 <span class="math notranslate nohighlight">\(T_2\)</span> ，但是並 <strong>不會將鎖轉交</strong> 給 <span class="math notranslate nohighlight">\(T_2\)</span> 。這意味著在 <span class="math notranslate nohighlight">\(T_1\)</span> 退出管程過程釋放鎖之後， <span class="math notranslate nohighlight">\(T_2\)</span> 還需要和其他線程競爭，直到搶到鎖之後才能繼續執行。</p></li>
+</ul>
+<p>這些優先級順序如下圖所示：</p>
+<img alt="../_images/condvar-priority.png" class="align-center" src="../_images/condvar-priority.png" />
+<p>可以看出， Hoare 和 Hansen 語義的區別在於 <span class="math notranslate nohighlight">\(T_1\)</span> 和 <span class="math notranslate nohighlight">\(T_2\)</span> 的優先級順序不同。 Hoare 語義認為被喚醒的線程應當立即執行，而 Hensen 語義則認為應該優先繼續執行當前線程。二者的相同之處在於它們都將鎖直接轉交給喚醒的線程，也就保證了 <span class="math notranslate nohighlight">\(T_2\)</span> 一定緊跟著 <span class="math notranslate nohighlight">\(T_1\)</span> 回到管程過程中，於是在 <span class="math notranslate nohighlight">\(T_2\)</span> <strong>被喚醒之後其等待的條件一定是成立的</strong> （因為 <span class="math notranslate nohighlight">\(T_1\)</span> 和 <span class="math notranslate nohighlight">\(T_2\)</span> 中間沒有其他線程），因此 <strong>沒有必要重複檢查條件是否成立就可以向下執行</strong> 。相對的， Mesa 語義中 <span class="math notranslate nohighlight">\(T_1\)</span> 就不會將鎖轉交給 <span class="math notranslate nohighlight">\(T_2\)</span> ，而是將鎖釋放讓 <span class="math notranslate nohighlight">\(T_2\)</span> 和其他同優先級的線程競爭。這樣， <span class="math notranslate nohighlight">\(T_1\)</span> 和 <span class="math notranslate nohighlight">\(T_2\)</span> 之間可能存在其他線程，這些線程的執行會影響到共享資源，以至於 <span class="math notranslate nohighlight">\(T_2\)</span> 搶到鎖繼續執行的時候，它所等待的條件又已經不成立了。所以，在 Mesa 語義下， <strong>wait 操作返回之時不見得線程等待的條件一定成立，有必要重複檢查確認之後再繼續執行</strong> 。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>條件等待應該使用 if/else 還是 while?</strong></p>
+<p>在使用 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 操作進行條件等待的時候，通常有以下兩種方式：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="c1">// 第一種方法，基於 if/else</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">condition</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">wait</span><span class="p">();</span>
+<span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+
+<span class="c1">// 第二種方法，基於 while</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">condition</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">wait</span><span class="p">();</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>如果基於 if/else 的話，其假定了 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 返回之後條件一定已經成立，於是不再做檢查直接向下執行。而基於 while 循環的話，則是無法確定 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 返回之後條件是否成立，於是將 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 包裹在一個 while 循環中重複檢查直到條件成立。</p>
+<p>根據上面的分析可以，如果條件變量是 Mesa 語義，則必須將 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 操作放在 while 循環中；如果是 Hoare/Hansen 語義，則使用 if/else 或者 while 均可。在不能確定條件變量為何種語義的情況下，應使用 while 循環，這樣保證不會出錯。</p>
+</div>
+<p>一般情況下條件變量會使用 Hansen 語義，因為它在概念上更簡單，並且更容易實現。其實除了條件變量之外，這幾種語義也作用於其他基於阻塞-喚醒機制的同步原語。例如，前兩節的互斥鎖和信號量就是基於 Hansen 語義實現的，有興趣的同學可以回顧一下。在操作系統中 Mesa 語義也比較常用。</p>
+<p>早期提出的管程是基於 Concurrent Pascal 語言來設計的，其他語言，如 C 和 Rust 等，並沒有在語言上支持這種機制。對此，我們的做法是從管程中將比較通用的同步原語——條件變量抽取出來，然後再將其和互斥鎖組合使用（手動加入加鎖/解鎖操作代替編譯器），以這種方式模擬原始的管程機制。在目前的 C 語言應用開發中，實際上也是這樣做的。</p>
+</section>
+<section id="id5">
+<h2>條件變量系統調用<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<p>於是，我們新增條件變量相關係統調用如下：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="sd">/// 功能：為當前進程新增一個條件變量。</span>
+<span class="sd">/// 返回值：假定該操作必定成功，返回創建的條件變量的 ID 。</span>
+<span class="sd">/// syscall ID : 1030</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_condvar_create</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="p">;</span>
+
+<span class="sd">/// 功能：對當前進程的指定條件變量進行 signal 操作，即</span>
+<span class="sd">/// 喚醒一個在該條件變量上阻塞的線程（如果存在）。</span>
+<span class="sd">/// 參數：condvar_id 表示要操作的條件變量的 ID 。</span>
+<span class="sd">/// 返回值：假定該操作必定成功，返回 0 。</span>
+<span class="sd">/// syscall ID : 1031</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_condvar_signal</span><span class="p">(</span><span class="n">condvar_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="p">;</span>
+
+<span class="sd">/// 功能：對當前進程的指定條件變量進行 wait 操作，分為多個階段：</span>
+<span class="sd">/// 1. 釋放當前線程持有的一把互斥鎖；</span>
+<span class="sd">/// 2. 阻塞當前線程並將其加入指定條件變量的阻塞隊列；</span>
+<span class="sd">/// 3. 直到當前線程被其他線程通過 signal 操作喚醒；</span>
+<span class="sd">/// 4. 重新獲取當前線程之前持有的鎖。</span>
+<span class="sd">/// 參數：mutex_id 表示當前線程持有的互斥鎖的 ID ，而</span>
+<span class="sd">/// condvar_id 表示要操作的條件變量的 ID 。</span>
+<span class="sd">/// 返回值：假定該操作必定成功，返回 0 。</span>
+<span class="sd">/// syscall ID : 1032</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_condvar_wait</span><span class="p">(</span><span class="n">condvar_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">mutex_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>這裡，條件變量也被視作進程內的一種資源，進程內的不同條件變量使用條件變量 ID 區分。注意 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 操作不僅需要提供條件變量的 ID ，還需要提供線程目前持有的鎖的 ID 。需要注意的是， <strong>我們內核中實現的條件變量是 Mesa 語義的</strong> 。</p>
+</section>
+<section id="id6">
+<h2>條件變量的使用方法<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h2>
+<section id="id7">
+<h3>條件同步問題<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<p>下面展示瞭如何使用條件變量解決本節開頭提到的 <a class="reference internal" href="#link-condsync-problem"><span class="std std-ref">條件同步問題</span></a> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/condsync_condvar.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">const</span><span class="w"> </span><span class="n">CONDVAR_ID</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="linenos"> 4</span><span class="k">const</span><span class="w"> </span><span class="n">MUTEX_ID</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">first</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;First work, Change A --&gt; 1 and wakeup Second&quot;</span><span class="p">);</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="n">mutex_lock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">10</span><span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="hll"><span class="linenos">11</span><span class="w">    </span><span class="n">condvar_signal</span><span class="p">(</span><span class="n">CONDVAR_ID</span><span class="p">);</span>
+</span><span class="linenos">12</span><span class="w">    </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">13</span><span class="w">    </span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">14</span><span class="p">}</span>
+<span class="linenos">15</span>
+<span class="linenos">16</span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">second</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">17</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Second want to continue,but need to wait A=1&quot;</span><span class="p">);</span>
+<span class="linenos">18</span><span class="w">    </span><span class="n">mutex_lock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">19</span><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">20</span><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Second: A is {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">);</span>
+<span class="hll"><span class="linenos">21</span><span class="w">        </span><span class="n">condvar_wait</span><span class="p">(</span><span class="n">CONDVAR_ID</span><span class="p">,</span><span class="w"> </span><span class="n">MUTEX_ID</span><span class="p">);</span>
+</span><span class="linenos">22</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">23</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;A is {}, Second can work now&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">);</span>
+<span class="linenos">24</span><span class="w">    </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">25</span><span class="w">    </span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">26</span><span class="p">}</span>
+<span class="linenos">27</span>
+<span class="linenos">28</span><span class="cp">#[no_mangle]</span>
+<span class="linenos">29</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">30</span><span class="w">    </span><span class="c1">// create condvar &amp; mutex</span>
+<span class="linenos">31</span><span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">condvar_create</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">CONDVAR_ID</span><span class="p">);</span>
+<span class="linenos">32</span><span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">mutex_blocking_create</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">MUTEX_ID</span><span class="p">);</span>
+<span class="linenos">33</span><span class="w">    </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos">34</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>第 31 和 32 行我們分別創建要用到的條件變量和互斥鎖。在 <code class="docutils literal notranslate"><span class="pre">second</span></code> 中，首先有一層互斥鎖保護，然後由於條件變量是 Mesa 語義的，所以我們需要使用 while 循環進行等待，不符合條件調用 <code class="docutils literal notranslate"><span class="pre">condvar_wait</span></code> 阻塞自身的時候還要給出當前持有的互斥鎖的 ID ；在 <code class="docutils literal notranslate"><span class="pre">first</span></code> 中，最外層同樣有互斥鎖保護。在修改完成之後只需調用 <code class="docutils literal notranslate"><span class="pre">condvar_signal</span></code> 即可喚醒執行 <code class="docutils literal notranslate"><span class="pre">second</span></code> 的線程。</p>
+<p><strong>在使用條件變量的時候需要特別注意</strong> <a class="reference internal" href="3semaphore.html#term-lost-wakeup"><span class="std std-ref">喚醒丟失</span></a> <strong>問題</strong> 。也就是說和信號量不同，如果調用 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 的時候沒有任何線程在條件變量的阻塞隊列中，那麼這次 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 不會有任何效果，這次喚醒也不會被記錄下來。對於這個例子來說，我們在 <code class="docutils literal notranslate"><span class="pre">first</span></code> 中還會修改 <code class="docutils literal notranslate"><span class="pre">A</span></code> ，因此如果 <code class="docutils literal notranslate"><span class="pre">first</span></code> 先執行，即使其中的 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 沒有任何效果，之後執行 <code class="docutils literal notranslate"><span class="pre">second</span></code> 的時候也會發現條件已經滿足而不必進入阻塞。</p>
+</section>
+<section id="id8">
+<h3>同步屏障問題<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
+<p>接下來我們看一個有趣的問題。假設有 3 個線程，每個線程都執行如下 <code class="docutils literal notranslate"><span class="pre">thread_fn</span></code> 函數：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// user/src/bin/barrier_fail.rs</span>
+
+<span class="k">fn</span><span class="w"> </span><span class="nf">thread_fn</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">300</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">300</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">300</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">&quot;c&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>可以將 <code class="docutils literal notranslate"><span class="pre">thread_fn</span></code> 分成打印字符 a、打印字符 b 和打印字符 c 這三個階段。考慮這樣一種同步需求：即在階段間設置 <strong>同步屏障</strong> ，只有 <em>所有的</em> 線程都完成上一階段之後，這些線程才能夠進入下一階段。也就是說，如果有線程更早完成了一個階段，那麼它需要等待其他較慢的線程也完成這一階段才能進入下一階段。最後的執行結果應該是所有的 a 被打印出來，然後是所有的 b ，最後是所有的 c 。同學們在向下閱讀之前可以思考如何用我們學過的同步原語來實現這種同步需求。</p>
+<p>這裡給出基於互斥鎖和條件變量的一種參考實現：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/barrier_condvar.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">const</span><span class="w"> </span><span class="n">THREAD_NUM</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="k">struct</span><span class="w"> </span><span class="nc">Barrier</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="n">mutex_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="n">condvar_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="linenos"> 9</span><span class="p">}</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="k">impl</span><span class="w"> </span><span class="n">Barrier</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">13</span><span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">14</span><span class="w">            </span><span class="n">mutex_id</span><span class="p">:</span><span class="w"> </span><span class="nc">mutex_create</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos">15</span><span class="w">            </span><span class="n">condvar_id</span><span class="p">:</span><span class="w"> </span><span class="nc">condvar_create</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos">16</span><span class="w">            </span><span class="n">count</span><span class="p">:</span><span class="w"> </span><span class="nc">UnsafeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span>
+<span class="linenos">17</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">18</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">19</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">block</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">20</span><span class="w">        </span><span class="n">mutex_lock</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">mutex_id</span><span class="p">);</span>
+<span class="linenos">21</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">count</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
+<span class="linenos">22</span><span class="w">        </span><span class="c1">// SAFETY: Here, the accesses of the count is in the</span>
+<span class="linenos">23</span><span class="w">        </span><span class="c1">// critical section protected by the mutex.</span>
+<span class="linenos">24</span><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">count</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">25</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">*</span><span class="n">count</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">THREAD_NUM</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">26</span><span class="w">            </span><span class="n">condvar_signal</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">condvar_id</span><span class="p">);</span>
+<span class="linenos">27</span><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">28</span><span class="w">            </span><span class="n">condvar_wait</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">condvar_id</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">mutex_id</span><span class="p">);</span>
+<span class="linenos">29</span><span class="w">            </span><span class="n">condvar_signal</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">condvar_id</span><span class="p">);</span>
+<span class="linenos">30</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">31</span><span class="w">        </span><span class="n">mutex_unlock</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">mutex_id</span><span class="p">);</span>
+<span class="linenos">32</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">33</span><span class="p">}</span>
+<span class="linenos">34</span>
+<span class="linenos">35</span><span class="k">unsafe</span><span class="w"> </span><span class="k">impl</span><span class="w"> </span><span class="nb">Sync</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Barrier</span><span class="w"> </span><span class="p">{}</span>
+<span class="linenos">36</span>
+<span class="linenos">37</span><span class="n">lazy_static</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">38</span><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">BARRIER_AB</span><span class="p">:</span><span class="w"> </span><span class="nc">Barrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Barrier</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos">39</span><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">BARRIER_BC</span><span class="p">:</span><span class="w"> </span><span class="nc">Barrier</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Barrier</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos">40</span><span class="p">}</span>
+<span class="linenos">41</span>
+<span class="linenos">42</span><span class="k">fn</span><span class="w"> </span><span class="nf">thread_fn</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">43</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">300</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">44</span><span class="w">    </span><span class="n">BARRIER_AB</span><span class="p">.</span><span class="n">block</span><span class="p">();</span>
+<span class="linenos">45</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">300</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">46</span><span class="w">    </span><span class="n">BARRIER_BC</span><span class="p">.</span><span class="n">block</span><span class="p">();</span>
+<span class="linenos">47</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">300</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="fm">print!</span><span class="p">(</span><span class="s">&quot;c&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">48</span><span class="w">    </span><span class="n">exit</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">49</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>我們自定義一種 <code class="docutils literal notranslate"><span class="pre">Barrier</span></code> 類型，類似於前面講到的管程。這裡的關鍵在於 <code class="docutils literal notranslate"><span class="pre">Barrier::block</span></code> 方法。在拿到鎖之後，首先檢查 <code class="docutils literal notranslate"><span class="pre">count</span></code> 變量。 <code class="docutils literal notranslate"><span class="pre">count</span></code> 變量是一種共享資源，記錄目前有多少線程阻塞在同步屏障中。如果所有的線程都已經到了，那麼當前線程就可以喚醒其中一個；否則就需要先阻塞，在被喚醒之後再去喚醒一個其他的。最終來看會形成一條喚醒鏈。</p>
+<p>有興趣的同學可以思考如何用其他同步原語來解決這個問題。</p>
+</section>
+</section>
+<section id="id9">
+<h2>實現條件變量<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h2>
+<p>最後我們來看在我們的內核中條件變量是如何實現的。首先還是將條件變量作為一種資源加入到進程控制塊中：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// os/src/task/process.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">ProcessControlBlockInner</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">4</span><span class="w">    </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos">5</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">mutex_list</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Arc</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="n">Mutex</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span>
+<span class="linenos">6</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">semaphore_list</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Arc</span><span class="o">&lt;</span><span class="n">Semaphore</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span>
+<span class="hll"><span class="linenos">7</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">condvar_list</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Arc</span><span class="o">&lt;</span><span class="n">Condvar</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span>
+</span><span class="linenos">8</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>條件變量 <code class="docutils literal notranslate"><span class="pre">Condvar</span></code> 在數據結構層面上比信號量還簡單，只有一個阻塞隊列 <code class="docutils literal notranslate"><span class="pre">wait_queue</span></code> （因此再次強調小心喚醒丟失問題）：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// os/src/sync/condvar.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Condvar</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">UPSafeCell</span><span class="o">&lt;</span><span class="n">CondvarInner</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="linenos">5</span><span class="p">}</span>
+<span class="linenos">6</span>
+<span class="linenos">7</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">CondvarInner</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">8</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">wait_queue</span><span class="p">:</span><span class="w"> </span><span class="nc">VecDeque</span><span class="o">&lt;</span><span class="n">Arc</span><span class="o">&lt;</span><span class="n">TaskControlBlock</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="linenos">9</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>條件變量相關的系統調用也是直接調用 <code class="docutils literal notranslate"><span class="pre">Condvar</span></code> 的同名方法實現的，因此這裡我們主要看 <code class="docutils literal notranslate"><span class="pre">Condvar</span></code> 的方法：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/sync/condvar.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">impl</span><span class="w"> </span><span class="n">Condvar</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">            </span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">                </span><span class="n">UPSafeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">CondvarInner</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">                    </span><span class="n">wait_queue</span><span class="p">:</span><span class="w"> </span><span class="nc">VecDeque</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span>
+<span class="linenos"> 9</span><span class="w">                </span><span class="p">})</span>
+<span class="linenos">10</span><span class="w">            </span><span class="p">},</span>
+<span class="linenos">11</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">12</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">13</span>
+<span class="linenos">14</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">signal</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">15</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">inner</span><span class="p">.</span><span class="n">exclusive_access</span><span class="p">();</span>
+<span class="linenos">16</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">task</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">wait_queue</span><span class="p">.</span><span class="n">pop_front</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="hll"><span class="linenos">17</span><span class="w">            </span><span class="n">wakeup_task</span><span class="p">(</span><span class="n">task</span><span class="p">);</span>
+</span><span class="linenos">18</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">19</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">20</span>
+<span class="linenos">21</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">wait</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">mutex</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="n">Mutex</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">22</span><span class="w">        </span><span class="n">mutex</span><span class="p">.</span><span class="n">unlock</span><span class="p">();</span>
+<span class="linenos">23</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">inner</span><span class="p">.</span><span class="n">exclusive_access</span><span class="p">();</span>
+<span class="linenos">24</span><span class="w">        </span><span class="n">inner</span><span class="p">.</span><span class="n">wait_queue</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">());</span>
+<span class="linenos">25</span><span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="n">inner</span><span class="p">);</span>
+<span class="hll"><span class="linenos">26</span><span class="w">        </span><span class="n">block_current_and_run_next</span><span class="p">();</span>
+</span><span class="linenos">27</span><span class="w">        </span><span class="n">mutex</span><span class="p">.</span><span class="n">lock</span><span class="p">();</span>
+<span class="linenos">28</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">29</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>第 4 行的 <code class="docutils literal notranslate"><span class="pre">new</span></code> 創建一個空的阻塞隊列；</p></li>
+<li><p>第 14 行的 <code class="docutils literal notranslate"><span class="pre">signal</span></code> 從阻塞隊列中移除一個線程並調用喚醒原語 <code class="docutils literal notranslate"><span class="pre">wakeup_task</span></code> 將其喚醒。注意如果此時阻塞隊列為空則此操作不會有任何影響；</p></li>
+<li><p>第 21 行的 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 接收一個當前線程持有的鎖作為參數。首先將鎖釋放，然後將當前線程掛在條件變量阻塞隊列中，之後調用阻塞原語 <code class="docutils literal notranslate"><span class="pre">block_current_and_run_next</span></code> 阻塞當前線程。在被喚醒之後還需要重新獲取鎖，這樣 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 才能返回。</p></li>
+</ul>
+</section>
+<section id="id10">
+<h2>參考文獻<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Hansen, Per Brinch (1993). &quot;Monitors and concurrent Pascal: a personal history&quot;. HOPL-II: The second ACM SIGPLAN conference on History of programming languages. History of Programming Languages. New York, NY, USA: ACM. pp. 1–35. doi:10.1145/155360.155361. ISBN 0-89791-570-4.</p></li>
+<li><p><a class="reference external" href="https://en.wikipedia.org/wiki/Monitor_(synchronization)">Monitor, Wikipedia</a></p></li>
+<li><p><a class="reference external" href="https://en.wikipedia.org/wiki/Concurrent_Pascal">Concurrent Pascal, Wikipedia</a></p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="5concurrency-problem.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">併發中的問題</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="3semaphore.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">信號量機制</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">條件變量機制</a><ul>
+<li><a class="reference internal" href="#id2">本節導讀</a></li>
+<li><a class="reference internal" href="#id3">條件變量的背景</a></li>
+<li><a class="reference internal" href="#id4">管程與條件變量</a></li>
+<li><a class="reference internal" href="#id5">條件變量系統調用</a></li>
+<li><a class="reference internal" href="#id6">條件變量的使用方法</a><ul>
+<li><a class="reference internal" href="#id7">條件同步問題</a></li>
+<li><a class="reference internal" href="#id8">同步屏障問題</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id9">實現條件變量</a></li>
+<li><a class="reference internal" href="#id10">參考文獻</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

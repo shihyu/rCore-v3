@@ -1,0 +1,980 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="內核與應用的地址空間" href="5kernel-app-spaces.html"><link rel="prev" title="SV39 多級頁表的硬件機制" href="3sv39-implementation-1.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>管理 SV39 多級頁表 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" checked="" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter4/4sv39-implementation-2.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="sv39">
+<h1>管理 SV39 多級頁表<a class="headerlink" href="#sv39" title="Link to this heading">¶</a></h1>
+<section id="id1">
+<h2>本節導讀<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>上一節更多的是站在硬件的角度來分析SV39多級頁表的硬件機制，本節我們主要講解基於 SV39 多級頁表機制的操作系統內存管理。這還需進一步管理計算機系統中當前已經使用的或空閒的物理頁幀，這樣操作系統才能給應用程序動態分配或回收物理地址空間。有了有效的物理內存空間的管理，操作系統就能夠在物理內存空間中建立多級頁表（頁表佔用物理內存），為應用程序和操作系統自身建立虛實地址映射關係，從而實現虛擬內存空間，即給應用“看到”的地址空間。</p>
+</section>
+<section id="term-manage-phys-frame">
+<span id="id2"></span><h2>物理頁幀管理<a class="headerlink" href="#term-manage-phys-frame" title="Link to this heading">¶</a></h2>
+<p>從前面的介紹可以看出物理頁幀的重要性：它既可以用來實際存放應用/內核的數據/代碼，也能夠用來存儲應用/內核的多級頁表。當Bootloader把操作系統內核加載到物理內存中後，物理內存上已經有一部分用於放置內核的代碼和數據。我們需要將剩下的空閒內存以單個物理頁幀為單位管理起來，當需要存放應用數據或擴展應用的多級頁表時分配空閒的物理頁幀，並在應用出錯或退出的時候回收應用佔有的所有物理頁幀。</p>
+<section id="id3">
+<h3>可用物理頁的分配與回收<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<p>首先，我們需要知道物理內存的哪一部分是可用的。在 <code class="docutils literal notranslate"><span class="pre">os/src/linker.ld</span></code> 中，我們用符號 <code class="docutils literal notranslate"><span class="pre">ekernel</span></code> 指明瞭內核數據的終止物理地址，在它之後的物理內存都是可用的。而在 <code class="docutils literal notranslate"><span class="pre">config</span></code> 子模塊中：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/config.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">MEMORY_END</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x80800000</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>我們硬編碼整塊物理內存的終止物理地址為 <code class="docutils literal notranslate"><span class="pre">0x80800000</span></code> 。 而 <a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html#term-physical-memory"><span class="std std-ref">之前</span></a> 提到過物理內存的起始物理地址為 <code class="docutils literal notranslate"><span class="pre">0x80000000</span></code> ，這意味著我們將可用內存大小設置為 <span class="math notranslate nohighlight">\(8\text{MiB}\)</span> 。實際上在 Qemu 模擬器上可以通過設置使用更大的物理內存，但這裡我們希望它和真實硬件 K210 的配置保持一致，因此設置為僅使用 <span class="math notranslate nohighlight">\(8\text{MiB}\)</span> 。我們用一個左閉右開的物理頁號區間來表示可用的物理內存，則：</p>
+<ul class="simple">
+<li><p>區間的左端點應該是 <code class="docutils literal notranslate"><span class="pre">ekernel</span></code> 的物理地址以上取整方式轉化成的物理頁號；</p></li>
+<li><p>區間的右端點應該是 <code class="docutils literal notranslate"><span class="pre">MEMORY_END</span></code> 以下取整方式轉化成的物理頁號。</p></li>
+</ul>
+<p>這個區間將被傳給我們後面實現的物理頁幀管理器用於初始化。</p>
+<p>我們聲明一個 <code class="docutils literal notranslate"><span class="pre">FrameAllocator</span></code> Trait 來描述一個物理頁幀管理器需要提供哪些功能：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">FrameAllocator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="p">;</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">PhysPageNum</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">dealloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>即創建一個物理頁幀管理器的實例，以及以物理頁號為單位進行物理頁幀的分配和回收。</p>
+<p>我們實現一種最簡單的棧式物理頁幀管理策略 <code class="docutils literal notranslate"><span class="pre">StackFrameAllocator</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">StackFrameAllocator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">current</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w">  </span><span class="c1">//空閒內存的起始物理頁號</span>
+<span class="w">    </span><span class="n">end</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w">      </span><span class="c1">//空閒內存的結束物理頁號</span>
+<span class="w">    </span><span class="n">recycled</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>其中各字段的含義是：物理頁號區間 [ <code class="docutils literal notranslate"><span class="pre">current</span></code> , <code class="docutils literal notranslate"><span class="pre">end</span></code> ) 此前均 <em>從未</em> 被分配出去過，而向量 <code class="docutils literal notranslate"><span class="pre">recycled</span></code> 以後入先出的方式保存了被回收的物理頁號（注：我們已經自然的將內核堆用起來了）。</p>
+<p>初始化非常簡單。在通過 <code class="docutils literal notranslate"><span class="pre">FrameAllocator</span></code> 的 <code class="docutils literal notranslate"><span class="pre">new</span></code> 方法創建實例的時候，只需將區間兩端均設為 <span class="math notranslate nohighlight">\(0\)</span> ，然後創建一個新的向量；而在它真正被使用起來之前，需要調用 <code class="docutils literal notranslate"><span class="pre">init</span></code> 方法將自身的 <span class="math notranslate nohighlight">\([\text{current},\text{end})\)</span> 初始化為可用物理頁號區間：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">FrameAllocator</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">StackFrameAllocator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">current</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">            </span><span class="n">end</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">            </span><span class="n">recycled</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">StackFrameAllocator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">init</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">l</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>接下來我們來看核心的物理頁幀分配和回收如何實現：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">FrameAllocator</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">StackFrameAllocator</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">PhysPageNum</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">ppn</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">recycled</span><span class="p">.</span><span class="n">pop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="n">ppn</span><span class="p">.</span><span class="n">into</span><span class="p">())</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">current</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">end</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nb">None</span>
+<span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="bp">self</span><span class="p">.</span><span class="n">current</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">                </span><span class="nb">Some</span><span class="p">((</span><span class="bp">self</span><span class="p">.</span><span class="n">current</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">).</span><span class="n">into</span><span class="p">())</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">dealloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ppn</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="c1">// validity check</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">ppn</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">current</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">recycled</span>
+<span class="w">            </span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">v</span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="o">*</span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ppn</span><span class="p">})</span>
+<span class="w">            </span><span class="p">.</span><span class="n">is_some</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="fm">panic!</span><span class="p">(</span><span class="s">&quot;Frame ppn={:#x} has not been allocated!&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ppn</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="c1">// recycle</span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">recycled</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">ppn</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ul>
+<li><p>在分配 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 的時候，首先會檢查棧 <code class="docutils literal notranslate"><span class="pre">recycled</span></code> 內有沒有之前回收的物理頁號，如果有的話直接彈出棧頂並返回；否則的話我們只能從之前從未分配過的物理頁號區間 [ <code class="docutils literal notranslate"><span class="pre">current</span></code> , <code class="docutils literal notranslate"><span class="pre">end</span></code> ) 上進行分配，我們分配它的左端點 <code class="docutils literal notranslate"><span class="pre">current</span></code> ，同時將管理器內部維護的 <code class="docutils literal notranslate"><span class="pre">current</span></code> 加 <code class="docutils literal notranslate"><span class="pre">1</span></code> 代表 <code class="docutils literal notranslate"><span class="pre">current</span></code> 已被分配了。在即將返回的時候，我們使用 <code class="docutils literal notranslate"><span class="pre">into</span></code> 方法將 usize 轉換成了物理頁號 <code class="docutils literal notranslate"><span class="pre">PhysPageNum</span></code> 。</p>
+<p>注意極端情況下可能出現內存耗盡分配失敗的情況：即 <code class="docutils literal notranslate"><span class="pre">recycled</span></code> 為空且  <code class="docutils literal notranslate"><span class="pre">current</span></code> == <code class="docutils literal notranslate"><span class="pre">end</span></code> 。為了涵蓋這種情況， <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 的返回值被 <code class="docutils literal notranslate"><span class="pre">Option</span></code> 包裹，我們返回 <code class="docutils literal notranslate"><span class="pre">None</span></code> 即可。</p>
+</li>
+<li><p>在回收 <code class="docutils literal notranslate"><span class="pre">dealloc</span></code> 的時候，我們需要檢查回收頁面的合法性，然後將其壓入 <code class="docutils literal notranslate"><span class="pre">recycled</span></code> 棧中。回收頁面合法有兩個條件：</p>
+<ul class="simple">
+<li><p>該頁面之前一定被分配出去過，因此它的物理頁號一定 <span class="math notranslate nohighlight">\(&lt;\)</span> <code class="docutils literal notranslate"><span class="pre">current</span></code> ；</p></li>
+<li><p>該頁面沒有正處在回收狀態，即它的物理頁號不能在棧 <code class="docutils literal notranslate"><span class="pre">recycled</span></code> 中找到。</p></li>
+</ul>
+<p>我們通過 <code class="docutils literal notranslate"><span class="pre">recycled.iter()</span></code> 獲取棧上內容的迭代器，然後通過迭代器的 <code class="docutils literal notranslate"><span class="pre">find</span></code> 方法試圖尋找一個與輸入物理頁號相同的元素。其返回值是一個 <code class="docutils literal notranslate"><span class="pre">Option</span></code> ，如果找到了就會是一個 <code class="docutils literal notranslate"><span class="pre">Option::Some</span></code> ，這種情況說明我們內核其他部分實現有誤，直接報錯退出。</p>
+</li>
+</ul>
+<p>下面我們來創建 <code class="docutils literal notranslate"><span class="pre">StackFrameAllocator</span></code> 的全局實例 <code class="docutils literal notranslate"><span class="pre">FRAME_ALLOCATOR</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">use</span><span class="w"> </span><span class="k">crate</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">UPSafeCell</span><span class="p">;</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">FrameAllocatorImpl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StackFrameAllocator</span><span class="p">;</span>
+<span class="n">lazy_static</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">FRAME_ALLOCATOR</span><span class="p">:</span><span class="w"> </span><span class="nc">UPSafeCell</span><span class="o">&lt;</span><span class="n">FrameAllocatorImpl</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">UPSafeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">FrameAllocatorImpl</span><span class="p">::</span><span class="n">new</span><span class="p">())</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡我們使用 <code class="docutils literal notranslate"><span class="pre">UPSafeCell&lt;T&gt;</span></code> 來包裹棧式物理頁幀分配器。每次對該分配器進行操作之前，我們都需要先通過 <code class="docutils literal notranslate"><span class="pre">FRAME_ALLOCATOR.exclusive_access()</span></code> 拿到分配器的可變借用。</p>
+<p>在正式分配物理頁幀之前，我們需要將物理頁幀全局管理器 <code class="docutils literal notranslate"><span class="pre">FRAME_ALLOCATOR</span></code> 初始化：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">init_frame_allocator</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">fn</span><span class="w"> </span><span class="nf">ekernel</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">FRAME_ALLOCATOR</span>
+<span class="w">        </span><span class="p">.</span><span class="n">exclusive_access</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">init</span><span class="p">(</span><span class="n">PhysAddr</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="n">ekernel</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">).</span><span class="n">ceil</span><span class="p">(),</span><span class="w"> </span><span class="n">PhysAddr</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="n">MEMORY_END</span><span class="p">).</span><span class="n">floor</span><span class="p">());</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡我們調用物理地址 <code class="docutils literal notranslate"><span class="pre">PhysAddr</span></code> 的 <code class="docutils literal notranslate"><span class="pre">floor/ceil</span></code> 方法分別下/上取整獲得可用的物理頁號區間。</p>
+</section>
+<section id="id4">
+<h3>分配/回收物理頁幀的接口<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p>然後是公開給其他內核模塊調用的分配/回收物理頁幀的接口：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">frame_alloc</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">FrameTracker</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">FRAME_ALLOCATOR</span>
+<span class="w">        </span><span class="p">.</span><span class="n">exclusive_access</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">alloc</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">ppn</span><span class="o">|</span><span class="w"> </span><span class="n">FrameTracker</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">ppn</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="k">fn</span><span class="w"> </span><span class="nf">frame_dealloc</span><span class="p">(</span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">FRAME_ALLOCATOR</span>
+<span class="w">        </span><span class="p">.</span><span class="n">exclusive_access</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">dealloc</span><span class="p">(</span><span class="n">ppn</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>可以發現， <code class="docutils literal notranslate"><span class="pre">frame_alloc</span></code> 的返回值類型並不是 <code class="docutils literal notranslate"><span class="pre">FrameAllocator</span></code> 要求的物理頁號 <code class="docutils literal notranslate"><span class="pre">PhysPageNum</span></code> ，而是將其進一步包裝為一個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 。這裡借用了 RAII 的思想，將一個物理頁幀的生命週期綁定到一個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 變量上，當一個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 被創建的時候，我們需要從 <code class="docutils literal notranslate"><span class="pre">FRAME_ALLOCATOR</span></code> 中分配一個物理頁幀：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">FrameTracker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">FrameTracker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// page cleaning</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">bytes_array</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ppn</span><span class="p">.</span><span class="n">get_bytes_array</span><span class="p">();</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">bytes_array</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="o">*</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ppn</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>我們將分配來的物理頁幀的物理頁號作為參數傳給 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 的 <code class="docutils literal notranslate"><span class="pre">new</span></code> 方法來創建一個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code>
+實例。由於這個物理頁幀之前可能被分配過並用做其他用途，我們在這裡直接將這個物理頁幀上的所有字節清零。這一過程並不
+那麼顯然，我們後面再詳細介紹。</p>
+<p>當一個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 生命週期結束被編譯器回收的時候，我們需要將它控制的物理頁幀回收到 <code class="docutils literal notranslate"><span class="pre">FRAME_ALLOCATOR</span></code> 中：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">FrameTracker</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">frame_dealloc</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">ppn</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡我們只需為 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 實現 <code class="docutils literal notranslate"><span class="pre">Drop</span></code> Trait 即可。當一個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 實例被回收的時候，它的 <code class="docutils literal notranslate"><span class="pre">drop</span></code> 方法會自動被編譯器調用，通過之前實現的 <code class="docutils literal notranslate"><span class="pre">frame_dealloc</span></code> 我們就將它控制的物理頁幀回收以供後續使用了。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>Rust Tips：Drop Trait</strong></p>
+<p>Rust 中的 <code class="docutils literal notranslate"><span class="pre">Drop</span></code> Trait 是它的 RAII 內存管理風格可以被有效實踐的關鍵。之前介紹的多種在堆上分配的 Rust 數據結構便都是通過實現 <code class="docutils literal notranslate"><span class="pre">Drop</span></code> Trait 來進行被綁定資源的自動回收的。例如：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 的 <code class="docutils literal notranslate"><span class="pre">drop</span></code> 方法會回收它控制的分配在堆上的那個變量；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Rc&lt;T&gt;</span></code> 的 <code class="docutils literal notranslate"><span class="pre">drop</span></code> 方法會減少分配在堆上的那個引用計數，一旦變為零則分配在堆上的那個被計數的變量自身也會被回收；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">UPSafeCell&lt;T&gt;</span></code> 的 <code class="docutils literal notranslate"><span class="pre">exclusive_access</span></code> 方法會獲取內部數據結構的獨佔借用權並返回一個 <code class="docutils literal notranslate"><span class="pre">RefMut&lt;'a,</span> <span class="pre">T&gt;</span></code> （實際上來自 <code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> ），它可以被當做一個 <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">T</span></code> 來使用；而 <code class="docutils literal notranslate"><span class="pre">RefMut&lt;'a,</span> <span class="pre">T&gt;</span></code> 的 <code class="docutils literal notranslate"><span class="pre">drop</span></code> 方法會將獨佔借用權交出，從而允許內核內的其他控制流後續對數據結構進行訪問。</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 的設計也是基於同樣的思想，有了它之後我們就不必手動回收物理頁幀了，這在編譯期就解決了很多潛在的問題。</p>
+</div>
+<p>最後做一個小結：從其他內核模塊的視角看來，物理頁幀分配的接口是調用 <code class="docutils literal notranslate"><span class="pre">frame_alloc</span></code> 函數得到一個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> （如果物理內存還有剩餘），它就代表了一個物理頁幀，當它的生命週期結束之後它所控制的物理頁幀將被自動回收。下面是一段演示該接口使用方法的測試程序：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="cp">#[allow(unused)]</span>
+<span class="linenos"> 4</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">frame_allocator_test</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">FrameTracker</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">5</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame_alloc</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;{:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">frame</span><span class="p">);</span>
+<span class="hll"><span class="linenos"> 9</span><span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">frame</span><span class="p">);</span>
+</span><span class="linenos">10</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">11</span><span class="w">    </span><span class="n">v</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+<span class="linenos">12</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">5</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">13</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame_alloc</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">14</span><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;{:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">frame</span><span class="p">);</span>
+<span class="linenos">15</span><span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">frame</span><span class="p">);</span>
+<span class="linenos">16</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">17</span><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+<span class="linenos">18</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;frame_allocator_test passed!&quot;</span><span class="p">);</span>
+<span class="linenos">19</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>如果我們將第 9 行刪去，則第一輪分配的 5 個物理頁幀都是分配之後在循環末尾就被立即回收，因為循環作用域的臨時變量 <code class="docutils literal notranslate"><span class="pre">frame</span></code> 的生命週期在那時結束了。然而，如果我們將它們 move 到一個向量中，它們的生命週期便被延長了——直到第 11 行向量被清空的時候，這些 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 的生命週期才結束，它們控制的 5 個物理頁幀才被回收。這種思想我們立即就會用到。</p>
+</section>
+</section>
+<section id="id5">
+<h2>多級頁表管理<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<section id="id6">
+<h3>頁表基本數據結構與訪問接口<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<p>我們知道，SV39 多級頁表是以節點為單位進行管理的。每個節點恰好存儲在一個物理頁幀中，它的位置可以用一個物理頁號來表示。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/page_table.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">PageTable</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="n">root_ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="n">frames</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">FrameTracker</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="linenos"> 6</span><span class="p">}</span>
+<span class="linenos"> 7</span>
+<span class="linenos"> 8</span><span class="k">impl</span><span class="w"> </span><span class="n">PageTable</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">10</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame_alloc</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">11</span><span class="w">        </span><span class="n">PageTable</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">            </span><span class="n">root_ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">frame</span><span class="p">.</span><span class="n">ppn</span><span class="p">,</span>
+<span class="linenos">13</span><span class="w">            </span><span class="n">frames</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">frame</span><span class="p">],</span>
+<span class="linenos">14</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">15</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">16</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>每個應用的地址空間都對應一個不同的多級頁表，這也就意味這不同頁表的起始地址（即頁表根節點的地址）是不一樣的。因此 <code class="docutils literal notranslate"><span class="pre">PageTable</span></code> 要保存它根節點的物理頁號 <code class="docutils literal notranslate"><span class="pre">root_ppn</span></code> 作為頁表唯一的區分標誌。此外，向量 <code class="docutils literal notranslate"><span class="pre">frames</span></code> 以 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 的形式保存了頁表所有的節點（包括根節點）所在的物理頁幀。這與物理頁幀管理模塊的測試程序是一個思路，即將這些 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 的生命週期進一步綁定到 <code class="docutils literal notranslate"><span class="pre">PageTable</span></code> 下面。當 <code class="docutils literal notranslate"><span class="pre">PageTable</span></code> 生命週期結束後，向量 <code class="docutils literal notranslate"><span class="pre">frames</span></code> 裡面的那些 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 也會被回收，也就意味著存放多級頁表節點的那些物理頁幀被回收了。</p>
+<p>當我們通過 <code class="docutils literal notranslate"><span class="pre">new</span></code> 方法新建一個 <code class="docutils literal notranslate"><span class="pre">PageTable</span></code> 的時候，它只需有一個根節點。為此我們需要分配一個物理頁幀 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 並掛在向量 <code class="docutils literal notranslate"><span class="pre">frames</span></code> 下，然後更新根節點的物理頁號 <code class="docutils literal notranslate"><span class="pre">root_ppn</span></code> 。</p>
+<p>多級頁表並不是被創建出來之後就不再變化的，為了 MMU 能夠通過地址轉換正確找到應用地址空間中的數據實際被內核放在內存中位置，操作系統需要動態維護一個虛擬頁號到頁表項的映射，支持插入/刪除鍵值對，其方法簽名如下：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/page_table.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">PageTable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">,</span><span class="w"> </span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">:</span><span class="w"> </span><span class="nc">PTEFlags</span><span class="p">);</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">unmap</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>通過 <code class="docutils literal notranslate"><span class="pre">map</span></code> 方法來在多級頁表中插入一個鍵值對，注意這裡將物理頁號 <code class="docutils literal notranslate"><span class="pre">ppn</span></code> 和頁表項標誌位 <code class="docutils literal notranslate"><span class="pre">flags</span></code> 作為不同的參數傳入；</p></li>
+<li><p>通過 <code class="docutils literal notranslate"><span class="pre">unmap</span></code> 方法來刪除一個鍵值對，在調用時僅需給出作為索引的虛擬頁號即可。</p></li>
+</ul>
+<p id="modify-page-table">在上述操作的過程中，內核需要能訪問或修改多級頁表節點的內容。即在操作某個多級頁表或管理物理頁幀的時候，操作系統要能夠讀寫與一個給定的物理頁號對應的物理頁幀上的數據。這是因為，在多級頁表的架構中，每個節點都被保存在一個物理頁幀中，一個節點所在物理頁幀的物理頁號其實就是指向該節點的“指針”。</p>
+<p>在尚未啟用分頁模式之前，內核和應用的代碼都可以通過物理地址直接訪問內存。而在打開分頁模式之後，運行在 S 特權級的內核與運行在 U 特權級的應用在訪存上都會受到影響，它們的訪存地址會被視為一個當前地址空間（ <code class="docutils literal notranslate"><span class="pre">satp</span></code> CSR 給出當前多級頁表根節點的物理頁號）中的一個虛擬地址，需要 MMU 查相應的多級頁表完成地址轉換變為物理地址，即地址空間中虛擬地址指向的數據真正被內核放在的物理內存中的位置，然後才能訪問相應的數據。此時，如果想要訪問一個特定的物理地址 <code class="docutils literal notranslate"><span class="pre">pa</span></code> 所指向的內存上的數據，就需要 <strong>構造</strong> 對應的一個虛擬地址 <code class="docutils literal notranslate"><span class="pre">va</span></code> ，使得當前地址空間的頁表存在映射 <span class="math notranslate nohighlight">\(\text{va}\rightarrow\text{pa}\)</span> ，且頁表項中的保護位允許這種訪問方式。於是，在代碼中我們只需訪問地址 <code class="docutils literal notranslate"><span class="pre">va</span></code> ，它便會被 MMU 通過地址轉換變成 <code class="docutils literal notranslate"><span class="pre">pa</span></code> ，這樣我們就做到了在啟用分頁模式的情況下也能正常訪問內存。</p>
+<p id="term-identical-mapping">這就需要提前擴充多級頁表維護的映射，讓每個物理頁幀的物理頁號 <code class="docutils literal notranslate"><span class="pre">ppn</span></code> ，均存在一個對應的虛擬頁號 <code class="docutils literal notranslate"><span class="pre">vpn</span></code> ，這需要建立一種映射關係。這裡我們採用一種最簡單的 <strong>恆等映射</strong> (Identical Mapping) ，即對於物理內存上的每個物理頁幀，我們都在多級頁表中用一個與其物理頁號相等的虛擬頁號來映射。</p>
+<div class="admonition note" id="term-recursive-mapping">
+<p class="admonition-title">备注</p>
+<p><strong>其他的映射方式</strong></p>
+<p>為了達到這一目的還存在其他不同的映射方式，例如比較著名的 <strong>頁表自映射</strong> (Recursive Mapping) 等。有興趣的同學
+可以進一步參考 <a class="reference external" href="https://os.phil-opp.com/paging-implementation/#accessing-page-tables">BlogOS 中的相關介紹</a> 。</p>
+</div>
+<p>這裡需要說明的是，在下一節中我們可以看到，應用和內核的地址空間是隔離的。而直接訪問物理頁幀的操作只會在內核中進行，應用無法看到物理頁幀管理器和多級頁表等內核數據結構。因此，上述的恆等映射只需被附加到內核地址空間即可。</p>
+</section>
+<section id="id7">
+<h3>內核中訪問物理頁幀的方法<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<p id="access-frame-in-kernel-as">於是，我們來看看在內核中應如何訪問一個特定的物理頁幀：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/address.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">PhysPageNum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">get_pte_array</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="n">PageTableEntry</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">pa</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">clone</span><span class="p">().</span><span class="n">into</span><span class="p">();</span>
+<span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">pa</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="p">,</span><span class="w"> </span><span class="mi">512</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">get_bytes_array</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">pa</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">clone</span><span class="p">().</span><span class="n">into</span><span class="p">();</span>
+<span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">pa</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="mi">4096</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">get_mut</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">pa</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">clone</span><span class="p">().</span><span class="n">into</span><span class="p">();</span>
+<span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="p">(</span><span class="n">pa</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">T</span><span class="p">).</span><span class="n">as_mut</span><span class="p">().</span><span class="n">unwrap</span><span class="p">()</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>我們構造可變引用來直接訪問一個物理頁號 <code class="docutils literal notranslate"><span class="pre">PhysPageNum</span></code> 對應的物理頁幀，不同的引用類型對應於物理頁幀上的一種不同的內存佈局，如 <code class="docutils literal notranslate"><span class="pre">get_pte_array</span></code> 返回的是一個頁表項定長數組的可變引用，代表多級頁表中的一個節點；而 <code class="docutils literal notranslate"><span class="pre">get_bytes_array</span></code> 返回的是一個字節數組的可變引用，可以以字節為粒度對物理頁幀上的數據進行訪問，前面進行數據清零就用到了這個方法； <code class="docutils literal notranslate"><span class="pre">get_mut</span></code> 是個泛型函數，可以獲取一個恰好放在一個物理頁幀開頭的類型為 <code class="docutils literal notranslate"><span class="pre">T</span></code> 的數據的可變引用。</p>
+<p>在實現方面，都是先把物理頁號轉為物理地址 <code class="docutils literal notranslate"><span class="pre">PhysAddr</span></code> ，然後再轉成 usize 形式的物理地址。接著，我們直接將它轉為裸指針用來訪問物理地址指向的物理內存。在分頁機制開啟前，這樣做自然成立；而開啟之後，雖然裸指針被視為一個虛擬地址，但是上面已經提到，基於恆等映射，虛擬地址會映射到一個相同的物理地址，因此在也是成立的。注意，我們在返回值類型上附加了靜態生命週期泛型 <code class="docutils literal notranslate"><span class="pre">'static</span></code> ，這是為了繞過 Rust 編譯器的借用檢查，實質上可以將返回的類型也看成一個裸指針，因為它也只是標識數據存放的位置以及類型。但與裸指針不同的是，無需通過 <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> 的解引用訪問它指向的數據，而是可以像一個正常的可變引用一樣直接訪問。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>unsafe 真的就是“不安全”嗎？</strong></p>
+<p>下面是筆者關於 unsafe 一點較為深入的討論，不感興趣的同學可以跳過。</p>
+<p>當我們在 Rust 中使用 unsafe 的時候，並不僅僅是為了繞過編譯器檢查，更是為了告知編譯器和其他看到這段代碼的程序員：“ <strong>我保證這樣做是安全的</strong> ” 。儘管，嚴格的 Rust 編譯器暫時還不能確信這一點。從規範 Rust 代碼編寫的角度，我們需要儘可能繞過 unsafe ，因為如果 Rust 編譯器或者一些已有的接口就可以提供安全性，我們當然傾向於利用它們讓我們實現的功能仍然是安全的，可以避免一些無謂的心智負擔；反之，就只能使用 unsafe ，同時最好說明如何保證這項功能是安全的。</p>
+<p>這裡簡要從內存安全的角度來分析一下 <code class="docutils literal notranslate"><span class="pre">PhysPageNum</span></code> 的 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> 系列方法的實現中 <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> 的使用。首先需要指出的是，當需要訪問一個物理頁幀的時候，我們需要從它被綁定到的 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 中獲得其物理頁號 <code class="docutils literal notranslate"><span class="pre">PhysPageNum</span></code> 隨後再調用 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> 系列方法才能訪問物理頁幀。因此， <code class="docutils literal notranslate"><span class="pre">PhysPageNum</span></code> 介於 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 和物理頁幀之間，也可以看做擁有部分物理頁幀的所有權。由於 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> 返回的是引用，我們可以嘗試檢查引用引發的常見問題：第一個問題是 use-after-free 的問題，即是否存在 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> 返回的引用存在期間被引用的物理頁幀已被回收的情形；第二個問題則是注意到 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> 返回的是可變引用，那麼就需要考慮對物理頁幀的訪問讀寫衝突的問題。</p>
+<p>為了解決這些問題，我們在編寫代碼的時候需要額外當心。對於每一段 unsafe 代碼，我們都需要認真考慮它會對其他無論是 unsafe 還是 safe 的代碼造成的潛在影響。比如為了避免第一個問題，我們需要保證當完成物理頁幀訪問之後便立即回收掉 <code class="docutils literal notranslate"><span class="pre">get_*</span></code> 返回的引用，至少使它不能超出 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 的生命週期；考慮第二個問題，目前每個 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 僅會出現一次（在它所屬的進程中），因此它只會出現在一個上下文中，也就不會產生衝突。但是當內核態打開（允許）中斷時，或內核支持在單進程中存在多個線程時，情況也許又會發生變化。</p>
+<p>當編譯器不能介入的時候，我們很難完美的解決這些問題。因此重新設計數據結構和接口，特別是考慮數據的所有權關係，將建模進行轉換，使得 Rust 有能力檢查我們的設計會是一種更明智的選擇。這也可以說明為什麼要儘量避免使用 unsafe 。事實上，我們目前 <code class="docutils literal notranslate"><span class="pre">PhysPageNum::get_*</span></code> 接口並非一個好的設計，如果同學有興趣可以試著對設計進行改良，讓 Rust 編譯器幫助我們解決上述與引用相關的問題。</p>
+</div>
+</section>
+<section id="term-create-pagetable">
+<span id="id8"></span><h3>建立和拆除虛實地址映射關係<a class="headerlink" href="#term-create-pagetable" title="Link to this heading">¶</a></h3>
+<p>接下來介紹建立和拆除虛實地址映射關係的 <code class="docutils literal notranslate"><span class="pre">map</span></code> 和 <code class="docutils literal notranslate"><span class="pre">unmap</span></code> 方法是如何實現的。它們都依賴於一個很重要的過程，即在多級頁表中找到一個虛擬地址對應的頁表項。找到之後，只要修改頁表項的內容即可完成鍵值對的插入和刪除。在尋找頁表項的時候，可能出現頁表的中間級節點還未被創建的情況，這個時候我們需要手動分配一個物理頁幀來存放這個節點，並將這個節點接入到當前的多級頁表的某級中。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/address.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">impl</span><span class="w"> </span><span class="n">VirtPageNum</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">indexes</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="kt">usize</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">vpn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
+<span class="linenos"> 6</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="p">).</span><span class="n">rev</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">            </span><span class="n">idx</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vpn</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="mi">511</span><span class="p">;</span>
+<span class="linenos"> 9</span><span class="w">            </span><span class="n">vpn</span><span class="w"> </span><span class="o">&gt;&gt;=</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span>
+<span class="linenos">10</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">11</span><span class="w">        </span><span class="n">idx</span>
+<span class="linenos">12</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">13</span><span class="p">}</span>
+<span class="linenos">14</span>
+<span class="linenos">15</span><span class="c1">// os/src/mm/page_table.rs</span>
+<span class="linenos">16</span>
+<span class="linenos">17</span><span class="k">impl</span><span class="w"> </span><span class="n">PageTable</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">18</span><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">find_pte_create</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">19</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">idxs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vpn</span><span class="p">.</span><span class="n">indexes</span><span class="p">();</span>
+<span class="linenos">20</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">root_ppn</span><span class="p">;</span>
+<span class="linenos">21</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+<span class="linenos">22</span><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">23</span><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">pte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">ppn</span><span class="p">.</span><span class="n">get_pte_array</span><span class="p">()[</span><span class="n">idxs</span><span class="p">[</span><span class="n">i</span><span class="p">]];</span>
+<span class="linenos">24</span><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">25</span><span class="w">                </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">pte</span><span class="p">);</span>
+<span class="linenos">26</span><span class="w">                </span><span class="k">break</span><span class="p">;</span>
+<span class="linenos">27</span><span class="w">            </span><span class="p">}</span>
+<span class="linenos">28</span><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">pte</span><span class="p">.</span><span class="n">is_valid</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">29</span><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame_alloc</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">30</span><span class="w">                </span><span class="o">*</span><span class="n">pte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">frame</span><span class="p">.</span><span class="n">ppn</span><span class="p">,</span><span class="w"> </span><span class="n">PTEFlags</span><span class="p">::</span><span class="n">V</span><span class="p">);</span>
+<span class="linenos">31</span><span class="w">                </span><span class="bp">self</span><span class="p">.</span><span class="n">frames</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">frame</span><span class="p">);</span>
+<span class="linenos">32</span><span class="w">            </span><span class="p">}</span>
+<span class="linenos">33</span><span class="w">            </span><span class="n">ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pte</span><span class="p">.</span><span class="n">ppn</span><span class="p">();</span>
+<span class="linenos">34</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">35</span><span class="w">        </span><span class="n">result</span>
+<span class="linenos">36</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">37</span><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">find_pte</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">38</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">idxs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vpn</span><span class="p">.</span><span class="n">indexes</span><span class="p">();</span>
+<span class="linenos">39</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">root_ppn</span><span class="p">;</span>
+<span class="linenos">40</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">result</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+<span class="linenos">41</span><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">42</span><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">pte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">ppn</span><span class="p">.</span><span class="n">get_pte_array</span><span class="p">()[</span><span class="n">idxs</span><span class="p">[</span><span class="n">i</span><span class="p">]];</span>
+<span class="linenos">43</span><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">44</span><span class="w">                </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">pte</span><span class="p">);</span>
+<span class="linenos">45</span><span class="w">                </span><span class="k">break</span><span class="p">;</span>
+<span class="linenos">46</span><span class="w">            </span><span class="p">}</span>
+<span class="linenos">47</span><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">pte</span><span class="p">.</span><span class="n">is_valid</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">48</span><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+<span class="linenos">49</span><span class="w">            </span><span class="p">}</span>
+<span class="linenos">50</span><span class="w">            </span><span class="n">ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pte</span><span class="p">.</span><span class="n">ppn</span><span class="p">();</span>
+<span class="linenos">51</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">52</span><span class="w">        </span><span class="n">result</span>
+<span class="linenos">53</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">54</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">VirtPageNum</span></code> 的 <code class="docutils literal notranslate"><span class="pre">indexes</span></code> 可以取出虛擬頁號的三級頁索引，並按照從高到低的順序返回。注意它裡面包裹的 usize 可能有 <span class="math notranslate nohighlight">\(27\)</span> 位，也有可能有 <span class="math notranslate nohighlight">\(64-12=52\)</span> 位，但這裡我們是用來在多級頁表上進行遍歷，因此只取出低 <span class="math notranslate nohighlight">\(27\)</span> 位。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PageTable::find_pte_create</span></code> 在多級頁表找到一個虛擬頁號對應的頁表項的可變引用。如果在遍歷的過程中發現有節點尚未創建則會新建一個節點。</p>
+<p>變量 <code class="docutils literal notranslate"><span class="pre">ppn</span></code> 表示當前節點的物理頁號，最開始指向多級頁表的根節點。隨後每次循環通過 <code class="docutils literal notranslate"><span class="pre">get_pte_array</span></code> 將取出當前節點的頁表項數組，並根據當前級頁索引找到對應的頁表項。如果當前節點是一個葉節點，那麼直接返回這個頁表項的可變引用；否則嘗試向下走。走不下去的話就新建一個節點，更新作為下級節點指針的頁表項，並將新分配的物理頁幀移動到向量 <code class="docutils literal notranslate"><span class="pre">frames</span></code> 中方便後續的自動回收。注意在更新頁表項的時候，不僅要更新物理頁號，還要將標誌位 V 置 1，不然硬件在查多級頁表的時候，會認為這個頁表項不合法，從而觸發 Page Fault 而不能向下走。</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PageTable::find_pte</span></code> 與 <code class="docutils literal notranslate"><span class="pre">find_pte_create</span></code> 的不同在於當找不到合法葉子節點的時候不會新建葉子節點而是直接返回 <code class="docutils literal notranslate"><span class="pre">None</span></code> 即查找失敗。因此，它不會嘗試對頁表本身進行修改，但是注意它返回的參數類型是頁表項的可變引用，也即它允許我們修改頁表項。從 <code class="docutils literal notranslate"><span class="pre">find_pte</span></code> 的實現還可以看出，即使找到的頁表項不合法，還是會將其返回回去而不是返回 <code class="docutils literal notranslate"><span class="pre">None</span></code> 。這說明在目前的實現中，頁表和頁表項是相對解耦合的。</p></li>
+</ul>
+<p>於是， <code class="docutils literal notranslate"><span class="pre">map/unmap</span></code> 就非常容易實現了：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/page_table.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">PageTable</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">,</span><span class="w"> </span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">:</span><span class="w"> </span><span class="nc">PTEFlags</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">pte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">find_pte_create</span><span class="p">(</span><span class="n">vpn</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">        </span><span class="fm">assert!</span><span class="p">(</span><span class="o">!</span><span class="n">pte</span><span class="p">.</span><span class="n">is_valid</span><span class="p">(),</span><span class="w"> </span><span class="s">&quot;vpn {:?} is mapped before mapping&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">);</span>
+<span class="w">        </span><span class="o">*</span><span class="n">pte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">ppn</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">PTEFlags</span><span class="p">::</span><span class="n">V</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">unmap</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">pte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">find_pte</span><span class="p">(</span><span class="n">vpn</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">        </span><span class="fm">assert!</span><span class="p">(</span><span class="n">pte</span><span class="p">.</span><span class="n">is_valid</span><span class="p">(),</span><span class="w"> </span><span class="s">&quot;vpn {:?} is invalid before unmapping&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">);</span>
+<span class="w">        </span><span class="o">*</span><span class="n">pte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="p">::</span><span class="n">empty</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>只需根據虛擬頁號找到頁表項，然後修改或者直接清空其內容即可。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>目前的實現方式並不打算對物理頁幀耗盡的情形做任何處理而是直接 <code class="docutils literal notranslate"><span class="pre">panic</span></code> 退出。因此在前面的代碼中能夠看到很多 <code class="docutils literal notranslate"><span class="pre">unwrap</span></code> ，這種使用方式並不為 Rust 所推薦，只是由於簡單起見暫且這樣做。</p>
+</div>
+<p>為了方便後面的實現，我們還需要 <code class="docutils literal notranslate"><span class="pre">PageTable</span></code> 提供一種類似 MMU 操作的手動查頁表的方法：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/page_table.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">impl</span><span class="w"> </span><span class="n">PageTable</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="sd">/// Temporarily used to get arguments from user space.</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">from_token</span><span class="p">(</span><span class="n">satp</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">            </span><span class="n">root_ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="n">satp</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">((</span><span class="mi">1</span><span class="k">usize</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">44</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span>
+<span class="linenos"> 8</span><span class="w">            </span><span class="n">frames</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span>
+<span class="linenos"> 9</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">10</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">11</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">translate</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">vpn</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">PageTableEntry</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">find_pte</span><span class="p">(</span><span class="n">vpn</span><span class="p">)</span>
+<span class="linenos">13</span><span class="w">            </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">pte</span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="n">pte</span><span class="p">.</span><span class="n">clone</span><span class="p">()})</span>
+<span class="linenos">14</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">15</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>第 5 行的 <code class="docutils literal notranslate"><span class="pre">from_token</span></code> 可以臨時創建一個專用來手動查頁表的 <code class="docutils literal notranslate"><span class="pre">PageTable</span></code> ，它僅有一個從傳入的 <code class="docutils literal notranslate"><span class="pre">satp</span></code> token 中得到的多級頁表根節點的物理頁號，它的 <code class="docutils literal notranslate"><span class="pre">frames</span></code> 字段為空，也即不實際控制任何資源；</p></li>
+<li><p>第 11 行的 <code class="docutils literal notranslate"><span class="pre">translate</span></code> 調用 <code class="docutils literal notranslate"><span class="pre">find_pte</span></code> 來實現，如果能夠找到頁表項，那麼它會將頁表項拷貝一份並返回，否則就返回一個 <code class="docutils literal notranslate"><span class="pre">None</span></code> 。</p></li>
+</ul>
+<p>之後，當遇到需要查一個特定頁表（非當前正處在的地址空間的頁表時），便可先通過 <code class="docutils literal notranslate"><span class="pre">PageTable::from_token</span></code> 新建一個頁表，再調用它的 <code class="docutils literal notranslate"><span class="pre">translate</span></code> 方法查頁表。</p>
+<p>小結一下，上一節和本節講解了如何基於 RISC-V64 的 SV39 分頁機制建立多級頁表，並實現基於虛存地址空間的內存使用環境。這樣，一旦啟用分頁機制，操作系統和應用都只能在虛擬地址空間中訪問數據了，只是操作系統可以通過頁表機制來限制應用訪問的實際物理內存範圍。這就要在後續小節中，進一步看看操作系統內核和應用程序是如何在虛擬地址空間中進行代碼和數據訪問的。</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="5kernel-app-spaces.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">內核與應用的地址空間</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="3sv39-implementation-1.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">SV39 多級頁表的硬件機制</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">管理 SV39 多級頁表</a><ul>
+<li><a class="reference internal" href="#id1">本節導讀</a></li>
+<li><a class="reference internal" href="#term-manage-phys-frame">物理頁幀管理</a><ul>
+<li><a class="reference internal" href="#id3">可用物理頁的分配與回收</a></li>
+<li><a class="reference internal" href="#id4">分配/回收物理頁幀的接口</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id5">多級頁表管理</a><ul>
+<li><a class="reference internal" href="#id6">頁表基本數據結構與訪問接口</a></li>
+<li><a class="reference internal" href="#id7">內核中訪問物理頁幀的方法</a></li>
+<li><a class="reference internal" href="#term-create-pagetable">建立和拆除虛實地址映射關係</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

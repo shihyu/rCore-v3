@@ -1,0 +1,736 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="移除標準庫依賴" href="2remove-std.html"><link rel="prev" title="引言" href="0intro.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>應用程序執行環境與平臺支持 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" checked="" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2 current has-children current-page"><a class="current reference internal" href="#">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" checked="" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter1/1app-ee-platform.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="id1">
+<h1>應用程序執行環境與平臺支持<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<section id="id2">
+<h2>本節導讀<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>本節我們從一個最簡單的 Rust 應用程序入手，深入地挖掘它下面的多層執行環境，分析編譯器和操作系統為應用程序的開發和運行提供了怎樣的便利條件。需要注意的是，LibOS操作系統也是一層執行環境，因此它需要為上層的應用程序提供服務。我們會接觸到計算機科學中最核心的思想 -- 抽象，同時以現實中不同需求層級的應用為例分析如何進行合理的抽象。最後，我們還會介紹軟硬件平臺（包括 RISC-V 架構）的一些基礎知識。</p>
+</section>
+<section id="id3">
+<h2>執行應用程序<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<p>我們先在Linux上開發並運行一個簡單的 “Hello, world” 應用程序，看看一個簡單應用程序從開發到執行的全過程。作為一切的開始，讓我們使用 Cargo 工具來創建一個 Rust 項目。它看上去沒有任何特別之處：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>new<span class="w"> </span>os<span class="w"> </span>--bin
+</pre></div>
+</div>
+<p>我們加上了 <code class="docutils literal notranslate"><span class="pre">--bin</span></code> 選項來告訴 Cargo 我們創建一個可執行程序項目而不是函數庫項目。此時，項目的文件結構如下：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>tree<span class="w"> </span>os
+<span class="go">os</span>
+<span class="go">├── Cargo.toml</span>
+<span class="go">└── src</span>
+<span class="go">    └── main.rs</span>
+
+<span class="go">1 directory, 2 files</span>
+</pre></div>
+</div>
+<p>其中 <code class="docutils literal notranslate"><span class="pre">Cargo.toml</span></code> 中保存著項目的配置，包括作者的信息、聯繫方式以及庫依賴等等。顯而易見源代碼保存在 <code class="docutils literal notranslate"><span class="pre">src</span></code> 目錄下，目前為止只有 <code class="docutils literal notranslate"><span class="pre">main.rs</span></code> 一個文件，讓我們看一下里面的內容：</p>
+<div class="literal-block-wrapper docutils container" id="id6">
+<div class="code-block-caption"><span class="caption-text">最簡單的 Rust 應用</span><a class="headerlink" href="#id6" title="Link to this code">¶</a></div>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">2</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Hello, world!&quot;</span><span class="p">);</span>
+<span class="linenos">3</span><span class="p">}</span>
+</pre></div>
+</div>
+</div>
+<p>進入 os 項目根目錄下，利用 Cargo 工具即可一條命令實現構建並運行項目：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>run
+<span class="go">   Compiling os v0.1.0 (/home/shinbokuow/workspace/v3/rCore-Tutorial-v3/os)</span>
+<span class="go">    Finished dev [unoptimized + debuginfo] target(s) in 1.15s</span>
+<span class="go">     Running `target/debug/os`</span>
+<span class="go">Hello, world!</span>
+</pre></div>
+</div>
+<p>如我們預想的一樣，我們在屏幕上看到了一行 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code> 。但是，需要注意到我們所享受到的編程和執行程序的方便性並不是理所當然的，背後有著從硬件到軟件多種機制的支持。特別是對於應用程序的運行，需要有一個強大的執行環境來幫助。接下來，我們就要看看有操作系統加持的強大的執行環境。</p>
+</section>
+<section id="id4">
+<h2>應用程序執行環境<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<p>如下圖所示，現在通用操作系統（如 Linux 等）上的應用程序運行需要下面多層次的執行環境棧的支持，圖中的白色塊自上而下（越往下則越靠近底層，下層作為上層的執行環境支持上層代碼的運行）表示各級執行環境，黑色塊則表示相鄰兩層執行環境之間的接口。</p>
+<figure class="align-center" id="id7">
+<span id="app-software-stack"></span><img alt="../_images/app-software-stack.png" src="../_images/app-software-stack.png" />
+<figcaption>
+<p><span class="caption-text">應用程序執行環境棧</span><a class="headerlink" href="#id7" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p id="term-execution-environment">我們的應用位於最上層，它可以通過調用編程語言提供的標準庫或者其他三方庫對外提供的函數接口，使得僅需少量的源代碼就能完成複雜的功能。但是這些庫的功能不僅限於此，事實上它們屬於應用程序 <strong>執行環境</strong> (Execution Environment)的一部分。在我們通常不會注意到的地方，這些軟件庫還會在執行應用之前完成一些初始化工作，並在應用程序執行的時候對它進行監控。我們在打印 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code> 時使用的 <code class="docutils literal notranslate"><span class="pre">println!</span></code> 宏正是由 Rust 標準庫 std提供的。</p>
+<p id="term-system-call">從操作系統內核的角度看來，它上面的一切都屬於用戶態軟件，而它自身屬於內核態軟件。無論用戶態應用如何編寫，是手寫彙編代碼，還是基於某種高級編程語言調用其標準庫或三方庫，某些功能總要直接或間接的通過操作系統內核提供的 <strong>系統調用</strong> (System Call) 來實現。因此係統調用充當了用戶和內核之間的邊界。內核作為用戶態軟件的執行環境，它不僅要提供系統調用接口，還需要對用戶態軟件的執行進行監控和管理。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>Hello, world! 用到了哪些系統調用？</strong></p>
+<p>從之前的 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">run</span></code> 的輸出可以看出之前構建的可執行文件是在 target/debug 目錄下的 os 。在 Ubuntu 系統上，可以通過 <code class="docutils literal notranslate"><span class="pre">strace</span></code> 工具來運行一個程序並輸出程序運行過程當中向內核請求的所有的系統調用及其返回值。我們只需輸入 <code class="docutils literal notranslate"><span class="pre">strace</span> <span class="pre">target/debug/os</span></code> 即可看到一長串的各種系統調用。</p>
+<p>其中，容易看出與 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code> 應用實際執行相關的只有兩個系統調用：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># 輸出字符串</span>
+<span class="n">write</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;Hello, world!</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span>         <span class="o">=</span> <span class="mi">14</span>
+<span class="c1"># 程序退出執行</span>
+<span class="n">exit_group</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>其參數的具體含義我們暫且不在這裡進行解釋。</p>
+<p>其餘的系統調用基本上分別用於函數庫和內核兩層執行環境的初始化工作和對上層應用的運行進行監控和管理。之後，隨著應用場景的複雜化，操作系統需要提供更強的硬件抽象能力和資源管理能力，並實現相關的一些系統調用。</p>
+</div>
+<p id="term-isa">從硬件的角度來看，它上面的一切都屬於軟件。硬件可以分為三種： 處理器 (Processor，也稱CPU)，內存 (Memory) 還有 I/O 設備。其中處理器無疑是其中最複雜，同時也最關鍵的一個。它與軟件約定一套 <strong>指令集體系結構</strong> (ISA, Instruction Set Architecture)，使得軟件可以通過 ISA 中提供的機器指令來訪問各種硬件資源。軟件當然也需要知道處理器會如何執行這些指令，以及指令執行後的結果。當然，實際的情況遠比這個要複雜得多，為了適應現代應用程序的場景，處理器還需要提供很多額外的機制（如特權級、頁表、TLB、異常/中斷響應等）來管理應用程序的執行過程，而不僅僅是讓數據在 CPU 寄存器、內存和 I/O 設備三者之間流動。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>計算機科學中遇到的所有問題都可通過增加一層抽象來解決。</p>
+<p>All problems in computer science can be solved by another level of indirection。</p>
+<p>-- 計算機科學家 David Wheeler</p>
+</div>
+<div class="admonition note" id="term-abstraction">
+<p class="admonition-title">备注</p>
+<p><strong>多層執行環境都是必需的嗎？</strong></p>
+<p>除了最上層的應用程序和最下層的硬件平臺必須存在之外，作為中間層的函數庫和操作系統內核並不是必須存在的：
+它們都是對下層資源進行了 <strong>抽象</strong> (Abstraction/Indirection)，併為上層提供了一個執行環境（也可理解為一些服務功能）。抽象的優點在於它讓上層以較小的代價獲得所需的功能，並同時可以提供一些保護。但抽象同時也是一種限制，會喪失一些應有的靈活性。比如，當你在考慮在項目中應該使用哪個函數庫的時候，就常常需要這方面的權衡：過多的抽象和過少的抽象自然都是不合適的。理解應用的需求也很重要。一個能合理滿足應用需求的操作系統設計是操作系統設計者需要深入考慮的問題。這也是一種權衡，過多的服務功能和過少的服務功能自然都是不合適的。</p>
+<p>實際上，我們通過應用程序的特徵和需求來判斷操作系統需要什麼程度的抽象和功能。</p>
+<ul class="simple">
+<li><p>如果函數庫和操作系統內核都不存在，那麼我們就需要手寫彙編代碼來控制硬件，這種方式具有最高的靈活性，抽象能力則最低，基本等同於編寫彙編代碼來直接控制硬件。我們通常用這種方式來實現一些架構相關且僅通過高級編程語言無法描述的小模塊或者代碼片段。</p></li>
+<li><p>如果僅存在函數庫而不存在操作系統內核，意味著我們不需要操作系統內核提供過於通用的抽象。在那些功能單一的嵌入式場景就常常會出現這種情況。嵌入式設備雖然也包含處理器、內存和 I/O 設備，但是它上面通常只會同時運行一個或幾個功能非常簡單的小應用程序，比如定時顯示、實時採集數據、人臉識別打卡系統等。常見的解決方案是僅使用函數庫構建單獨的應用程序或是用專為應用場景特別裁減過的輕量級函數庫管理少數應用程序。這就只需要一層函數庫形態的執行環境。</p></li>
+<li><p>如果存在函數庫和操作系統內核，這意味著應用需求比較多樣，會需要併發執行。常見的通用操作系統如 Windows/Linux/macOS 等都支持併發運行多個不同的應用程序。為此需要更加強大的操作系統抽象和功能，也就會需要多層執行環境。</p></li>
+</ul>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>“用力過猛”的現代操作系統</strong></p>
+<p>對於如下更簡單的小應用程序，我們可以看到“用力過猛”的現代操作系統提供的執行環境支持：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">//ch1/donothing.rs</span>
+<span class="linenos">2</span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w">  </span><span class="p">{</span>
+<span class="linenos">3</span><span class="w">   </span><span class="c1">//do nothing</span>
+<span class="linenos">4</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>對於這個程序，在它的執行過程中，幾乎感知不到它存在感。在編譯後運行，可以看到的情況是：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rustc<span class="w"> </span>donothing.rs
+<span class="gp">$ </span>./donothing
+<span class="gp">$ </span><span class="o">(</span>無輸出<span class="o">)</span>
+</pre></div>
+</div>
+<p>與我們預計一樣，程序執行後，看不到有何明顯的輸出信息，程序非常快地就結束了。但如果通過監視程序系統調用請求的工具 <cite>strace</cite> 來重新執行一下這個程序，就可以看到程序執行過程中的大量動態信息：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>strace<span class="w"> </span>./donothing
+<span class="go">   (多達 93 行的輸出，表明 donothing 向 Linux 操作系統內核發出了93次各種各樣的系統調用)</span>
+<span class="go">   execve(&quot;./donothing&quot;, [&quot;./donothing&quot;], 0x7ffe02c9ca10 /* 67 vars */) = 0</span>
+<span class="go">   brk(NULL)                               = 0x563ba0532000</span>
+<span class="go">   arch_prctl(0x3001 /* ARCH_??? */, 0x7fff2da54360) = -1 EINVAL (無效的參數)</span>
+<span class="go">   ......</span>
+</pre></div>
+</div>
+<p>這說明了現在的操作系統，如 <cite>Linux</cite> ，為了通用性，而實現了大量的功能。但對於非常簡單的程序而言，有很多的功能是多餘的。</p>
+</div>
+</section>
+<section id="id5">
+<h2>目標平臺與目標三元組<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<div class="admonition note" id="term-platform">
+<p class="admonition-title">备注</p>
+<p>現代編譯器工具集（以C或Rust編譯器為例）的主要工作流程如下：</p>
+<ol class="arabic simple">
+<li><p>源代碼（source code） --&gt; 預處理器（preprocessor） --&gt; 宏展開的源代碼</p></li>
+<li><p>宏展開的源代碼 --&gt; 編譯器（compiler） --&gt; 彙編程序</p></li>
+<li><p>彙編程序 --&gt; 彙編器（assembler）--&gt; 目標代碼（object code）</p></li>
+<li><p>目標代碼 --&gt; 鏈接器（linker） --&gt; 可執行文件（executables）</p></li>
+</ol>
+</div>
+<p>對於一份用某種編程語言實現的應用程序源代碼而言，編譯器在將其通過編譯、鏈接得到可執行文件的時候需要知道程序要在哪個 <strong>平臺</strong> (Platform) 上運行。這裡平臺主要是指 CPU 類型、操作系統類型和標準運行時庫的組合。從上面給出的 <a class="reference internal" href="#app-software-stack"><span class="std std-ref">應用程序執行環境棧</span></a> 可以看出：</p>
+<ul class="simple">
+<li><p>如果用戶態基於的內核不同，會導致系統調用接口不同或者語義不一致；</p></li>
+<li><p>如果底層硬件不同，對於硬件資源的訪問方式會有差異。特別是如果 ISA 不同，則向軟件提供的指令集和寄存器都不同。</p></li>
+</ul>
+<p>它們都會導致最終生成的可執行文件有很大不同。需要指出的是，某些編譯器支持同一份源代碼無需修改就可編譯到多個不同的目標平臺並在上面運行。這種情況下，源代碼是 <strong>跨平臺</strong> 的。而另一些編譯器則已經預設好了一個固定的目標平臺。</p>
+<p id="term-target-triplet">Rust編譯器通過 <strong>目標三元組</strong> (Target Triplet) 來描述一個軟件運行的目標平臺。它一般包括 CPU、操作系統和運行時庫等信息，從而控制Rust編譯器可執行代碼生成。比如，我們可以嘗試看一下之前的 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code> 的目標平臺是什麼。這可以通過打印編譯器 rustc 的默認配置信息：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rustc<span class="w"> </span>--version<span class="w"> </span>--verbose
+<span class="go">   rustc 1.57.0-nightly (e1e9319d9 2021-10-14)</span>
+<span class="go">   binary: rustc</span>
+<span class="go">   commit-hash: e1e9319d93aea755c444c8f8ff863b0936d7a4b6</span>
+<span class="go">   commit-date: 2021-10-14</span>
+<span class="go">   host: x86_64-unknown-linux-gnu</span>
+<span class="go">   release: 1.57.0-nightly</span>
+<span class="go">   LLVM version: 13.0.0</span>
+</pre></div>
+</div>
+<p>從其中的 host 一項可以看出默認的目標平臺是 <code class="docutils literal notranslate"><span class="pre">x86_64-unknown-linux-gnu</span></code>，其中 CPU 架構是 x86_64，CPU 廠商是 unknown，操作系統是 linux，運行時庫是 GNU libc（封裝了 Linux 系統調用，並提供 POSIX 接口為主的函數庫）。這種無論編譯器還是其生成的可執行文件都在我們當前所處的平臺運行是一種最簡單也最普遍的情況。但是很快我們就將遇到另外一種情況。</p>
+<p>講了這麼多，終於該介紹我們的主線任務了。我們希望能夠在另一個硬件平臺上運行 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code>，而與之前的默認平臺不同的地方在於，我們將 CPU 架構從 x86_64 換成 RISC-V。</p>
+<p>可以看一下目前 Rust 編譯器支持哪些基於 RISC-V 的目標平臺：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rustc<span class="w"> </span>--print<span class="w"> </span>target-list<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>riscv
+<span class="go">riscv32gc-unknown-linux-gnu</span>
+<span class="go">riscv32i-unknown-none-elf</span>
+<span class="go">riscv32imac-unknown-none-elf</span>
+<span class="go">riscv32imc-unknown-none-elf</span>
+<span class="go">riscv64gc-unknown-linux-gnu</span>
+<span class="go">riscv64gc-unknown-none-elf</span>
+<span class="go">riscv64imac-unknown-none-elf</span>
+</pre></div>
+</div>
+<p>這裡我們選擇 <code class="docutils literal notranslate"><span class="pre">riscv64gc-unknown-none-elf</span></code> 目標平臺。這其中的 CPU 架構是 <cite>riscv64gc</cite> ，CPU廠商是 <cite>unknown</cite> ，操作系統是 <cite>none</cite> ， <cite>elf</cite> 表示沒有標準的運行時庫（表明沒有任何系統調用的封裝支持），但可以生成 ELF 格式的執行程序。這裡我們之所以不選擇有 linux-gnu 系統調用支持的目標平臺 <code class="docutils literal notranslate"><span class="pre">riscv64gc-unknown-linux-gnu</span></code>，是因為我們只是想跑一個在裸機環境上運行的 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code> 應用程序，沒有必要使用Linux操作系統提供的那麼高級的抽象和多餘的操作系統服務。而且我們很清楚後續我們要開發的是一個操作系統內核，它必須直面底層物理硬件（bare-metal）來提供精簡的操作系統服務功能，通用操作系統（如 Linux）提供的很多系統調用服務對這個內核而言是多餘的。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>RISC-V 指令集拓展</strong></p>
+<p>由於基於 RISC-V 架構的處理器可能用於嵌入式場景或是通用計算場景，因此指令集規範將指令集劃分為最基本的 RV32/64I 以及若干標準指令集拓展。每款處理器只需按照其實際應用場景按需實現指令集拓展即可。</p>
+<ul class="simple">
+<li><p>RV32/64I：每款處理器都必須實現的基本整數指令集。在 RV32I 中，每個通用寄存器的位寬為 32 位；在 RV64I 中則為 64 位。它可以用來模擬絕大多數標準指令集拓展中的指令，除了比較特殊的 A 拓展，因為它需要特別的硬件支持。</p></li>
+<li><p>M 拓展：提供整數乘除法相關指令。</p></li>
+<li><p>A 拓展：提供原子指令和一些相關的內存同步機制，這個後面會展開。</p></li>
+<li><p>F/D 拓展：提供單/雙精度浮點數運算支持。</p></li>
+<li><p>C 拓展：提供壓縮指令拓展。</p></li>
+</ul>
+<p>G 拓展是基本整數指令集 I 再加上標準指令集拓展 MAFD 的總稱，因此 riscv64gc 也就等同於 riscv64imafdc。我們剩下的內容都基於該處理器架構完成。除此之外 RISC-V 架構還有很多標準指令集拓展，有一些還在持續更新中尚未穩定，有興趣的同學可以瀏覽最新版的 RISC-V 指令集規範。</p>
+</div>
+</section>
+<section id="rust">
+<h2>Rust 標準庫與核心庫<a class="headerlink" href="#rust" title="Link to this heading">¶</a></h2>
+<p>我們嘗試一下將當前的 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code> 程序的目標平臺換成 riscv64gc-unknown-none-elf 看看會發生什麼事情：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>run<span class="w"> </span>--target<span class="w"> </span>riscv64gc-unknown-none-elf
+<span class="go">   Compiling os v0.1.0 (/home/shinbokuow/workspace/v3/rCore-Tutorial-v3/os)</span>
+<span class="go">error[E0463]: can&#39;t find crate for `std`</span>
+<span class="go">  |</span>
+<span class="go">  = note: the `riscv64gc-unknown-none-elf` target may not be installed</span>
+</pre></div>
+</div>
+<p id="term-bare-metal">在之前的開發環境配置中，我們已經在 rustup 工具鏈中安裝了這個目標平臺支持，因此並不是該目標平臺未安裝的問題。這個問題只是單純的表示在這個目標平臺上找不到 Rust 標準庫 std。我們之前曾經提到過，編程語言的標準庫或三方庫的某些功能會直接或間接的用到操作系統提供的系統調用。但目前我們所選的目標平臺不存在任何操作系統支持，於是 Rust 並沒有為這個目標平臺支持完整的標準庫 std。類似這樣的平臺通常被我們稱為 <strong>裸機平臺</strong> (bare-metal)。這意味著在裸機平臺上的軟件沒有傳統操作系統支持。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>Rust Tips：Rust語言標準庫std和核心庫core</strong></p>
+<p>Rust 語言標準庫--std 是讓 Rust 語言開發的軟件具備可移植性的基礎，類似於 C 語言的 LibC 標準庫。它是一組小巧的、經過實踐檢驗的共享抽象，適用於更廣泛的 Rust 生態系統開發。它提供了核心類型，如 Vec 和 Option、類庫定義的語言原語操作、標準宏、I/O 和多線程等。默認情況下，我們可以使用 Rust 語言標準庫來支持 Rust 應用程序的開發。但 Rust 語言標準庫的一個限制是，它需要有操作系統的支持。所以，如果你要實現的軟件是運行在裸機上的操作系統，就不能直接用 Rust 語言標準庫了。</p>
+</div>
+<p>幸運的是，Rust 有一個對 Rust 語言標準庫--std 裁剪過後的 Rust 語言核心庫 core。core庫是不需要任何操作系統支持的，它的功能也比較受限，但是也包含了 Rust 語言相當一部分的核心機制，可以滿足我們的大部分功能需求。Rust 語言是一種面向系統（包括操作系統）開發的語言，所以在 Rust 語言生態中，有很多三方庫也不依賴標準庫 std 而僅僅依賴核心庫 core。對它們的使用可以很大程度上減輕我們的編程負擔。它們是我們能夠在裸機平臺掙扎求生的最主要倚仗，也是大部分運行在沒有操作系統支持的 Rust 嵌入式軟件的必備。</p>
+<p>於是，我們知道在裸機平臺上我們要將對於標準庫 std 的引用換成核心庫 core。但是實際做起來其實還要有一些瑣碎的事情需要解決。</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="2remove-std.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">移除標準庫依賴</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="0intro.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">引言</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">應用程序執行環境與平臺支持</a><ul>
+<li><a class="reference internal" href="#id2">本節導讀</a></li>
+<li><a class="reference internal" href="#id3">執行應用程序</a></li>
+<li><a class="reference internal" href="#id4">應用程序執行環境</a></li>
+<li><a class="reference internal" href="#id5">目標平臺與目標三元組</a></li>
+<li><a class="reference internal" href="#rust">Rust 標準庫與核心庫</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

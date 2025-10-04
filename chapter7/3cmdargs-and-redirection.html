@@ -1,0 +1,977 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="信號" href="4signal.html"><link rel="prev" title="管道" href="2pipe.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>命令行參數與標準 I/O 重定向 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" checked="" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2pipe.html">管道</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter7/3cmdargs-and-redirection.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="i-o">
+<h1>命令行參數與標準 I/O 重定向<a class="headerlink" href="#i-o" title="Link to this heading">¶</a></h1>
+<section id="id1">
+<h2>本節導讀<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>雖然我們已經支持從文件系統中加載應用，還實現了文件的創建和讀寫，但是目前我們在應用中只能硬編碼要操作的文件，這就使得應用的功能大大受限，shell程序對於文件的交互訪問能力也很弱。為了解決這些問題，我們需要在shell程序和內核中支持命令行參數的解析和傳遞。而且我們可以把應用的命令行參數的擴展，管道以及標準 I/O 重定向功能綜合在一起，來讓兩個甚至多個互不相干的應用也能合作。</p>
+</section>
+<section id="id2">
+<h2>命令行參數<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>在使用 C/C++ 語言開發 Linux 應用的時候，我們可以使用標準庫提供的 <code class="docutils literal notranslate"><span class="pre">argc/argv</span></code> 來獲取命令行參數，它們是直接被作為參數傳給 <code class="docutils literal notranslate"><span class="pre">main</span></code> 函數的。下面來看一個打印命令行參數的例子：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// a.c</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">argv</span><span class="p">[])</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;argc = %d</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">argc</span><span class="p">);</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">argc</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">&quot;argv[%d] = %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">argv</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">10</span><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="linenos">11</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>其中 <code class="docutils literal notranslate"><span class="pre">argc</span></code> 表示命令行參數的個數，而 <code class="docutils literal notranslate"><span class="pre">argv</span></code> 是一個長度為 <code class="docutils literal notranslate"><span class="pre">argc</span></code> 的字符串數組，數組中的每個字符串都是一個命令行參數。我們可以在 Linux 系統上運行這個程序：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>gcc<span class="w"> </span>a.c<span class="w"> </span>-oa<span class="w"> </span>-g<span class="w"> </span>-Wall
+<span class="gp">$ </span>./a<span class="w"> </span>aa<span class="w"> </span>bb<span class="w"> </span><span class="m">11</span><span class="w"> </span><span class="m">22</span><span class="w"> </span>cc
+<span class="go">argc = 6</span>
+<span class="go">argv[0] = ./a</span>
+<span class="go">argv[1] = aa</span>
+<span class="go">argv[2] = bb</span>
+<span class="go">argv[3] = 11</span>
+<span class="go">argv[4] = 22</span>
+<span class="go">argv[5] = cc</span>
+</pre></div>
+</div>
+<p>為了支持後續的一些功能，我們希望在內核和shell程序上支持這個功能。為了對實現正確性進行測試，在本章中我們編寫了一個名為 <code class="docutils literal notranslate"><span class="pre">cmdline_args</span></code> 的應用，它是用 Rust 編寫的，並只能在我們的內核上執行，但是它的功能是和 <code class="docutils literal notranslate"><span class="pre">a.c</span></code> 保持一致的。我們可以在我們的內核上運行該應用來看看效果：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Rust</span> <span class="n">user</span> <span class="n">shell</span>
+<span class="o">&gt;&gt;</span> <span class="n">cmdline_args</span> <span class="n">aa</span> <span class="n">bb</span> <span class="mi">11</span> <span class="mi">22</span> <span class="n">cc</span>
+<span class="n">argc</span> <span class="o">=</span> <span class="mi">6</span>
+<span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">cmdline_args</span>
+<span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">aa</span>
+<span class="n">argv</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="n">bb</span>
+<span class="n">argv</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="mi">11</span>
+<span class="n">argv</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="mi">22</span>
+<span class="n">argv</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">cc</span>
+<span class="n">Shell</span><span class="p">:</span> <span class="n">Process</span> <span class="mi">2</span> <span class="n">exited</span> <span class="k">with</span> <span class="n">code</span> <span class="mi">0</span>
+<span class="o">&gt;&gt;</span>
+</pre></div>
+</div>
+<p>可以看到二者的輸出是基本相同的。</p>
+<p>但是，要實現這個看似簡單的功能，需要內核和用戶態應用的共同努力。為了支持命令行參數， <code class="docutils literal notranslate"><span class="pre">sys_exec</span></code> 的系統調用接口需要發生變化：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// user/src/syscall.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_exec</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>可以看到，它的參數多出了一個 <code class="docutils literal notranslate"><span class="pre">args</span></code> 數組，數組中的每個元素都是一個命令行參數字符串的起始地址。由於我們是以引用的形式傳遞這個數組，實際傳遞給內核的是這個數組的起始地址：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// user/src/syscall.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_exec</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">4</span><span class="w">    </span><span class="n">syscall</span><span class="p">(</span><span class="n">SYSCALL_EXEC</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">path</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">])</span>
+<span class="linenos">5</span><span class="p">}</span>
+<span class="linenos">6</span>
+<span class="linenos">7</span><span class="c1">// user/src/lib.rs</span>
+<span class="linenos">8</span>
+<span class="linenos">9</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">exec</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">sys_exec</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p>接下來我們分析一下，一行帶有命令行參數的命令從輸入到它的命令行參數被打印出來中間經歷了哪些過程。</p>
+<section id="shell">
+<h3>shell程序的命令行參數分割<a class="headerlink" href="#shell" title="Link to this heading">¶</a></h3>
+<p>回憶一下，之前在shell程序 <code class="docutils literal notranslate"><span class="pre">user_shell</span></code> 中，一旦接收到一個回車，我們就會將當前行的內容 <code class="docutils literal notranslate"><span class="pre">line</span></code> 作為一個名字並試圖去執行同名的應用。但是現在 <code class="docutils literal notranslate"><span class="pre">line</span></code> 還可能包含一些命令行參數，只有最開頭的一個才是要執行的應用名。因此我們要做的第一件事情就是將 <code class="docutils literal notranslate"><span class="pre">line</span></code> 用空格進行分割：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/user_shell.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="kd">let</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">line</span><span class="p">.</span><span class="n">as_str</span><span class="p">().</span><span class="n">split</span><span class="p">(</span><span class="sc">&#39; &#39;</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span>
+<span class="linenos"> 4</span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">args_copy</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args</span>
+<span class="linenos"> 5</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+<span class="linenos"> 6</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|&amp;</span><span class="n">arg</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="n">string</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">arg</span><span class="p">);</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="n">string</span>
+<span class="linenos">10</span><span class="p">})</span>
+<span class="linenos">11</span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span><span class="n">args_copy</span>
+<span class="linenos">14</span><span class="p">.</span><span class="n">iter_mut</span><span class="p">()</span>
+<span class="linenos">15</span><span class="p">.</span><span class="n">for_each</span><span class="p">(</span><span class="o">|</span><span class="n">string</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">16</span><span class="w">    </span><span class="n">string</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="sc">&#39;\0&#39;</span><span class="p">);</span>
+<span class="linenos">17</span><span class="p">});</span>
+</pre></div>
+</div>
+<p>經過分割， <code class="docutils literal notranslate"><span class="pre">args</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">&amp;str</span></code> 都是 <code class="docutils literal notranslate"><span class="pre">line</span></code> 中的一段子區間，它們的結尾並沒有包含 <code class="docutils literal notranslate"><span class="pre">\0</span></code> ，因為 <code class="docutils literal notranslate"><span class="pre">line</span></code> 是我們輸入得到的，中間本來就沒有 <code class="docutils literal notranslate"><span class="pre">\0</span></code> 。由於在向內核傳入字符串的時候，我們只能傳入字符串的起始地址，因此我們必須保證其結尾為 <code class="docutils literal notranslate"><span class="pre">\0</span></code> 。從而我們用 <code class="docutils literal notranslate"><span class="pre">args_copy</span></code> 將 <code class="docutils literal notranslate"><span class="pre">args</span></code> 中的字符串拷貝一份到堆上並在末尾手動加入 <code class="docutils literal notranslate"><span class="pre">\0</span></code> 。這樣就可以安心的將 <code class="docutils literal notranslate"><span class="pre">args_copy</span></code> 中的字符串傳入內核了。我們用 <code class="docutils literal notranslate"><span class="pre">args_addr</span></code> 來收集這些字符串的起始地址：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// user/src/bin/user_shell.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">args_addr</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args_copy</span>
+<span class="linenos">4</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+<span class="linenos">5</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">arg</span><span class="o">|</span><span class="w"> </span><span class="n">arg</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">())</span>
+<span class="linenos">6</span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+<span class="linenos">7</span><span class="n">args_addr</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">0</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>向量 <code class="docutils literal notranslate"><span class="pre">args_addr</span></code> 中的每個元素都代表一個命令行參數字符串的起始地址。由於我們要傳遞給內核的是這個向量的起始地址，為了讓內核能夠獲取到命令行參數的個數，我們需要在 <code class="docutils literal notranslate"><span class="pre">args_addr</span></code> 的末尾放入一個 0 ，這樣內核看到它的時候就能知道命令行參數已經獲取完畢了。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">fork</span></code> 出來的子進程裡面我們需要這樣執行應用：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// user/src/bin/user_shell.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="c1">// child process</span>
+<span class="linenos">4</span><span class="k">if</span><span class="w"> </span><span class="n">exec</span><span class="p">(</span><span class="n">args_copy</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">args_addr</span><span class="p">.</span><span class="n">as_slice</span><span class="p">())</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">5</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Error when executing!&quot;</span><span class="p">);</span>
+<span class="linenos">6</span><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">7</span><span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="sys-exec">
+<h3>sys_exec 將命令行參數壓入用戶棧<a class="headerlink" href="#sys-exec" title="Link to this heading">¶</a></h3>
+<p>在 <code class="docutils literal notranslate"><span class="pre">sys_exec</span></code> 中，首先需要將應用傳進來的命令行參數取出來：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/syscall/process.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_exec</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_user_token</span><span class="p">();</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">translated_str</span><span class="p">(</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">);</span>
+<span class="hll"><span class="linenos"> 6</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">args_vec</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos"> 7</span><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos"> 8</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">arg_str_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">translated_ref</span><span class="p">(</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+</span><span class="hll"><span class="linenos"> 9</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">arg_str_ptr</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">10</span><span class="w">            </span><span class="k">break</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">11</span><span class="w">        </span><span class="p">}</span>
+</span><span class="hll"><span class="linenos">12</span><span class="w">        </span><span class="n">args_vec</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">translated_str</span><span class="p">(</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">arg_str_ptr</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">));</span>
+</span><span class="hll"><span class="linenos">13</span><span class="w">        </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">args</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+</span><span class="hll"><span class="linenos">14</span><span class="w">    </span><span class="p">}</span>
+</span><span class="linenos">15</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">app_inode</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open_file</span><span class="p">(</span><span class="n">path</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">RDONLY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">16</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">all_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app_inode</span><span class="p">.</span><span class="n">read_all</span><span class="p">();</span>
+<span class="linenos">17</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">18</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">argc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args_vec</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+<span class="hll"><span class="linenos">19</span><span class="w">        </span><span class="n">task</span><span class="p">.</span><span class="n">exec</span><span class="p">(</span><span class="n">all_data</span><span class="p">.</span><span class="n">as_slice</span><span class="p">(),</span><span class="w"> </span><span class="n">args_vec</span><span class="p">);</span>
+</span><span class="linenos">20</span><span class="w">        </span><span class="c1">// return argc because cx.x[10] will be covered with it later</span>
+<span class="linenos">21</span><span class="w">        </span><span class="n">argc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">isize</span>
+<span class="linenos">22</span><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">23</span><span class="w">        </span><span class="o">-</span><span class="mi">1</span>
+<span class="linenos">24</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">25</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡的 <code class="docutils literal notranslate"><span class="pre">args</span></code> 指向命令行參數字符串起始地址數組中的一個位置，每次我們都可以從一個起始地址通過 <code class="docutils literal notranslate"><span class="pre">translated_str</span></code> 拿到一個字符串，直到 <code class="docutils literal notranslate"><span class="pre">args</span></code> 為 0 就說明沒有更多命令行參數了。在第 19 行調用 <code class="docutils literal notranslate"><span class="pre">TaskControlBlock::exec</span></code> 的時候，我們需要將獲取到的 <code class="docutils literal notranslate"><span class="pre">args_vec</span></code> 傳入進去並將裡面的字符串壓入到用戶棧上。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/task/task.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">impl</span><span class="w"> </span><span class="n">TaskControlBlock</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">exec</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">elf_data</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">],</span><span class="w"> </span><span class="n">args</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">        </span><span class="c1">// memory_set with elf program headers/trampoline/trap context/user stack</span>
+<span class="linenos"> 6</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">memory_set</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">user_sp</span><span class="p">,</span><span class="w"> </span><span class="n">entry_point</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MemorySet</span><span class="p">::</span><span class="n">from_elf</span><span class="p">(</span><span class="n">elf_data</span><span class="p">);</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">trap_cx_ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">memory_set</span>
+<span class="linenos"> 8</span><span class="w">            </span><span class="p">.</span><span class="n">translate</span><span class="p">(</span><span class="n">VirtAddr</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="n">TRAP_CONTEXT</span><span class="p">).</span><span class="n">into</span><span class="p">())</span>
+<span class="linenos"> 9</span><span class="w">            </span><span class="p">.</span><span class="n">unwrap</span><span class="p">()</span>
+<span class="linenos">10</span><span class="w">            </span><span class="p">.</span><span class="n">ppn</span><span class="p">();</span>
+<span class="hll"><span class="linenos">11</span><span class="w">        </span><span class="c1">// push arguments on user stack</span>
+</span><span class="hll"><span class="linenos">12</span><span class="w">        </span><span class="n">user_sp</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="p">(</span><span class="n">args</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos">13</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">argv_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user_sp</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">14</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">argv</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="o">..=</span><span class="n">args</span><span class="p">.</span><span class="n">len</span><span class="p">())</span>
+</span><span class="hll"><span class="linenos">15</span><span class="w">            </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">arg</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">16</span><span class="w">                </span><span class="n">translated_refmut</span><span class="p">(</span>
+</span><span class="hll"><span class="linenos">17</span><span class="w">                    </span><span class="n">memory_set</span><span class="p">.</span><span class="n">token</span><span class="p">(),</span>
+</span><span class="hll"><span class="linenos">18</span><span class="w">                    </span><span class="p">(</span><span class="n">argv_base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">arg</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">())</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">usize</span>
+</span><span class="hll"><span class="linenos">19</span><span class="w">                </span><span class="p">)</span>
+</span><span class="hll"><span class="linenos">20</span><span class="w">            </span><span class="p">})</span>
+</span><span class="hll"><span class="linenos">21</span><span class="w">            </span><span class="p">.</span><span class="n">collect</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos">22</span><span class="w">        </span><span class="o">*</span><span class="n">argv</span><span class="p">[</span><span class="n">args</span><span class="p">.</span><span class="n">len</span><span class="p">()]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">23</span><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">args</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">24</span><span class="w">            </span><span class="n">user_sp</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">args</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">25</span><span class="w">            </span><span class="o">*</span><span class="n">argv</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user_sp</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">26</span><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user_sp</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">27</span><span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">args</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">as_bytes</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">28</span><span class="w">                </span><span class="o">*</span><span class="n">translated_refmut</span><span class="p">(</span><span class="n">memory_set</span><span class="p">.</span><span class="n">token</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">c</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">29</span><span class="w">                </span><span class="n">p</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">30</span><span class="w">            </span><span class="p">}</span>
+</span><span class="hll"><span class="linenos">31</span><span class="w">            </span><span class="o">*</span><span class="n">translated_refmut</span><span class="p">(</span><span class="n">memory_set</span><span class="p">.</span><span class="n">token</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</span><span class="hll"><span class="linenos">32</span><span class="w">        </span><span class="p">}</span>
+</span><span class="hll"><span class="linenos">33</span><span class="w">        </span><span class="c1">// make the user_sp aligned to 8B for k210 platform</span>
+</span><span class="hll"><span class="linenos">34</span><span class="w">        </span><span class="n">user_sp</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">user_sp</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">();</span>
+</span><span class="linenos">35</span>
+<span class="linenos">36</span><span class="w">        </span><span class="c1">// **** hold current PCB lock</span>
+<span class="linenos">37</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">acquire_inner_lock</span><span class="p">();</span>
+<span class="linenos">38</span><span class="w">        </span><span class="c1">// substitute memory_set</span>
+<span class="linenos">39</span><span class="w">        </span><span class="n">inner</span><span class="p">.</span><span class="n">memory_set</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">memory_set</span><span class="p">;</span>
+<span class="linenos">40</span><span class="w">        </span><span class="c1">// update trap_cx ppn</span>
+<span class="linenos">41</span><span class="w">        </span><span class="n">inner</span><span class="p">.</span><span class="n">trap_cx_ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trap_cx_ppn</span><span class="p">;</span>
+<span class="linenos">42</span><span class="w">        </span><span class="c1">// initialize trap_cx</span>
+<span class="linenos">43</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">trap_cx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TrapContext</span><span class="p">::</span><span class="n">app_init_context</span><span class="p">(</span>
+<span class="linenos">44</span><span class="w">            </span><span class="n">entry_point</span><span class="p">,</span>
+<span class="hll"><span class="linenos">45</span><span class="w">            </span><span class="n">user_sp</span><span class="p">,</span>
+</span><span class="linenos">46</span><span class="w">            </span><span class="n">KERNEL_SPACE</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">token</span><span class="p">(),</span>
+<span class="linenos">47</span><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">kernel_stack</span><span class="p">.</span><span class="n">get_top</span><span class="p">(),</span>
+<span class="linenos">48</span><span class="w">            </span><span class="n">trap_handler</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos">49</span><span class="w">        </span><span class="p">);</span>
+<span class="hll"><span class="linenos">50</span><span class="w">        </span><span class="n">trap_cx</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">10</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos">51</span><span class="w">        </span><span class="n">trap_cx</span><span class="p">.</span><span class="n">x</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">argv_base</span><span class="p">;</span>
+</span><span class="linenos">52</span><span class="w">        </span><span class="o">*</span><span class="n">inner</span><span class="p">.</span><span class="n">get_trap_cx</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">trap_cx</span><span class="p">;</span>
+<span class="linenos">53</span><span class="w">        </span><span class="c1">// **** release current PCB lock</span>
+<span class="linenos">54</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">55</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>第 11-34 行所做的主要工作是將命令行參數以某種格式壓入用戶棧。具體的格式可以參考下圖（比如應用傳入了兩個命令行參數 <code class="docutils literal notranslate"><span class="pre">aa</span></code> 和 <code class="docutils literal notranslate"><span class="pre">bb</span></code> ）：</p>
+<img alt="../_images/user-stack-cmdargs.png" class="align-center" src="../_images/user-stack-cmdargs.png" />
+<ul class="simple">
+<li><p>首先需要在用戶棧上分配一個字符串指針數組，也就是藍色區域。數組中的每個元素都指向一個用戶棧更低處的命令行參數字符串的起始地址。在第 12~24 行可以看到，最開始我們只是分配空間，具體的值要等到字符串被放到用戶棧上之後才能確定更新。</p></li>
+<li><p>第 23~32 行，我們逐個將傳入的 <code class="docutils literal notranslate"><span class="pre">args</span></code> 中的字符串壓入到用戶棧中，對應於圖中的橙色區域。為了實現方便，我們在用戶棧上預留空間之後逐字節進行復制。注意 <code class="docutils literal notranslate"><span class="pre">args</span></code> 中的字符串是通過 <code class="docutils literal notranslate"><span class="pre">translated_str</span></code> 從應用地址空間取出的，它的末尾不包含 <code class="docutils literal notranslate"><span class="pre">\0</span></code> 。為了應用能知道每個字符串的長度，我們需要手動在末尾加入 <code class="docutils literal notranslate"><span class="pre">\0</span></code> 。</p></li>
+<li><p>第 34 行將 <code class="docutils literal notranslate"><span class="pre">user_sp</span></code> 以 8 字節對齊，即圖中的綠色區域。這是因為命令行參數的長度不一，很有可能壓入之後 <code class="docutils literal notranslate"><span class="pre">user_sp</span></code> 沒有對齊到 8 字節，那麼在 K210 平臺上在訪問用戶棧的時候就會觸發訪存不對齊的異常。在 Qemu 平臺上則並不存在這個問題。</p></li>
+</ul>
+<p>我們還需要對應修改 Trap 上下文。首先是第 45 行，我們的 <code class="docutils literal notranslate"><span class="pre">user_sp</span></code> 相比之前已經發生了變化，它上面已經壓入了命令行參數。同時，我們還需要修改 Trap 上下文中的 <code class="docutils literal notranslate"><span class="pre">a0/a1</span></code> 寄存器，讓 <code class="docutils literal notranslate"><span class="pre">a0</span></code> 表示命令行參數的個數，而 <code class="docutils literal notranslate"><span class="pre">a1</span></code> 則表示圖中 <code class="docutils literal notranslate"><span class="pre">argv_base</span></code> 即藍色區域的起始地址。這兩個參數在第一次進入對應應用的用戶態的時候會被接收並用於還原命令行參數。</p>
+</section>
+<section id="id3">
+<h3>用戶庫從用戶棧上還原命令行參數<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<p>在應用第一次進入用戶態的時候，我們放在 Trap 上下文 a0/a1 兩個寄存器中的內容可以被用戶庫中的入口函數以參數的形式接收：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/lib.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="cp">#[no_mangle]</span>
+<span class="linenos"> 4</span><span class="cp">#[link_section = </span><span class="s">&quot;.text.entry&quot;</span><span class="cp">]</span>
+<span class="linenos"> 5</span><span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">_start</span><span class="p">(</span><span class="n">argc</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">argv</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="n">HEAP</span><span class="p">.</span><span class="n">lock</span><span class="p">()</span>
+<span class="linenos"> 8</span><span class="w">            </span><span class="p">.</span><span class="n">init</span><span class="p">(</span><span class="n">HEAP_SPACE</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">USER_HEAP_SIZE</span><span class="p">);</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="p">}</span>
+<span class="hll"><span class="linenos">10</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;&#39;</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos">11</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">argc</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">12</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">str_start</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">13</span><span class="w">            </span><span class="p">((</span><span class="n">argv</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">mem</span><span class="p">::</span><span class="n">size_of</span><span class="p">::</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="p">())</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">usize</span><span class="p">).</span><span class="n">read_volatile</span><span class="p">()</span>
+</span><span class="hll"><span class="linenos">14</span><span class="w">        </span><span class="p">};</span>
+</span><span class="hll"><span class="linenos">15</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">0</span><span class="k">usize</span><span class="o">..</span><span class="p">).</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="n">i</span><span class="o">|</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">16</span><span class="w">            </span><span class="p">((</span><span class="n">str_start</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">*</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">).</span><span class="n">read_volatile</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="hll"><span class="linenos">17</span><span class="w">        </span><span class="p">}).</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos">18</span><span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">push</span><span class="p">(</span>
+</span><span class="hll"><span class="linenos">19</span><span class="w">            </span><span class="n">core</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos">20</span><span class="w">                </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts</span><span class="p">(</span><span class="n">str_start</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">)</span>
+</span><span class="hll"><span class="linenos">21</span><span class="w">            </span><span class="p">}).</span><span class="n">unwrap</span><span class="p">()</span>
+</span><span class="hll"><span class="linenos">22</span><span class="w">        </span><span class="p">);</span>
+</span><span class="hll"><span class="linenos">23</span><span class="w">    </span><span class="p">}</span>
+</span><span class="hll"><span class="linenos">24</span><span class="w">    </span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">(</span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">as_slice</span><span class="p">()));</span>
+</span><span class="linenos">25</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>可以看到，在入口 <code class="docutils literal notranslate"><span class="pre">_start</span></code> 中我們就接收到了命令行參數個數 <code class="docutils literal notranslate"><span class="pre">argc</span></code> 和字符串數組的起始地址 <code class="docutils literal notranslate"><span class="pre">argv</span></code> 。但是這個起始地址不太好用，我們希望能夠將其轉化為編寫應用的時候看到的 <code class="docutils literal notranslate"><span class="pre">&amp;[&amp;str]</span></code> 的形式。轉化的主體在第 10~23 行，就是分別取出 <code class="docutils literal notranslate"><span class="pre">argc</span></code> 個字符串的起始地址（基於字符串數組的 base 地址 <code class="docutils literal notranslate"><span class="pre">argv</span></code> ），從它向後找到第一個 <code class="docutils literal notranslate"><span class="pre">\0</span></code> 就可以得到一個完整的 <code class="docutils literal notranslate"><span class="pre">&amp;str</span></code> 格式的命令行參數字符串並加入到向量 <code class="docutils literal notranslate"><span class="pre">v</span></code> 中。最後通過 <code class="docutils literal notranslate"><span class="pre">v.as_slice</span></code> 就得到了我們在 <code class="docutils literal notranslate"><span class="pre">main</span></code> 主函數中看到的 <code class="docutils literal notranslate"><span class="pre">&amp;[&amp;str]</span></code> 。</p>
+</section>
+<section id="cat">
+<h3>通過命令行工具 cat 輸出文件內容<a class="headerlink" href="#cat" title="Link to this heading">¶</a></h3>
+<p>有了之前的命令行參數支持，我們就可以編寫命令行工具 <code class="docutils literal notranslate"><span class="pre">cat</span></code> 來輸出指定文件的內容了。它的使用方法如下：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>&gt;&gt; filetest_simple
+file_test passed!
+Shell: Process 2 exited with code 0
+&gt;&gt; cat filea
+Hello, world!
+Shell: Process 2 exited with code 0
+&gt;&gt;
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">filetest_simple</span></code> 會將 <code class="docutils literal notranslate"><span class="pre">Hello,</span> <span class="pre">world!</span></code> 輸出到文件 <code class="docutils literal notranslate"><span class="pre">filea</span></code> 中。之後我們就可以通過 <code class="docutils literal notranslate"><span class="pre">cat</span> <span class="pre">filea</span></code> 來打印文件 <code class="docutils literal notranslate"><span class="pre">filea</span></code> 中的內容。</p>
+<p><code class="docutils literal notranslate"><span class="pre">cat</span></code> 本身也是一個應用，且很容易實現：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/cat.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="cp">#![no_std]</span>
+<span class="linenos"> 4</span><span class="cp">#![no_main]</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="cp">#[macro_use]</span>
+<span class="linenos"> 7</span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">user_lib</span><span class="p">;</span>
+<span class="linenos"> 8</span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">alloc</span><span class="p">;</span>
+<span class="linenos"> 9</span>
+<span class="linenos">10</span><span class="k">use</span><span class="w"> </span><span class="n">user_lib</span><span class="p">::{</span>
+<span class="linenos">11</span><span class="w">    </span><span class="n">open</span><span class="p">,</span>
+<span class="linenos">12</span><span class="w">    </span><span class="n">OpenFlags</span><span class="p">,</span>
+<span class="linenos">13</span><span class="w">    </span><span class="n">close</span><span class="p">,</span>
+<span class="linenos">14</span><span class="w">    </span><span class="n">read</span><span class="p">,</span>
+<span class="linenos">15</span><span class="p">};</span>
+<span class="linenos">16</span><span class="k">use</span><span class="w"> </span><span class="n">alloc</span><span class="p">::</span><span class="n">string</span><span class="p">::</span><span class="nb">String</span><span class="p">;</span>
+<span class="linenos">17</span>
+<span class="linenos">18</span><span class="cp">#[no_mangle]</span>
+<span class="linenos">19</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argc</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">argv</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="o">&amp;</span><span class="kt">str</span><span class="p">])</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">20</span><span class="w">    </span><span class="fm">assert!</span><span class="p">(</span><span class="n">argc</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="linenos">21</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">RDONLY</span><span class="p">);</span>
+<span class="linenos">22</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">23</span><span class="w">        </span><span class="fm">panic!</span><span class="p">(</span><span class="s">&quot;Error occurred when opening file&quot;</span><span class="p">);</span>
+<span class="linenos">24</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">25</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="linenos">26</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="k">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">16</span><span class="p">];</span>
+<span class="linenos">27</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos">28</span><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">29</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">buf</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="linenos">30</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">31</span><span class="w">        </span><span class="n">s</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">core</span><span class="p">::</span><span class="kt">str</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="o">&amp;</span><span class="n">buf</span><span class="p">[</span><span class="o">..</span><span class="n">size</span><span class="p">]).</span><span class="n">unwrap</span><span class="p">());</span>
+<span class="linenos">32</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">33</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;{}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">);</span>
+<span class="linenos">34</span><span class="w">    </span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">);</span>
+<span class="linenos">35</span><span class="w">    </span><span class="mi">0</span>
+<span class="linenos">36</span><span class="p">}</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id4">
+<h2>標準輸入輸出重定向<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<p>為了進一步增強shell程序使用文件系統時的靈活性，我們需要新增標準輸入輸出重定向功能。這個功能在我們使用 Linux 內核的時候很常用，我們在自己的內核中舉個例子：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">&gt;&gt;</span> <span class="k">yield</span> <span class="o">&gt;</span> <span class="n">fileb</span>
+<span class="n">Shell</span><span class="p">:</span> <span class="n">Process</span> <span class="mi">2</span> <span class="n">exited</span> <span class="k">with</span> <span class="n">code</span> <span class="mi">0</span>
+<span class="o">&gt;&gt;</span> <span class="n">cat</span> <span class="n">fileb</span>
+<span class="n">Hello</span><span class="p">,</span> <span class="n">I</span> <span class="n">am</span> <span class="n">process</span> <span class="mf">2.</span>
+<span class="n">Back</span> <span class="ow">in</span> <span class="n">process</span> <span class="mi">2</span><span class="p">,</span> <span class="n">iteration</span> <span class="mf">0.</span>
+<span class="n">Back</span> <span class="ow">in</span> <span class="n">process</span> <span class="mi">2</span><span class="p">,</span> <span class="n">iteration</span> <span class="mf">1.</span>
+<span class="n">Back</span> <span class="ow">in</span> <span class="n">process</span> <span class="mi">2</span><span class="p">,</span> <span class="n">iteration</span> <span class="mf">2.</span>
+<span class="n">Back</span> <span class="ow">in</span> <span class="n">process</span> <span class="mi">2</span><span class="p">,</span> <span class="n">iteration</span> <span class="mf">3.</span>
+<span class="n">Back</span> <span class="ow">in</span> <span class="n">process</span> <span class="mi">2</span><span class="p">,</span> <span class="n">iteration</span> <span class="mf">4.</span>
+<span class="k">yield</span> <span class="k">pass</span><span class="o">.</span>
+
+<span class="n">Shell</span><span class="p">:</span> <span class="n">Process</span> <span class="mi">2</span> <span class="n">exited</span> <span class="k">with</span> <span class="n">code</span> <span class="mi">0</span>
+<span class="o">&gt;&gt;</span>
+</pre></div>
+</div>
+<p>通過 <code class="docutils literal notranslate"><span class="pre">&gt;</span></code> 我們可以將應用 <code class="docutils literal notranslate"><span class="pre">yield</span></code> 的輸出重定向到文件 <code class="docutils literal notranslate"><span class="pre">fileb</span></code> 中。我們也可以注意到在屏幕上暫時看不到 <code class="docutils literal notranslate"><span class="pre">yield</span></code> 的輸出了。在應用 <code class="docutils literal notranslate"><span class="pre">yield</span></code> 退出之後，我們可以使用 <code class="docutils literal notranslate"><span class="pre">cat</span></code> 工具來查看文件 <code class="docutils literal notranslate"><span class="pre">fileb</span></code> 的內容，可以看到裡面的確是 <code class="docutils literal notranslate"><span class="pre">yield</span></code> 的輸出。同理，通過 <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> 則可以將一個應用的輸入重定向到某個指定文件而不是從鍵盤輸入。</p>
+<p>注意重定向功能對於應用來說是透明的。在應用中除非明確指出了數據要從指定的文件輸入或者輸出到指定的文件，否則數據默認都是輸入自進程文件描述表位置 0 （即 <code class="docutils literal notranslate"><span class="pre">fd=0</span></code> ）處的標準輸入，並輸出到進程文件描述符表位置 1 （即  <code class="docutils literal notranslate"><span class="pre">fd=1</span></code> ）處的標準輸出。這是由於內核在執行 <code class="docutils literal notranslate"><span class="pre">sys_exec</span></code> 系統調用創建基於新應用的進程時，會直接把文件描述符表位置 0 放置標準輸入文件，位置 1 放置標準輸出文件，位置 2 放置標準錯誤輸出文件。標準輸入/輸出文件其實是把設備當成文件，標準輸入文件就是串口的輸入或鍵盤，而標準輸出文件就是串口的輸出或顯示器。</p>
+<p>因此，在應用執行之前，我們就要對應用進程的文件描述符表進行某種替換。以輸出為例，我們需要提前打開文件並用這個文件來替換掉應用文件描述符表位置 1 處的標準輸出文件，這就完成了所謂的重定向。在重定向之後，應用認為自己輸出到  <code class="docutils literal notranslate"><span class="pre">fd=1</span></code> 的標準輸出文件，但實際上是輸出到我們指定的文件中。我們能夠做到這一點還是得益於文件的抽象，因為在進程看來無論是標準輸出還是常規文件都是一種文件，可以通過同樣的接口來讀寫。</p>
+<p>為了實現重定向功能，我們需要引入一個新的系統調用 <code class="docutils literal notranslate"><span class="pre">sys_dup</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// user/src/syscall.rs</span>
+<span class="linenos">2</span>
+<span class="linenos">3</span><span class="sd">/// 功能：將進程中一個已經打開的文件複製一份並分配到一個新的文件描述符中。</span>
+<span class="linenos">4</span><span class="sd">/// 參數：fd 表示進程中一個已經打開的文件的文件描述符。</span>
+<span class="linenos">5</span><span class="sd">/// 返回值：如果出現了錯誤則返回 -1，否則能夠訪問已打開文件的新文件描述符。</span>
+<span class="linenos">6</span><span class="sd">/// 可能的錯誤原因是：傳入的 fd 並不對應一個合法的已打開文件。</span>
+<span class="linenos">7</span><span class="sd">/// syscall ID：24</span>
+<span class="linenos">8</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_dup</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>這個系統調用的實現非常簡單：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/syscall/fs.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_dup</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">task</span><span class="p">.</span><span class="n">acquire_inner_lock</span><span class="p">();</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">fd</span><span class="p">].</span><span class="n">is_none</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">10</span><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="linenos">11</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">12</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">new_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">alloc_fd</span><span class="p">();</span>
+<span class="linenos">13</span><span class="w">    </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">new_fd</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Arc</span><span class="p">::</span><span class="n">clone</span><span class="p">(</span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">fd</span><span class="p">].</span><span class="n">as_ref</span><span class="p">().</span><span class="n">unwrap</span><span class="p">()));</span>
+<span class="linenos">14</span><span class="w">    </span><span class="n">new_fd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">isize</span>
+<span class="linenos">15</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>在 <code class="docutils literal notranslate"><span class="pre">sys_dup</span></code> 函數中，首先檢查傳入 <code class="docutils literal notranslate"><span class="pre">fd</span></code> 的合法性。然後在文件描述符表中分配一個新的文件描述符，並保存 <code class="docutils literal notranslate"><span class="pre">fd</span></code> 指向的已打開文件的一份拷貝即可。</p>
+<p>那麼我們應該在什麼時候進行替換，又應該如何利用 <code class="docutils literal notranslate"><span class="pre">sys_dup</span></code> 進行替換呢？</p>
+<p>答案是在shell程序 <code class="docutils literal notranslate"><span class="pre">user_shell</span></code> 中進行處理。在分割命令行參數的時候，我們要檢查是否存在通過 <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> 或 <code class="docutils literal notranslate"><span class="pre">&gt;</span></code> 進行輸入輸出重定向的情況，如果存在的話則需要將它們從命令行參數中移除，並記錄匹配到的輸入文件名或輸出文件名到字符串 <code class="docutils literal notranslate"><span class="pre">input</span></code> 或 <code class="docutils literal notranslate"><span class="pre">output</span></code> 中。注意，為了實現方便，我們這裡假設輸入shell程序的命令一定合法：即 <code class="docutils literal notranslate"><span class="pre">&lt;</span></code> 或 <code class="docutils literal notranslate"><span class="pre">&gt;</span></code> 最多隻會出現一次，且後面總是會有一個參數作為重定向到的文件。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/user_shell.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="c1">// redirect input</span>
+<span class="linenos"> 4</span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos"> 5</span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args_copy</span>
+<span class="linenos"> 6</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+<span class="linenos"> 7</span><span class="p">.</span><span class="n">enumerate</span><span class="p">()</span>
+<span class="linenos"> 8</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">arg</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">arg</span><span class="p">.</span><span class="n">as_str</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;&lt;</span><span class="se">\0</span><span class="s">&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="n">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args_copy</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">].</span><span class="n">clone</span><span class="p">();</span>
+<span class="linenos">10</span><span class="w">    </span><span class="n">args_copy</span><span class="p">.</span><span class="n">drain</span><span class="p">(</span><span class="n">idx</span><span class="o">..=</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="linenos">11</span><span class="p">}</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span><span class="c1">// redirect output</span>
+<span class="linenos">14</span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos">15</span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args_copy</span>
+<span class="linenos">16</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+<span class="linenos">17</span><span class="p">.</span><span class="n">enumerate</span><span class="p">()</span>
+<span class="linenos">18</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">arg</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="n">arg</span><span class="p">.</span><span class="n">as_str</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">&quot;&gt;</span><span class="se">\0</span><span class="s">&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">19</span><span class="w">    </span><span class="n">output</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args_copy</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">].</span><span class="n">clone</span><span class="p">();</span>
+<span class="linenos">20</span><span class="w">    </span><span class="n">args_copy</span><span class="p">.</span><span class="n">drain</span><span class="p">(</span><span class="n">idx</span><span class="o">..=</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="linenos">21</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>打開文件和替換的過程則發生在 <code class="docutils literal notranslate"><span class="pre">fork</span></code> 之後的子進程分支中：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/user_shell.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="kd">let</span><span class="w"> </span><span class="n">pid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fork</span><span class="p">();</span>
+<span class="linenos"> 4</span><span class="k">if</span><span class="w"> </span><span class="n">pid</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="c1">// input redirection</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">input</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">input_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">input</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">RDONLY</span><span class="p">);</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">input_fd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Error when opening file {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="p">);</span>
+<span class="linenos">10</span><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">11</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">12</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">input_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">input_fd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="linenos">13</span><span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="linenos">14</span><span class="w">        </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">dup</span><span class="p">(</span><span class="n">input_fd</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="linenos">15</span><span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="n">input_fd</span><span class="p">);</span>
+<span class="linenos">16</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">17</span><span class="w">    </span><span class="c1">// output redirection</span>
+<span class="linenos">18</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">output</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">19</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">output_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span>
+<span class="linenos">20</span><span class="w">            </span><span class="n">output</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span>
+<span class="linenos">21</span><span class="w">            </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">CREATE</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">WRONLY</span>
+<span class="linenos">22</span><span class="w">        </span><span class="p">);</span>
+<span class="linenos">23</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">output_fd</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">24</span><span class="w">            </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Error when opening file {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">);</span>
+<span class="linenos">25</span><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">26</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">27</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">output_fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">output_fd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="linenos">28</span><span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+<span class="linenos">29</span><span class="w">        </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">dup</span><span class="p">(</span><span class="n">output_fd</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="linenos">30</span><span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="n">output_fd</span><span class="p">);</span>
+<span class="linenos">31</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">32</span><span class="w">    </span><span class="c1">// child process</span>
+<span class="linenos">33</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">exec</span><span class="p">(</span><span class="n">args_copy</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">args_addr</span><span class="p">.</span><span class="n">as_slice</span><span class="p">())</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">34</span><span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Error when executing!&quot;</span><span class="p">);</span>
+<span class="linenos">35</span><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">36</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">37</span><span class="w">    </span><span class="fm">unreachable!</span><span class="p">();</span>
+<span class="linenos">38</span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">39</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">exit_code</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="linenos">40</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">exit_pid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">waitpid</span><span class="p">(</span><span class="n">pid</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">exit_code</span><span class="p">);</span>
+<span class="linenos">41</span><span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">exit_pid</span><span class="p">);</span>
+<span class="linenos">42</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;Shell: Process {} exited with code {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="n">exit_code</span><span class="p">);</span>
+<span class="linenos">43</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>輸入重定向發生在第 6~16 行。我們嘗試打開輸入文件 <code class="docutils literal notranslate"><span class="pre">input</span></code> 到 <code class="docutils literal notranslate"><span class="pre">input_fd</span></code> 中。之後，首先通過 <code class="docutils literal notranslate"><span class="pre">close</span></code> 關閉標準輸入所在的文件描述符 0 。之後通過 <code class="docutils literal notranslate"><span class="pre">dup</span></code> 來分配一個新的文件描述符來訪問 <code class="docutils literal notranslate"><span class="pre">input_fd</span></code> 對應的輸入文件。這裡用到了文件描述符分配的重要性質：即必定分配可用描述符中編號最小的一個。由於我們剛剛關閉了描述符 0 ，那麼在 <code class="docutils literal notranslate"><span class="pre">dup</span></code> 的時候一定會將它分配出去，於是現在應用進程的文件描述符 0 就對應到輸入文件了。最後，因為應用進程的後續執行不會用到輸入文件原來的描述符 <code class="docutils literal notranslate"><span class="pre">input_fd</span></code> ，所以就將其關掉。</p></li>
+<li><p>輸出重定向則發生在 18~31 行。它的原理和輸入重定向幾乎完全一致，只是通過 <code class="docutils literal notranslate"><span class="pre">open</span></code> 打開文件的標誌不太相同。</p></li>
+</ul>
+<p>實現到這裡，就可以通過 <code class="docutils literal notranslate"><span class="pre">exec</span></code> 來執行應用了。</p>
+</section>
+<section id="id5">
+<h2>小結<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<p>雖然 <code class="docutils literal notranslate"><span class="pre">fork/exec/waitpid</span></code> 三個經典的系統調用自它們於古老的 UNIX 時代誕生以來已經過去了太長時間，從某種程度上來講已經不太適合新的內核環境了。人們也已經提出了若干種替代品並已經在進行實踐，比如POSIX標準中的 <code class="docutils literal notranslate"><span class="pre">posix_spawn</span></code> 或者 Linux 上的 <code class="docutils literal notranslate"><span class="pre">clone</span></code> 系統調用。但是它們迄今為止仍然存在就證明在它們的設計中還能夠找到可取之處。從本節介紹的重定向就可以看出它們的靈活性以及強大的功能性：我們能夠進行重定向恰恰是因為創建新應用進程分為 <code class="docutils literal notranslate"><span class="pre">fork</span></code> 和 <code class="docutils literal notranslate"><span class="pre">exec</span></code> 兩個系統調用，那麼在這兩個系統調用之間我們就能夠進行一些類似重定向的處理。在實現的過程中，我們還用到了 <code class="docutils literal notranslate"><span class="pre">fork</span></code> 出來的子進程會和父進程共享文件描述符表的性質。</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="4signal.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">信號</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="2pipe.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">管道</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">命令行參數與標準 I/O 重定向</a><ul>
+<li><a class="reference internal" href="#id1">本節導讀</a></li>
+<li><a class="reference internal" href="#id2">命令行參數</a><ul>
+<li><a class="reference internal" href="#shell">shell程序的命令行參數分割</a></li>
+<li><a class="reference internal" href="#sys-exec">sys_exec 將命令行參數壓入用戶棧</a></li>
+<li><a class="reference internal" href="#id3">用戶庫從用戶棧上還原命令行參數</a></li>
+<li><a class="reference internal" href="#cat">通過命令行工具 cat 輸出文件內容</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id4">標準輸入輸出重定向</a></li>
+<li><a class="reference internal" href="#id5">小結</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

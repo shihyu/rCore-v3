@@ -1,0 +1,842 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="管理 SV39 多級頁表" href="4sv39-implementation-2.html"><link rel="prev" title="地址空間" href="2address-space.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>SV39 多級頁表的硬件機制 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" checked="" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2address-space.html">地址空間</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter4/3sv39-implementation-1.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="sv39">
+<h1>SV39 多級頁表的硬件機制<a class="headerlink" href="#sv39" title="Link to this heading">¶</a></h1>
+<section id="id1">
+<h2>本節導讀<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>在上一小節中我們已經簡單介紹了分頁的內存管理策略，現在我們嘗試在 RISC-V 64 架構提供的 SV39 分頁硬件機制的基礎上完成內核中的軟件對應實現。由於內容過多，我們將分成兩個小節進行講解。本節主要講解在 RISC-V 64 架構下的虛擬地址與物理地址的訪問屬性（可讀，可寫，可執行等），組成結構（頁號，幀號，偏移量等），訪問的空間範圍，硬件實現地址轉換的多級頁表訪問過程等；以及如何用Rust語言來設計有類型的頁表項。</p>
+</section>
+<section id="id2">
+<h2>虛擬地址和物理地址<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<section id="csr">
+<h3>內存控制相關的CSR寄存器<a class="headerlink" href="#csr" title="Link to this heading">¶</a></h3>
+<p>默認情況下 MMU 未被使能（啟用），此時無論 CPU 位於哪個特權級，訪存的地址都會作為一個物理地址交給對應的內存控制單元來直接訪問物理內存。我們可以通過修改 S 特權級的一個名為 <code class="docutils literal notranslate"><span class="pre">satp</span></code> 的 CSR 來啟用分頁模式，在這之後 S 和 U 特權級的訪存地址會被視為一個虛擬地址，它需要經過 MMU 的地址轉換變為一個物理地址，再通過它來訪問物理內存；而 M 特權級的訪存地址，我們可設定是內存的物理地址。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>M 特權級的訪存地址被視為一個物理地址還是一個需要經歷和 S/U 特權級相同的地址轉換的虛擬地址取決於硬件配置，在這裡我們不會進一步探討。</p>
+</div>
+<img alt="../_images/satp.png" id="satp-layout" src="../_images/satp.png" />
+<p>上圖是 RISC-V 64 架構下 <code class="docutils literal notranslate"><span class="pre">satp</span></code> 的字段分佈，含義如下：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MODE</span></code> 控制 CPU 使用哪種頁表實現；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ASID</span></code> 表示地址空間標識符，這裡還沒有涉及到進程的概念，我們不需要管這個地方；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PPN</span></code> 存的是根頁表所在的物理頁號。這樣，給定一個虛擬頁號，CPU 就可以從三級頁表的根頁表開始一步步的將其映射到一個物理頁號。</p></li>
+</ul>
+<p>當 <code class="docutils literal notranslate"><span class="pre">MODE</span></code> 設置為 0 的時候，代表所有訪存都被視為物理地址；而設置為 8 的時候，SV39 分頁機制被啟用，所有 S/U 特權級的訪存被視為一個 39 位的虛擬地址，它們需要先經過 MMU 的地址轉換流程，如果順利的話，則會變成一個 56 位的物理地址來訪問物理內存；否則則會觸發異常，這體現了分頁機制的內存保護能力。</p>
+<p>39 位的虛擬地址可以用來訪問理論上最大 <span class="math notranslate nohighlight">\(512\text{GiB}\)</span> 的地址空間，而 56 位的物理地址在理論上甚至可以訪問一塊大小比這個地址空間的還高出幾個數量級的物理內存。但是實際上無論是虛擬地址還是物理地址，真正有意義、能夠通過 MMU 的地址轉換或是 CPU 內存控制單元的檢查的地址僅佔其中的很小一部分，因此它們的理論容量上限在目前都沒有實際意義。</p>
+</section>
+<section id="id3">
+<h3>地址格式與組成<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<img alt="../_images/sv39-va-pa.png" src="../_images/sv39-va-pa.png" />
+<p id="term-page-offset">我們採用分頁管理，單個頁面的大小設置為 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> ，每個虛擬頁面和物理頁幀都對齊到這個頁面大小，也就是說虛擬/物理地址區間 <span class="math notranslate nohighlight">\([0,4\text{KiB})\)</span> 為第 <span class="math notranslate nohighlight">\(0\)</span> 個虛擬頁面/物理頁幀，而 <span class="math notranslate nohighlight">\([4\text{KiB},8\text{KiB})\)</span> 為第 <span class="math notranslate nohighlight">\(1\)</span> 個，以此類推。 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> 需要用 12 位字節地址來表示，因此虛擬地址和物理地址都被分成兩部分：它們的低 12 位，即 <span class="math notranslate nohighlight">\([11:0]\)</span> 被稱為 <strong>頁內偏移</strong> (Page Offset) ，它描述一個地址指向的字節在它所在頁面中的相對位置。而虛擬地址的高 27 位，即 <span class="math notranslate nohighlight">\([38:12]\)</span> 為它的虛擬頁號 VPN，同理物理地址的高 44 位，即 <span class="math notranslate nohighlight">\([55:12]\)</span> 為它的物理頁號 PPN，頁號可以用來定位一個虛擬/物理地址屬於哪一個虛擬頁面/物理頁幀。</p>
+<p>地址轉換是以頁為單位進行的，在地址轉換的前後地址的頁內偏移部分不變。可以認為 MMU 只是從虛擬地址中取出 27 位虛擬頁號，在頁表中查到其對應的物理頁號（如果存在的話），最後將得到的44位的物理頁號與虛擬地址的12位頁內偏移依序拼接到一起就變成了56位的物理地址。</p>
+<div class="admonition note" id="high-and-low-256gib">
+<p class="admonition-title">备注</p>
+<p><strong>RISC-V 64 架構中虛擬地址為何只有 39 位？</strong></p>
+<p>在 64 位架構上虛擬地址長度確實應該和位寬一致為 64 位，但是在啟用 SV39 分頁模式下，只有低 39 位是真正有意義的。SV39 分頁模式規定 64 位虛擬地址的 <span class="math notranslate nohighlight">\([63:39]\)</span> 這 25 位必須和第 38 位相同，否則 MMU 會直接認定它是一個不合法的虛擬地址。通過這個檢查之後 MMU 再取出低 39 位嘗試將其轉化為一個 56 位的物理地址。</p>
+<p>也就是說，所有 <span class="math notranslate nohighlight">\(2^{64}\)</span> 個虛擬地址中，只有最低的 <span class="math notranslate nohighlight">\(256\text{GiB}\)</span> （當第 38 位為 0 時）以及最高的 <span class="math notranslate nohighlight">\(256\text{GiB}\)</span> （當第 38 位為 1 時）是可能通過 MMU 檢查的。當我們寫軟件代碼的時候，一個地址的位寬毋庸置疑就是 64 位，我們要清楚可用的只有最高和最低這兩部分，儘管它們已經巨大的超乎想象了；而本節中我們專注於介紹 MMU 的機制，強調 MMU 看到的真正用來地址轉換的虛擬地址只有 39 位。</p>
+</div>
+</section>
+<section id="id4">
+<h3>地址相關的數據結構抽象與類型定義<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p>正如本章第一小節所說，在分頁內存管理中，地址轉換的核心任務在於如何維護虛擬頁號到物理頁號的映射——也就是頁表。不過在具體實現它之前，我們先將地址和頁號的概念抽象為 Rust 中的類型，藉助 Rust 的類型安全特性來確保它們被正確實現。</p>
+<p>首先是這些類型的定義：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/address.rs</span>
+
+<span class="cp">#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">(</span><span class="k">pub</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+
+<span class="cp">#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">VirtAddr</span><span class="p">(</span><span class="k">pub</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+
+<span class="cp">#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">(</span><span class="k">pub</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+
+<span class="cp">#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">VirtPageNum</span><span class="p">(</span><span class="k">pub</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+</pre></div>
+</div>
+<p id="term-type-conversion">上面分別給出了物理地址、虛擬地址、物理頁號、虛擬頁號的 Rust 類型聲明，它們都是 Rust 的元組式結構體，可以看成 usize 的一種簡單包裝。我們刻意將它們各自抽象出不同的類型而不是都使用與RISC-V 64硬件直接對應的 usize 基本類型，就是為了在 Rust 編譯器的幫助下，通過多種方便且安全的 <strong>類型轉換</strong> (Type Conversion) 來構建頁表。</p>
+<p>首先，這些類型本身可以和 usize 之間互相轉換，以物理地址 <code class="docutils literal notranslate"><span class="pre">PhysAddr</span></code> 為例，我們需要：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/address.rs</span>
+
+<span class="k">const</span><span class="w"> </span><span class="n">PA_WIDTH_SV39</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">56</span><span class="p">;</span>
+<span class="k">const</span><span class="w"> </span><span class="n">PPN_WIDTH_SV39</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PA_WIDTH_SV39</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">PAGE_SIZE_BITS</span><span class="p">;</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PhysAddr</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">Self</span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">PA_WIDTH_SV39</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PhysPageNum</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">Self</span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">PPN_WIDTH_SV39</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">))</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="n">PhysAddr</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="n">PhysPageNum</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>前者允許我們從一個 <code class="docutils literal notranslate"><span class="pre">usize</span></code> 來生成 <code class="docutils literal notranslate"><span class="pre">PhysAddr</span></code> ，即 <code class="docutils literal notranslate"><span class="pre">PhysAddr::from(_:</span> <span class="pre">usize)</span></code> 將得到一個 <code class="docutils literal notranslate"><span class="pre">PhysAddr</span></code> 。注意 SV39 支持的物理地址位寬為 56 位，因此在生成 <code class="docutils literal notranslate"><span class="pre">PhysAddr</span></code> 的時候我們僅使用 <code class="docutils literal notranslate"><span class="pre">usize</span></code> 較低的 56 位。同理在生成虛擬地址 <code class="docutils literal notranslate"><span class="pre">VirtAddr</span></code> 的時候僅使用 <code class="docutils literal notranslate"><span class="pre">usize</span></code> 較低的 39 位。反過來，從 <code class="docutils literal notranslate"><span class="pre">PhysAddr</span></code> 等類型也很容易得到對應的 <code class="docutils literal notranslate"><span class="pre">usize</span></code> 。其實由於我們在聲明結構體的時候將字段公開了出來，從物理地址變量 <code class="docutils literal notranslate"><span class="pre">pa</span></code> 得到它的 usize 表示的更簡便方法是直接 <code class="docutils literal notranslate"><span class="pre">pa.0</span></code> 。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>Rust Tips：類型轉換之 From 和 Into</strong></p>
+<p>一般而言，當我們為類型 <code class="docutils literal notranslate"><span class="pre">U</span></code> 實現了 <code class="docutils literal notranslate"><span class="pre">From&lt;T&gt;</span></code> Trait 之後，可以使用 <code class="docutils literal notranslate"><span class="pre">U::from(_:</span> <span class="pre">T)</span></code> 來從一個 <code class="docutils literal notranslate"><span class="pre">T</span></code> 類型的實例來構造一個 <code class="docutils literal notranslate"><span class="pre">U</span></code> 類型的實例；而當我們為類型 <code class="docutils literal notranslate"><span class="pre">U</span></code> 實現了 <code class="docutils literal notranslate"><span class="pre">Into&lt;T&gt;</span></code> Trait 之後，對於一個 <code class="docutils literal notranslate"><span class="pre">U</span></code> 類型的實例 <code class="docutils literal notranslate"><span class="pre">u</span></code> ，可以使用 <code class="docutils literal notranslate"><span class="pre">u.into()</span></code> 來將其轉化為一個類型為 <code class="docutils literal notranslate"><span class="pre">T</span></code> 的實例。</p>
+<p>當我們為 <code class="docutils literal notranslate"><span class="pre">U</span></code> 實現了 <code class="docutils literal notranslate"><span class="pre">From&lt;T&gt;</span></code> 之後，Rust 會自動為 <code class="docutils literal notranslate"><span class="pre">T</span></code> 實現 <code class="docutils literal notranslate"><span class="pre">Into&lt;U&gt;</span></code> Trait，因為它們兩個本來就是在做相同的事情。因此我們只需相互實現 <code class="docutils literal notranslate"><span class="pre">From</span></code> 就可以相互 <code class="docutils literal notranslate"><span class="pre">From/Into</span></code> 了。</p>
+<p>需要注意的是，當我們使用 <code class="docutils literal notranslate"><span class="pre">From</span></code> Trait 的 <code class="docutils literal notranslate"><span class="pre">from</span></code> 方法來構造一個轉換後類型的實例的時候，<code class="docutils literal notranslate"><span class="pre">from</span></code> 的參數已經指明瞭轉換前的類型，因而 Rust 編譯器知道該使用哪個實現；而使用 <code class="docutils literal notranslate"><span class="pre">Into</span></code> Trait 的 <code class="docutils literal notranslate"><span class="pre">into</span></code> 方法來將當前類型轉化為另一種類型的時候，它並沒有參數，因而函數簽名中並沒有指出要轉化為哪一個類型，則我們必須在其它地方 <em>顯式</em> 指出目標類型。比如，當我們要將 <code class="docutils literal notranslate"><span class="pre">u.into()</span></code> 綁定到一個新變量 <code class="docutils literal notranslate"><span class="pre">t</span></code> 的時候，必須通過 <code class="docutils literal notranslate"><span class="pre">let</span> <span class="pre">t:</span> <span class="pre">T</span></code> 顯式聲明 <code class="docutils literal notranslate"><span class="pre">t</span></code> 的類型；又或是將 <code class="docutils literal notranslate"><span class="pre">u.into()</span></code> 的結果作為參數傳給某一個函數，那麼由於這個函數的函數簽名中指出了傳入位置的參數的類型，所以 Rust 編譯器也就明確知道轉換的類型。</p>
+<p>請注意，解引用 <code class="docutils literal notranslate"><span class="pre">Deref</span></code> Trait 是 Rust 編譯器允許的一種隱式類型轉換，而對於大部分類型轉換，我們必須手動調用類型轉化方法或者是顯式給出轉換前後的類型。這體現了 Rust 的類型安全特性，在 C/C++ 中並不是如此，比如兩個不同的整數/浮點數類型進行二元運算的時候，編譯器經常要先進行隱式類型轉換使兩個操作數類型相同，而後再進行運算，導致了很多數值溢出或精度損失問題。Rust 不會進行這種隱式類型轉換，它會在編譯期直接報錯，提示兩個操作數類型不匹配。</p>
+</div>
+<p>其次，地址和頁號之間可以相互轉換。我們這裡仍以物理地址和物理頁號之間的轉換為例：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/address.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">impl</span><span class="w"> </span><span class="n">PhysAddr</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">page_offset</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">PAGE_SIZE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos"> 5</span><span class="p">}</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="n">PhysAddr</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PhysPageNum</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">        </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">page_offset</span><span class="p">(),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="linenos">10</span><span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">floor</span><span class="p">()</span>
+<span class="linenos">11</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">12</span><span class="p">}</span>
+<span class="linenos">13</span>
+<span class="linenos">14</span><span class="k">impl</span><span class="w"> </span><span class="nb">From</span><span class="o">&lt;</span><span class="n">PhysPageNum</span><span class="o">&gt;</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PhysAddr</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">15</span><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">from</span><span class="p">(</span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">Self</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">PAGE_SIZE_BITS</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">16</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>其中 <code class="docutils literal notranslate"><span class="pre">PAGE_SIZE</span></code> 為 <span class="math notranslate nohighlight">\(4096\)</span> ， <code class="docutils literal notranslate"><span class="pre">PAGE_SIZE_BITS</span></code> 為 <span class="math notranslate nohighlight">\(12\)</span> ，它們均定義在 <code class="docutils literal notranslate"><span class="pre">config</span></code> 子模塊中，分別表示每個頁面的大小和頁內偏移的位寬。從物理頁號到物理地址的轉換隻需左移 <span class="math notranslate nohighlight">\(12\)</span> 位即可，但是物理地址需要保證它與頁面大小對齊才能通過右移轉換為物理頁號。</p>
+<p>對於不對齊的情況，物理地址不能通過 <code class="docutils literal notranslate"><span class="pre">From/Into</span></code> 轉換為物理頁號，而是需要通過它自己的 <code class="docutils literal notranslate"><span class="pre">floor</span></code> 或 <code class="docutils literal notranslate"><span class="pre">ceil</span></code> 方法來進行下取整或上取整的轉換。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/address.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">PhysAddr</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">floor</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">PhysPageNum</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">PAGE_SIZE</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">ceil</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">PhysPageNum</span><span class="p">((</span><span class="bp">self</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">PAGE_SIZE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">PAGE_SIZE</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>我們暫時先介紹這兩種最簡單的類型轉換。</p>
+</section>
+</section>
+<section id="id5">
+<h2>頁表項的數據結構抽象與類型定義<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<p>第一小節中我們提到，在頁表中以虛擬頁號作為索引不僅能夠查到物理頁號，還能查到一組保護位，它控制了應用對地址空間每個虛擬頁面的訪問權限。但實際上還有更多的標誌位，物理頁號和全部的標誌位以某種固定的格式保存在一個結構體中，它被稱為 <strong>頁表項</strong> (PTE, Page Table Entry) ，是利用虛擬頁號在頁表中查到的結果。</p>
+<img alt="../_images/sv39-pte.png" src="../_images/sv39-pte.png" />
+<p>上圖為 SV39 分頁模式下的頁表項，其中 <span class="math notranslate nohighlight">\([53:10]\)</span> 這 <span class="math notranslate nohighlight">\(44\)</span> 位是物理頁號，最低的 <span class="math notranslate nohighlight">\(8\)</span> 位 <span class="math notranslate nohighlight">\([7:0]\)</span> 則是標誌位，它們的含義如下（請注意，為方便說明，下文我們用 <em>頁表項的對應虛擬頁面</em> 來表示索引到一個頁表項的虛擬頁號對應的虛擬頁面）：</p>
+<ul class="simple">
+<li><p>V(Valid)：僅當位 V 為 1 時，頁表項才是合法的；</p></li>
+<li><p>R(Read)/W(Write)/X(eXecute)：分別控制索引到這個頁表項的對應虛擬頁面是否允許讀/寫/執行；</p></li>
+<li><p>U(User)：控制索引到這個頁表項的對應虛擬頁面是否在 CPU 處於 U 特權級的情況下是否被允許訪問；</p></li>
+<li><p>G：暫且不理會；</p></li>
+<li><p>A(Accessed)：處理器記錄自從頁表項上的這一位被清零之後，頁表項的對應虛擬頁面是否被訪問過；</p></li>
+<li><p>D(Dirty)：處理器記錄自從頁表項上的這一位被清零之後，頁表項的對應虛擬頁面是否被修改過。</p></li>
+</ul>
+<p>除了 <code class="docutils literal notranslate"><span class="pre">G</span></code> 外的上述位可以被操作系統設置，只有 <code class="docutils literal notranslate"><span class="pre">A</span></code> 位和 <code class="docutils literal notranslate"><span class="pre">D</span></code> 位會被處理器動態地直接設置為 <code class="docutils literal notranslate"><span class="pre">1</span></code> ，表示對應的頁被訪問過或修過（ 注：<code class="docutils literal notranslate"><span class="pre">A</span></code> 位和 <code class="docutils literal notranslate"><span class="pre">D</span></code> 位能否被處理器硬件直接修改，取決於處理器的具體實現）。讓我們先來實現頁表項中的標誌位 <code class="docutils literal notranslate"><span class="pre">PTEFlags</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/main.rs</span>
+
+<span class="cp">#[macro_use]</span>
+<span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">bitflags</span><span class="p">;</span>
+
+<span class="c1">// os/src/mm/page_table.rs</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">bitflags</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
+
+<span class="n">bitflags</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">PTEFlags</span><span class="p">:</span><span class="w"> </span><span class="kt">u8</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">V</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">R</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">W</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">X</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">U</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">G</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">D</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><a class="reference external" href="https://docs.rs/bitflags/1.2.1/bitflags/">bitflags</a> 是一個 Rust 中常用來比特標誌位的 crate 。它提供了一個 <code class="docutils literal notranslate"><span class="pre">bitflags!</span></code> 宏，如上面的代碼段所展示的那樣，可以將一個 <code class="docutils literal notranslate"><span class="pre">u8</span></code> 封裝成一個標誌位的集合類型，支持一些常見的集合運算。它的一些使用細節這裡不展開，請同學自行參考它的官方文檔。注意，在使用之前我們需要引入該 crate 的依賴：</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># os/Cargo.toml</span>
+
+<span class="k">[dependencies]</span>
+<span class="n">bitflags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;1.2.1&quot;</span>
+</pre></div>
+</div>
+<p>接下來我們實現頁表項 <code class="docutils literal notranslate"><span class="pre">PageTableEntry</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/page_table.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="cp">#[derive(Copy, Clone)]</span>
+<span class="linenos"> 4</span><span class="cp">#[repr(C)]</span>
+<span class="linenos"> 5</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">PageTableEntry</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">bits</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos"> 7</span><span class="p">}</span>
+<span class="linenos"> 8</span>
+<span class="linenos"> 9</span><span class="k">impl</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">10</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">:</span><span class="w"> </span><span class="nc">PTEFlags</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">11</span><span class="w">        </span><span class="n">PageTableEntry</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">            </span><span class="n">bits</span><span class="p">:</span><span class="w"> </span><span class="nc">ppn</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">flags</span><span class="p">.</span><span class="n">bits</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos">13</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">14</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">15</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">empty</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">16</span><span class="w">        </span><span class="n">PageTableEntry</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">17</span><span class="w">            </span><span class="n">bits</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="linenos">18</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">19</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">20</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">ppn</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">21</span><span class="w">        </span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">bits</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="p">((</span><span class="mi">1</span><span class="k">usize</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">44</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)).</span><span class="n">into</span><span class="p">()</span>
+<span class="linenos">22</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">23</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">flags</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PTEFlags</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">24</span><span class="w">        </span><span class="n">PTEFlags</span><span class="p">::</span><span class="n">from_bits</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">bits</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">).</span><span class="n">unwrap</span><span class="p">()</span>
+<span class="linenos">25</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">26</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>第 3 行我們讓編譯器自動為 <code class="docutils literal notranslate"><span class="pre">PageTableEntry</span></code> 實現 <code class="docutils literal notranslate"><span class="pre">Copy/Clone</span></code> Trait，來讓這個類型以值語義賦值/傳參的時候不會發生所有權轉移，而是拷貝一份新的副本。從這一點來說 <code class="docutils literal notranslate"><span class="pre">PageTableEntry</span></code> 就和 usize 一樣，因為它也只是後者的一層簡單包裝，並解釋了 usize 各個比特段的含義。</p></li>
+<li><p>第 10 行使得我們可以從一個物理頁號 <code class="docutils literal notranslate"><span class="pre">PhysPageNum</span></code> 和一個頁表項標誌位 <code class="docutils literal notranslate"><span class="pre">PTEFlags</span></code> 生成一個頁表項 <code class="docutils literal notranslate"><span class="pre">PageTableEntry</span></code> 實例；而第 20 行和第 23 行則實現了分別可以從一個頁表項將它們兩個取出的方法。</p></li>
+<li><p>第 15 行中，我們也可以通過 <code class="docutils literal notranslate"><span class="pre">empty</span></code> 方法生成一個全零的頁表項，注意這隱含著該頁表項的 <code class="docutils literal notranslate"><span class="pre">V</span></code> 標誌位為 0 ，因此它是不合法的。</p></li>
+</ul>
+<p>後面我們還為 <code class="docutils literal notranslate"><span class="pre">PageTableEntry</span></code> 實現了一些輔助函數(Helper Function)，可以快速判斷一個頁表項的 <code class="docutils literal notranslate"><span class="pre">V/R/W/X</span></code> 標誌位是否為 1 以 <code class="docutils literal notranslate"><span class="pre">V</span></code> 標誌位的判斷為例：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/page_table.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">PageTableEntry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">is_valid</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">flags</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">PTEFlags</span><span class="p">::</span><span class="n">V</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">PTEFlags</span><span class="p">::</span><span class="n">empty</span><span class="p">()</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡相當於判斷兩個集合的交集是否為空集，部分說明了 <code class="docutils literal notranslate"><span class="pre">bitflags</span></code> crate 的使用方法。</p>
+</section>
+<section id="id6">
+<h2>多級頁表<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h2>
+<p>頁表的一種最簡單的實現是線性表，也就是按照地址從低到高、輸入的虛擬頁號從 <span class="math notranslate nohighlight">\(0\)</span> 開始遞增的順序依次在內存中（我們之前提到過頁表的容量過大無法保存在 CPU 中）放置每個虛擬頁號對應的頁表項。由於每個頁表項的大小是 <span class="math notranslate nohighlight">\(8\)</span> 字節，我們只要知道第一個頁表項（對應虛擬頁號 <span class="math notranslate nohighlight">\(0\)</span> ）被放在的物理地址 <span class="math notranslate nohighlight">\(\text{base_addr}\)</span> ，就能直接計算出每個輸入的虛擬頁號對應的頁表項所在的位置。如下圖所示：</p>
+<a class="reference internal image-reference" href="../_images/linear-table.png"><img alt="../_images/linear-table.png" class="align-center" src="../_images/linear-table.png" style="height: 400px;" />
+</a>
+<p>事實上，對於虛擬頁號 <span class="math notranslate nohighlight">\(i\)</span> ，如果頁表（每個應用都有一個頁表，這裡指其中某一個）的起始地址為 <span class="math notranslate nohighlight">\(\text{base_addr}\)</span> ，則這個虛擬頁號對應的頁表項可以在物理地址 <span class="math notranslate nohighlight">\(\text{base_addr}+8i\)</span> 處找到。這使得 MMU 的實現和內核的軟件控制都變得非常簡單。然而遺憾的是，這遠遠超出了我們的物理內存限制。由於虛擬頁號有 <span class="math notranslate nohighlight">\(2^{27}\)</span> 種，每個虛擬頁號對應一個 <span class="math notranslate nohighlight">\(8\)</span> 字節的頁表項，則每個頁表都需要消耗掉 <span class="math notranslate nohighlight">\(1\text{GiB}\)</span> 內存！應用的數據還需要保存在內存的其他位置，這就使得每個應用要吃掉 <span class="math notranslate nohighlight">\(1\text{GiB}\)</span> 以上的內存。作為對比，我們的 K210 開發板目前只有 <span class="math notranslate nohighlight">\(8\text{MiB}\)</span> 的內存，因此從空間佔用角度來說，這種線性表實現是完全不可行的。</p>
+<p>線性表的問題在於：它保存了所有虛擬頁號對應的頁表項，但是高達 <span class="math notranslate nohighlight">\(512\text{GiB}\)</span> 的地址空間中真正會被應用使用到的只是其中極小的一個子集（本教程中的應用內存使用量約在數十~數百 <span class="math notranslate nohighlight">\(\text{KiB}\)</span> 量級），也就導致有意義並能在頁表中查到實際的物理頁號的虛擬頁號在 <span class="math notranslate nohighlight">\(2^{27}\)</span> 中也只是很小的一部分。由此線性表的絕大部分空間其實都是被浪費掉的。</p>
+<p>那麼如何進行優化呢？核心思想就在於 <strong>按需分配</strong> ，也就是說：有多少合法的虛擬頁號，我們就維護一個多大的映射，併為此使用多大的內存用來保存映射。這是因為，每個應用的地址空間最開始都是空的，或者說所有的虛擬頁號均不合法，那麼這樣的頁表自然不需要佔用任何內存， MMU 在地址轉換的時候無需關心頁表的內容而是將所有的虛擬頁號均判為不合法即可。而在後面，內核已經決定好了一個應用的各邏輯段存放位置之後，它就需要負責從零開始以虛擬頁面為單位來讓該應用的地址空間的某些部分變得合法，反映在該應用的頁表上也就是一對對映射順次被插入進來，自然頁表所佔據的內存大小也就逐漸增加。</p>
+<p>這種 <strong>按需分配</strong> 思想在計算機科學中得到了廣泛應用：為了方便接下來的說明，我們可以舉一道數據結構的題目作為例子。設想我們要維護一個字符串的多重集，集合中所有的字符串的字符集均為 <span class="math notranslate nohighlight">\(\alpha=\{a,b,c\}\)</span> ，長度均為一個給定的常數 <span class="math notranslate nohighlight">\(n\)</span> 。該字符串集合一開始為空集。我們要支持兩種操作，第一種是將一個字符串插入集合，第二種是查詢一個字符串在當前的集合中出現了多少次。</p>
+<p id="term-trie">簡單起見，假設 <span class="math notranslate nohighlight">\(n=3\)</span> 。那麼我們可能會建立這樣一顆 <strong>字典樹</strong> (Trie) ：</p>
+<img alt="../_images/trie.png" src="../_images/trie.png" />
+<p>字典樹由若干個節點（圖中用橢圓形來表示）組成，從邏輯上而言每個節點代表一個可能的字符串前綴。每個節點的存儲內容都只有三個指針，對於藍色的非葉節點來說，它的三個指針各自指向一個子節點；而對於綠色的葉子節點來說，它的三個指針不再指向任何節點，而是具體保存一種可能的長度為 <span class="math notranslate nohighlight">\(n\)</span> 的字符串的計數。這樣，對於題目要求的兩種操作，我們只需根據輸入的字符串中的每個字符在字典樹上自上而下對應走出一步，最終就能夠找到字典樹中維護的它的計數。之後我們可以將其直接返回或者加一。</p>
+<p>注意到如果某些字符串自始至終沒有被插入，那麼一些節點沒有存在的必要。反過來說一些節點是由於我們插入了一個以它對應的字符串為前綴的字符串才被分配出來的。如下圖所示：</p>
+<img alt="../_images/trie-1.png" src="../_images/trie-1.png" />
+<p>一開始僅存在一個根節點。在我們插入字符串 <code class="docutils literal notranslate"><span class="pre">acb</span></code> 的過程中，我們只需要分配 <code class="docutils literal notranslate"><span class="pre">a</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ac</span></code> 兩個節點。注意 <code class="docutils literal notranslate"><span class="pre">ac</span></code> 是一個葉節點，它的 <code class="docutils literal notranslate"><span class="pre">b</span></code> 指針不再指向另外一個節點而是保存字符串 <code class="docutils literal notranslate"><span class="pre">acb</span></code> 的計數。此時我們無法訪問到其他未分配的節點，如根節點的 <code class="docutils literal notranslate"><span class="pre">b/c</span></code> 或是 <code class="docutils literal notranslate"><span class="pre">a</span></code> 節點的 <code class="docutils literal notranslate"><span class="pre">a/b</span></code> 均為空指針。如果後續再插入一個字符串，那麼 <strong>至多分配兩個新節點</strong> ，因為如果走的路徑上有節點已經存在，就無需重複分配了。這可以說明，字典樹中節點的數目（或者說字典樹消耗的內存）是隨著插入字符串的數目逐漸線性增加的。</p>
+<p>同學可能很好奇，為何在這裡要用相當一部分篇幅來介紹字典樹呢？事實上 SV39 分頁機制等價於一顆字典樹。 <span class="math notranslate nohighlight">\(27\)</span> 位的虛擬頁號可以看成一個長度 <span class="math notranslate nohighlight">\(n=3\)</span> 的字符串，字符集為 <span class="math notranslate nohighlight">\(\alpha=\{0,1,2,...,511\}\)</span> ，因為每一位字符都由 <span class="math notranslate nohighlight">\(9\)</span> 個比特組成。而我們也不再維護所謂字符串的計數，而是要找到字符串（虛擬頁號）對應的頁表項。因此，每個葉節點都需要保存 <span class="math notranslate nohighlight">\(512\)</span> 個 <span class="math notranslate nohighlight">\(8\)</span> 字節的頁表項，一共正好 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> ，可以直接放在一個物理頁幀內。而對於非葉節點來說，從功能上它只需要保存 <span class="math notranslate nohighlight">\(512\)</span> 個指向下級節點的指針即可，不過我們就像葉節點那樣也保存 <span class="math notranslate nohighlight">\(512\)</span> 個頁表項，這樣每個節點都可以被放在一個物理頁幀內，節點的位置可以用它所在物理頁幀的物理頁號來代替。當想從一個非葉節點向下走時，只需找到當前字符對應的頁表項的物理頁號字段，它就指向了下一級節點的位置，這樣非葉節點中轉的功能也就實現了。每個節點的內部是一個線性表，也就是將這個節點起始物理地址加上字符對應的偏移量就找到了指向下一級節點的頁表項（對於非葉節點）或是能夠直接用來地址轉換的頁表項（對於葉節點）。</p>
+<p id="term-page-index"><span id="term-multi-level-page-table"></span>這種頁表實現被稱為 <strong>多級頁表</strong> (Multi-Level Page-Table) 。由於 SV39 中虛擬頁號被分為三級 <strong>頁索引</strong> (Page Index) ，因此這是一種三級頁表。在這種三級頁表的樹結構中，自上而下分為三種不同的節點：一級/二級/三級頁表節點。樹的根節點被稱為一級頁表節點；一級頁表節點可以通過一級頁索引找到二級頁表節點；二級頁表節點可以通過二級頁索引找到三級頁表節點；三級頁表節點是樹的葉節點，通過三級頁索引可以找到一個頁表項。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>注意本書將多級頁表的根節點稱為一級頁表，在其他地方則可能以相反的順序將根節點稱為三級頁表，這只是表述的習慣不同。</p>
+</div>
+<p>非葉節點（頁目錄表，非末級頁表）的表項標誌位含義和葉節點（頁表，末級頁表）相比有一些不同：</p>
+<ul class="simple">
+<li><p>當 <code class="docutils literal notranslate"><span class="pre">V</span></code> 為 0 的時候，代表當前指針是一個空指針，無法走向下一級節點，即該頁表項對應的虛擬地址範圍是無效的；</p></li>
+<li><p>只有當 <code class="docutils literal notranslate"><span class="pre">V</span></code> 為1 且 <code class="docutils literal notranslate"><span class="pre">R/W/X</span></code> 均為 0 時，表示是一個合法的頁目錄表項，其包含的指針會指向下一級的頁表；</p></li>
+<li><p>注意: 當 <code class="docutils literal notranslate"><span class="pre">V</span></code> 為1 且 <code class="docutils literal notranslate"><span class="pre">R/W/X</span></code> 不全為 0 時，表示是一個合法的頁表項，其包含了虛地址對應的物理頁號。</p></li>
+</ul>
+<p>在這裡我們給出 SV39 中的 <code class="docutils literal notranslate"><span class="pre">R/W/X</span></code> 組合的含義：</p>
+<blockquote>
+<div><a class="reference internal image-reference" href="../_images/pte-rwx.png"><img alt="../_images/pte-rwx.png" class="align-center" src="../_images/pte-rwx.png" style="height: 250px;" />
+</a>
+</div></blockquote>
+<div class="admonition note" id="term-huge-page">
+<p class="admonition-title">备注</p>
+<p><strong>大頁</strong> (Huge Page)</p>
+<p>所謂大頁就是某些頁的大小（如 <span class="math notranslate nohighlight">\(2\text{MiB}\)</span> , <span class="math notranslate nohighlight">\(1\text{GiB}\)</span>  ）大於常規缺省的頁大小（如 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> ）。本教程中並沒有用到大頁的知識，這裡只是作為拓展，不感興趣的同學可以跳過。</p>
+<p>RISC-V 64處理器在地址轉換過程中，只要表項中的 <code class="docutils literal notranslate"><span class="pre">V</span></code> 為 1 且 <code class="docutils literal notranslate"><span class="pre">R/W/X</span></code> 不全為 0 就會直接從當前的頁表項中取出物理頁號，再接上頁內偏移，就完成最終的地址轉換。注意這個過程可以發生在多級頁表的任意一級。如果這一過程並沒有發生在多級頁表的最深層，那麼在地址轉換的時候，物理頁號對應的物理頁幀的起始物理地址的位數與頁內偏移的位數都和按缺省頁處理時的情況不同了。我們需要按 <strong>大頁</strong> 的地址轉換方式來處理。</p>
+<p>這裡需要進一步理解將物理頁號和頁內偏移“接起來”這一行為，它的本質是將物理頁號對應的物理頁幀的起始物理地址和頁內偏移進行求和，物理頁幀的起始物理地址是將物理頁號左移上頁內偏移的位數得到，因此看上去恰好就是將物理頁號和頁內偏移接在一起。如果在從多級頁表往下走的中途停止，未用到的頁索引會和虛擬地址的 <span class="math notranslate nohighlight">\(12\)</span> 位缺省頁內偏移一起形成一個位數更多的 <strong>大頁</strong> 頁內偏移。即對應於一個大頁，在轉換物理地址的時候，其算法仍是上述二者求和，只是物理頁幀的起始物理地址和頁內偏移的位數不同了。</p>
+<p>在 SV39 中，如果使用了一級頁索引就停下來，則它可以涵蓋虛擬頁號的高 <span class="math notranslate nohighlight">\(9\)</span> 位為某一固定值的所有虛擬地址，對應於一個 <span class="math notranslate nohighlight">\(1\text{GiB}\)</span> 的大頁；如果使用了二級頁索引就停下來，則它可以涵蓋虛擬頁號的高 <span class="math notranslate nohighlight">\(18\)</span> 位為某一固定值的所有虛擬地址，對應於一個 <span class="math notranslate nohighlight">\(2\text{MiB}\)</span> 的大頁。以同樣的視角，如果使用了所有三級頁索引才停下來，它可以涵蓋虛擬頁號的高 <span class="math notranslate nohighlight">\(27\)</span> 位為某一個固定值的所有虛擬地址，自然也就對應於一個大小為 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> 的虛擬頁面。</p>
+<p>使用大頁的優點在於，當地址空間的大塊連續區域的訪問權限均相同的時候，可以直接映射一個大頁，從時間上避免了大量頁表項的讀寫開銷，從空間上降低了所需頁表節點的數目。更為重要的是，使用大頁可以顯著減輕 TLB 的壓力，提升 TLB 命中率，因為現在 TLB 中一個表項可以覆蓋更大的內存空間了。這可以從整體上提高訪存指令的執行速度，進而提升整體的 IPC 。但是，從內存分配算法的角度，這需要內核支持從物理內存上分配三種不同大小的連續區域（ <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> 或是另外兩種大頁），便不能使用更為簡單的插槽式管理。權衡利弊之後，本書全程只會以 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> 為單位進行頁表映射而不會使用大頁特性。</p>
+</div>
+<p>那麼 SV39 多級頁表相比線性表到底能節省多少內存呢？這裡直接給出結論：設某個應用地址空間實際用到的區域總大小為 <span class="math notranslate nohighlight">\(S\)</span> 字節，則地址空間對應的多級頁表消耗內存為 <span class="math notranslate nohighlight">\(\frac{S}{512}\)</span> 左右。下面給出了詳細分析，對此不感興趣的同學可以直接跳過。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>分析 SV39 多級頁表的內存佔用</strong></p>
+<p>我們知道，多級頁表的總內存消耗取決於節點的數目，每個節點需要存放在一個大小為 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> 物理頁幀中。考慮一個地址空間，除了根節點（即一級頁表）佔用的一個物理頁幀之外，在映射地址空間中的一個實際用到的大小為 <span class="math notranslate nohighlight">\(T\)</span> 字節的 <em>連續</em> 區間的時候，最多需要額外分配 <span class="math notranslate nohighlight">\(\lceil\frac{T}{1\text{GiB}}\rceil\)</span> 個二級頁表節點和 <span class="math notranslate nohighlight">\(\lceil\frac{T}{2\text{MiB}}\rceil\)</span> 個三級頁表節點。這是因為，每個三級頁表節點管理地址空間中一塊大小為 <span class="math notranslate nohighlight">\(4\text{KiB}\times 512=2\text{MiB}\)</span> 的區域，每個二級頁表節點管理地址空間中一塊大小為 <span class="math notranslate nohighlight">\(4\text{KiB}\times 512^2=1\text{GiB}\)</span> 的區域。因此，每連續映射 <span class="math notranslate nohighlight">\(1\text{GiB}\)</span> 需要在多級頁表中分配一個二級頁表節點；每連續映射 <span class="math notranslate nohighlight">\(2\text{MiB}\)</span> 需要在多級頁表中分配一個三級頁表節點。無論二級/三級頁表都需要佔用一個 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> 的物理頁幀，因此映射 <span class="math notranslate nohighlight">\(T\)</span> 字節的連續區間需要的額外內存為 <span class="math notranslate nohighlight">\(4\text{KiB}\times(\lceil\frac{T}{2\text{MiB}}\rceil+\lceil\frac{T}{1\text{GiB}}\rceil)\)</span> 。相比三級頁表，我們可以將二級頁表的內存消耗忽略，即省略掉括號中的第二項，最後得到的結果接近於 <span class="math notranslate nohighlight">\(\frac{T}{512}\)</span> 。而一般情況下我們對於地址空間的使用方法都是在其中放置少數幾個連續的邏輯段，因此當一個地址空間實際使用的區域大小總和為 <span class="math notranslate nohighlight">\(S\)</span> 字節的時候，我們可以認為多級頁表消耗的內存在 <span class="math notranslate nohighlight">\(\frac{S}{512}\)</span> 左右。相比線性表固定消耗 <span class="math notranslate nohighlight">\(1\text{GiB}\)</span> 的內存，這已經相當可以接受了。</p>
+<p>然而，從理論上來說，不妨設某個應用地址空間中的實際用到的總空間大小為 <span class="math notranslate nohighlight">\(S\)</span> 字節，則對於這個應用的 SV39 多級頁表所需的內存量，有兩個更加嚴格的上限：</p>
+<ul class="simple">
+<li><p>假設目前多級頁表中已經分配了一個一級頁表節點。接下來，每映射一個 <span class="math notranslate nohighlight">\(4\text{KiB}\)</span> 的虛擬頁面，至多沿著路徑額外分配一個二級頁表和一個三級頁表。之所以是“最多”，是因為路徑上經過的二級頁表和三級頁表可能已經被分配了從而無需重複分配。因此，當總共映射 <span class="math notranslate nohighlight">\(S\)</span> 字節時，多級頁表的總節點數不超過 <span class="math notranslate nohighlight">\(1+2\frac{S}{4\text{KiB}}\)</span> ，故總消耗內存不超過 <span class="math notranslate nohighlight">\(4\text{KiB}\times(1+2\frac{S}{4\text{KiB}})=4\text{KiB}+2S\)</span> ；</p></li>
+<li><p>考慮已經映射了很多虛擬頁面，使得根節點（一級頁表節點）指向的 <span class="math notranslate nohighlight">\(512\)</span> 個二級頁表節點都已經被分配的情況（事實上它們不一定都被分配），此時最壞的情況是每次映射都需要分配一個不同的三級頁表節點。與上面同理可得：此時消耗內存不超過 <span class="math notranslate nohighlight">\(4\text{KiB}\times(1+512+\frac{S}{4\text{KiB}})=4\text{KiB}+2\text{MiB}+S\)</span> 。</p></li>
+</ul>
+<p>雖然這兩個上限值都可以通過刻意構造一種地址空間的使用來達到，但是它們看起來很不合理，因為它們均大於 <span class="math notranslate nohighlight">\(S\)</span> ，也就是元數據比數據還大。其實，真實環境中一般不會有如此極端的使用方式，一般情況下我們知道多級頁表消耗內存為 <span class="math notranslate nohighlight">\(\frac{S}{512}\)</span> 左右就行了。</p>
+</div>
+</section>
+<section id="id7">
+<h2>SV39 地址轉換過程<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
+<p>接下來，我們給出 SV39 地址轉換的全過程圖示（來源於 MIT 6.828 課程）來結束多級頁表原理的介紹：</p>
+<a class="reference internal image-reference" href="../_images/sv39-full.png"><img alt="../_images/sv39-full.png" class="align-center" src="../_images/sv39-full.png" style="height: 600px;" />
+</a>
+<p>在 SV39 模式中我們採用三級頁表，即將 27 位的虛擬頁號分為三個等長的部分，第 26-18 位為一級頁索引 <span class="math notranslate nohighlight">\(\text{VPN}_0\)</span> ，第 17-9 位為二級頁索引  <span class="math notranslate nohighlight">\(\text{VPN}_1\)</span> ，第 8-0 位為三級頁索引   <span class="math notranslate nohighlight">\(\text{VPN}_2\)</span> 。</p>
+<p>我們也將頁表分為一級頁表（多級頁表的根節點），二級頁表，三級頁表（多級頁表的葉節點）。每個頁表都用 9 位索引，因此有  <span class="math notranslate nohighlight">\(2^{9}=512\)</span> 個頁表項，而每個頁表項都是 8 字節，因此每個頁表大小都為  <span class="math notranslate nohighlight">\(512\times 8=4\text{KiB}\)</span> 。正好是一個物理頁的大小。我們可以把一個頁表放到一個物理頁中，並用一個物理頁號來描述它。事實上，一級頁表的每個頁表項中的物理頁號可描述一個二級頁表；二級頁表的每個頁表項中的物理頁號可描述一個三級頁表；三級頁表中的頁表項內容則和我們剛才提到的頁表項一樣，其內容包含物理頁號，即描述一個要映射到的物理頁。</p>
+<p>具體來說，假設我們有虛擬地址  <span class="math notranslate nohighlight">\((\text{VPN}_0, \text{VPN}_1, \text{VPN}_2, \text{offset})\)</span> ：</p>
+<ul class="simple">
+<li><p>我們首先會記錄裝載「當前所用的一級頁表的物理頁」的頁號到 <cite>satp</cite> 寄存器中；</p></li>
+<li><p>把  <span class="math notranslate nohighlight">\(\text{VPN}_0\)</span> 作為偏移在一級頁表的物理頁中找到二級頁表的物理頁號；</p></li>
+<li><p>把  <span class="math notranslate nohighlight">\(\text{VPN}_1\)</span> 作為偏移在二級頁表的物理頁中找到三級頁表的物理頁號；</p></li>
+<li><p>把  <span class="math notranslate nohighlight">\(\text{VPN}_2\)</span> 作為偏移在三級頁表的物理頁中找到要訪問位置的物理頁號；</p></li>
+<li><p>物理頁號對應的物理頁基址（即物理頁號左移12位）加上  <span class="math notranslate nohighlight">\(\text{offset}\)</span> 就是虛擬地址對應的物理地址。</p></li>
+</ul>
+<p>這樣處理器通過這種多次轉換，終於從虛擬頁號找到了一級頁表項，從而得出了物理頁號和虛擬地址所對應的物理地址。剛才我們提到若頁表項滿足 <cite>R,W,X</cite> 都為 0，表明這個頁表項指向下一級頁表。在這裡一級和二級頁表項的 <cite>R,W,X</cite> 為 0 應該成立，因為它們指向了下一級頁表。</p>
+<section id="tlb">
+<h3>快表（TLB）<a class="headerlink" href="#tlb" title="Link to this heading">¶</a></h3>
+<p>我們知道，物理內存的訪問速度要比 CPU 的運行速度慢很多。如果我們按照頁表機制循規蹈矩的一步步走，將一個虛擬地址轉化為物理地址需要訪問 3 次物理內存，得到物理地址後還需要再訪問一次物理內存，才能完成訪存。這無疑很大程度上降低了系統執行效率。</p>
+<p>實踐表明絕大部分應用程序的虛擬地址訪問過程具有時間局部性和空間局部性的特點。因此，在 CPU 內部，我們使用MMU中的 <strong>快表（TLB, Translation Lookaside Buffer）</strong> 來作為虛擬頁號到物理頁號的映射的頁表緩存。這部分知識在計算機組成原理課程中有所體現，當我們要進行一個地址轉換時，會有很大可能對應的地址映射在近期已被完成過，所以我們可以先到 TLB 緩存裡面去查一下，如果有的話我們就可以直接完成映射，而不用訪問那麼多次內存了。</p>
+<p>上面主要是對單個應用的多級頁表進行了介紹。在一個多任務系統中，可能同時存在多個任務處於運行/就緒狀態，它們各自的多級頁表在內存中共存，那麼 MMU 應該如何知道當前做地址轉換的時候要查哪一個頁表呢？回到 <a class="reference internal" href="#satp-layout"><span class="std std-ref">satp CSR 的佈局</span></a> ，其中的 PPN 字段指的就是多級頁表根節點所在的物理頁號。因此，每個應用的地址空間就可以用包含了它多級頁表根節點所在物理頁號的 <code class="docutils literal notranslate"><span class="pre">satp</span></code> CSR 代表。在我們切換任務的時候， <code class="docutils literal notranslate"><span class="pre">satp</span></code> 也必須被同時切換。</p>
+<p>但如果修改了 <cite>satp</cite> 寄存器，說明內核切換到了一個與先前映射方式完全不同的頁表。此時快表裡面存儲的映射已經失效了，這種情況下內核要在修改 <cite>satp</cite> 的指令後面馬上使用 <cite>sfence.vma</cite> 指令刷新清空整個 TLB。</p>
+<p>同樣，我們手動修改一個頁表項之後，也修改了映射，但 TLB 並不會自動刷新清空，我們也需要使用 <cite>sfence.vma</cite> 指令刷新整個 TLB。注：可以在 <cite>sfence.vma</cite> 指令後面加上一個虛擬地址，這樣 <cite>sfence.vma</cite> 只會刷新TLB中關於這個虛擬地址的單個映射項。</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="4sv39-implementation-2.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">管理 SV39 多級頁表</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="2address-space.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">地址空間</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">SV39 多級頁表的硬件機制</a><ul>
+<li><a class="reference internal" href="#id1">本節導讀</a></li>
+<li><a class="reference internal" href="#id2">虛擬地址和物理地址</a><ul>
+<li><a class="reference internal" href="#csr">內存控制相關的CSR寄存器</a></li>
+<li><a class="reference internal" href="#id3">地址格式與組成</a></li>
+<li><a class="reference internal" href="#id4">地址相關的數據結構抽象與類型定義</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id5">頁表項的數據結構抽象與類型定義</a></li>
+<li><a class="reference internal" href="#id6">多級頁表</a></li>
+<li><a class="reference internal" href="#id7">SV39 地址轉換過程</a><ul>
+<li><a class="reference internal" href="#tlb">快表（TLB）</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

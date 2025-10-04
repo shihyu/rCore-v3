@@ -1,0 +1,733 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="地址空間" href="2address-space.html"><link rel="prev" title="引言" href="0intro.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>Rust 中的動態內存分配 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" checked="" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter4/1rust-dynamic-allocation.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="rust">
+<h1>Rust 中的動態內存分配<a class="headerlink" href="#rust" title="Link to this heading">¶</a></h1>
+<section id="id1">
+<h2>本節導讀<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>到目前為止，如果將當前的操作系統內核也看成一個應用，那麼其中所有的變量都是被靜態分配在內存中的，這樣在對空閒內存的動態使用方面缺少靈活性。我們希望能在操作系統中提供動態申請和釋放內存的能力，這樣就可以加強操作系統對各種以內存為基礎的資源分配與管理。</p>
+<p>在應用程序的視角中，動態內存分配中的內存，其實就是操作系統管理的“堆 （Heap）”。但現在要實現操作系統，那麼就需要操作系統自身能提供動態內存分配的能力。如果要實現動態內存分配的能力，需要操作系統提供如下功能：</p>
+<ul class="simple">
+<li><p>初始時能提供一塊大內存空間作為初始的“堆”。在沒有分頁機制情況下，這塊空間是物理內存空間，否則就是虛擬內存空間。</p></li>
+<li><p>提供在堆上分配和釋放內存的函數接口。這樣函數調用方通過分配內存函數接口得到地址連續的空閒內存塊進行讀寫，也能通過釋放內存函數接口回收內存，以備後續的內存分配請求。</p></li>
+<li><p>提供空閒空間管理的連續內存分配算法。相關算法能動態地維護一系列空閒和已分配的內存塊，從而有效地管理空閒塊。</p></li>
+<li><p>（可選）提供建立在堆上的數據結構和操作。有了上述基本的內存分配與釋放函數接口，就可以實現類似動態數組，動態字典等空間靈活可變的堆數據結構，提高編程的靈活性。</p></li>
+</ul>
+<p>考慮到我們是用 Rust 來編寫操作系統，為了在接下來的一些操作系統的實現功能中進一步釋放 Rust 語言的強表達能力來減輕我們的編碼負擔，本節我們嘗試在內核中支持動態內存分配，以能使用 Rust 核心庫中各種靈活的動態數據結構，如 Vec、HashMap 等，且不用考慮這些數據結構的動態內存釋放的繁瑣操作，充分利用 Rust 語言保證的內存安全能力。</p>
+</section>
+<section id="id2">
+<h2>靜態與動態內存分配<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<section id="id3">
+<h3>靜態分配<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<p>若在某一時間點觀察一個應用的地址空間，可以看到若干個內存塊，每一塊都對應於一個生命週期尚未結束的變量。這個變量可能是一個局部變量，它來自於正在執行的當前函數調用棧上，即它是被分配在棧上；這個變量也可能是一個全局變量，它一般被分配在數據段中。它們有一個共同點：在編譯器編譯程序時已經知道這些變量所佔的字節大小，於是給它們分配一塊固定的內存將它們存儲其中，這樣變量在棧幀/數據段中的位置就被固定了下來。</p>
+<p id="term-static-allocation">這些變量是被 <strong>靜態分配</strong> (Static Allocation) 的，這一過程來源於我們在程序中對變量的聲明，在編譯期由編譯器完成。如果應用僅使用靜態分配，它可以應付一部分的需求，但是對於其它情況，如某些數據結構需求的內存大小取決於程序的實際運行情況，就不夠靈活了。比如，需要將一個文件讀到內存進行處理，而且必須將文件一次性完整讀進來處理。我們可以選擇聲明一個棧上的數組（局部變量）或者數據段中的數組（全局變量），作為緩衝區來暫存文件的內容。但我們在編程的時候並不知道待處理的文件大小，只能根據經驗將緩衝區的大小設置為某一固定常數。在程序真正運行的時候，如果待處理的文件很小，那麼緩衝區多出的部分被浪費掉了；如果待處理的文件很大，應用則無法正常運行。</p>
+</section>
+<section id="id4">
+<h3>動態分配<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p id="term-dynamic-allocation">如果使用 <strong>動態分配</strong> (Dynamic Allocation) 則可以解決上述問題。應用另外放置了一個大小可以隨著應用的運行動態增減的內存空間 -- 堆（Heap）。同時，應用還要能夠將這個堆管理起來，即支持在運行的時候從裡面分配一塊空間來存放變量，而在變量的生命週期結束之後，這塊空間需要被回收以待後面的使用。如果堆的大小固定，那麼這其實就是一個連續內存分配問題，同學們可以使用操作系統課上所介紹到的各種連續內存分配算法。一般情況下，應用所依賴的基礎系統庫（如 Linux 中的 glibc 庫等）會直接通過系統調用（如類 Unix 內核提供的 <code class="docutils literal notranslate"><span class="pre">sbrk</span></code> 系統調用）來向內核請求增加/縮減應用地址空間內堆的大小，之後應用就可以基於基礎系統庫提供的內存分配/釋放函數來獲取和釋放內存了。應用進行多次不同大小的內存分配和釋放操作後，會產生內存空間的浪費，即存在無法被應用使用的空閒內存碎片。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>內存碎片</strong></p>
+<p>內存碎片是指無法被分配和使用的空閒內存空間。可進一步細分為內碎片和外碎片：</p>
+<ul class="simple">
+<li><p>內碎片：已被分配出去（屬於某個在運行的應用）內存區域，佔有這些區域的應用並不使用這塊區域，操作系統也無法利用這塊區域。</p></li>
+<li><p>外碎片：還沒被分配出去（不屬於任何在運行的應用）內存空閒區域，由於太小而無法分配給提出申請內存空間的應用。</p></li>
+</ul>
+<p>為何應用開發者在編程中“看不到”內存碎片？這是因為動態內存管理是由更底層的系統標準庫來完成的，它能看到並進行管理。而應用開發者只需調用系統標準庫提供的內存申請/釋放函數接口即可。</p>
+</div>
+<p>鑑於動態分配是一項非常基礎的功能，很多高級語言的系統標準庫中都實現了它。以 C 語言為例，C 標準庫中提供瞭如下兩個動態分配
+的接口函數：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="nf">malloc</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">free</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">ptr</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>其中，<code class="docutils literal notranslate"><span class="pre">malloc</span></code> 的作用是從堆中分配一塊大小為 <code class="docutils literal notranslate"><span class="pre">size</span></code> 字節的空間，並返回一個指向它的指針。而後續不用的時候，將這個指針傳給 <code class="docutils literal notranslate"><span class="pre">free</span></code> 即可在堆中回收這塊空間。我們通過返回的指針變量來 <strong>間接</strong> 訪問堆空間上的數據。事實上，我們在程序中能夠 <strong>直接</strong> 看到的變量都是被靜態分配在棧或者全局數據段上的，它們大小在編譯期已知。比如我們可以把固定大小的指針放到棧（局部變量）或數據段（全局變量）上，然後通過指針來指向運行時才確定的堆空間上的數據，並進行訪問。這樣就可以通過確定大小的指針來實現對編譯時大小不確定的堆數據的訪問。</p>
+<p>除了可以靈活利用內存之外，動態分配還允許我們以儘可能小的代價靈活調整變量的生命週期。一個局部變量被靜態分配在它所在函數的棧幀中，一旦函數返回，這個局部變量的生命週期也就結束了；而靜態分配在數據段中的全局變量則是在應用的整個運行期間均存在。動態分配允許我們構造另一種並不一直存在也不綁定於函數調用的變量生命週期：以 C 語言為例，可以說自 <code class="docutils literal notranslate"><span class="pre">malloc</span></code> 拿到指向一個變量的指針到 <code class="docutils literal notranslate"><span class="pre">free</span></code> 將它回收之前的這段時間，這個變量在堆上存在。由於需要跨越函數調用，我們需要作為堆上數據代表的變量在函數間以參數或返回值的形式進行傳遞，而這些變量一般都很小（如一個指針），其拷貝開銷可以忽略。</p>
+<p>而動態內存分配的缺點在於：它背後運行著連續內存分配算法，相比靜態分配會帶來一些額外的開銷。如果動態分配非常頻繁，可能會產生很多無法使用的內存碎片，甚至可能會成為應用的性能瓶頸。</p>
+</section>
+</section>
+<section id="rust-heap-data-structures">
+<span id="id5"></span><h2>Rust 中的堆數據結構<a class="headerlink" href="#rust-heap-data-structures" title="Link to this heading">¶</a></h2>
+<p>Rust 的標準庫中提供了很多開箱即用的堆數據結構，利用它們能夠大大提升我們的開發效率。</p>
+<p id="term-smart-pointer">首先是一類 <strong>智能指針</strong> (Smart Pointer) 。智能指針和 Rust 中的其他兩類指針：裸指針 <code class="docutils literal notranslate"><span class="pre">*const</span> <span class="pre">T/*mut</span> <span class="pre">T</span></code> 和引用 <code class="docutils literal notranslate"><span class="pre">&amp;T/&amp;mut</span> <span class="pre">T</span></code> 一樣，都指向地址空間中的另一個區域幷包含它的位置信息。但它們攜帶的信息數量不等，需要經過編譯器不同等級的安全檢查，所以它們在可靠性和靈活程度也有所不同。</p>
+<ul class="simple" id="term-borrow-check">
+<li><p>裸指針 <code class="docutils literal notranslate"><span class="pre">*const</span> <span class="pre">T/*mut</span> <span class="pre">T</span></code> 基本等價於 C/C++ 裡面的普通指針 <code class="docutils literal notranslate"><span class="pre">T*</span></code> ，它自身的內容僅僅是一個地址。它最為靈活，但是也最不安全。編譯器只能對它進行最基本的可變性檢查（只讀的數據不能寫）， <a class="reference internal" href="../chapter1/5support-func-call.html#term-raw-pointer"><span class="std std-ref">第一章</span></a> 曾經提到，通過裸指針解引用來訪問數據的行為是 unsafe 行為，需要被包裹在 unsafe 塊中。</p></li>
+<li><p>引用 <code class="docutils literal notranslate"><span class="pre">&amp;T/&amp;mut</span> <span class="pre">T</span></code> 實質上只是一個地址範圍，但是 Rust 編譯器會在編譯的時候進行比較嚴格的 <strong>借用檢查</strong> (Borrow Check) ，來確保在編譯期就解決掉很多內存不安全問題。詳細內容可以參考 <a class="reference internal" href="../chapter2/3batch-system.html#rust-ownership-model"><span class="std std-ref">Rust 所有權模型</span></a> 。</p></li>
+<li><p>智能指針不僅包含它指向區域的地址範圍，還含有一些額外的信息。從用途上看，它不僅可以作為一個媒介來訪問它指向的數據，還能在這個過程中起到管理和控制的功能。智能指針的大小通常大於裸指針，這被稱作 <strong>胖指針</strong> (Fat Pointer)。如果智能指針僅用堆維護元信息（如針對 <code class="docutils literal notranslate"><span class="pre">Sided</span></code> 類型的 <code class="docutils literal notranslate"><span class="pre">Arc</span></code> 與 <code class="docutils literal notranslate"><span class="pre">Rc</span></code>），那麼它們“胖”在堆上，指針本身仍然是 8 字節的；反之，如果指針本身維護元信息（如 <code class="docutils literal notranslate"><span class="pre">Mutex</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Vec</span></code>），指針本身就會大於 8 字節。</p></li>
+</ul>
+<p>具體可以參考下面這張 Rust 智能指針/容器及其他類型的內存佈局的 <a class="reference external" href="https://docs.google.com/presentation/d/1q-c7UAyrUlM-eZyTo1pd8SZ0qwA_wYxmPZVOQkoDmH4/edit#slide=id.p">經典圖示</a> 。</p>
+<img alt="../_images/rust-containers.png" src="../_images/rust-containers.png" />
+<p>在 Rust 中，與動態內存分配相關的智能指針主要有如下這些：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 在創建時會在堆上分配一個類型為 <code class="docutils literal notranslate"><span class="pre">T</span></code> 的變量，它自身也只保存在堆上的那個變量的位置。而和裸指針或引用不同的是，當 <code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 被回收的時候，它指向的那個變量（位於堆上）也會被回收。<code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 可以對標 C++ 的 <code class="docutils literal notranslate"><span class="pre">std::unique_ptr</span></code> 。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Rc&lt;T&gt;</span></code> 是一個單線程上使用的引用計數類型，它提供了多所有權支持，即可同時存在多個智能指針指向同一個堆上變量的 <code class="docutils literal notranslate"><span class="pre">Rc&lt;T&gt;</span></code> ，它們都可以拿到指向變量的不可變引用來訪問這同一個變量。而它同時也是一個引用計數，事實上在堆上的另一個位置維護了這個變量目前被引用的次數 N ，即存在 N 個 <code class="docutils literal notranslate"><span class="pre">Rc&lt;T&gt;</span></code> 智能指針。這個計數會隨著 <code class="docutils literal notranslate"><span class="pre">Rc&lt;T&gt;</span></code> 智能指針的創建或複製而增加，並在 <code class="docutils literal notranslate"><span class="pre">Rc&lt;T&gt;</span></code> 智能指針生命週期結束時減少。當這個計數變為零之後，這個智能指針變量本身以及被引用的變量都會被回收。 <code class="docutils literal notranslate"><span class="pre">Arc&lt;T&gt;</span></code> 與 <code class="docutils literal notranslate"><span class="pre">Rc&lt;T&gt;</span></code> 功能相同，只是 <code class="docutils literal notranslate"><span class="pre">Arc&lt;T&gt;</span></code> 可以在多線程上使用。 <code class="docutils literal notranslate"><span class="pre">Arc&lt;T&gt;</span></code> 類似於 C++ 的 <code class="docutils literal notranslate"><span class="pre">std::shared_ptr</span></code> 。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> 與  <code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 等智能指針不同，其 <strong>借用檢查</strong> 在運行時進行。對於 <code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> ，如果違反借用規則，程序會編譯通過，但會在運行時 panic 並退出。使用 <code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> 的好處是，可在其自身是不可變的情況下修改其內部的值。在Rust語言中，在不可變值內部改變值是一種 <a class="reference internal" href="../chapter2/3batch-system.html#term-interior-mutability"><span class="std std-ref">內部可變性</span></a> 的設計模式。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Mutex&lt;T&gt;</span></code> 是一個互斥鎖，在多線程中使用。它可以保護裡層的堆上的變量同一時間只有一個線程能對它進行操作，從而避免數據競爭，這是併發安全的問題，會在後面詳細說明。同時，它也能夠提供 <a class="reference internal" href="../chapter2/3batch-system.html#term-interior-mutability"><span class="std std-ref">內部可變性</span></a> 。<code class="docutils literal notranslate"><span class="pre">Mutex&lt;T&gt;</span></code> 時常和 <code class="docutils literal notranslate"><span class="pre">Arc&lt;T&gt;</span></code> 配套使用，因為它是用來保護多線程（線程概念在後面會講，這裡可簡單理解為運行程序）可同時訪問的數據，其前提就是多個線程都拿到指向同一塊堆上數據的 <code class="docutils literal notranslate"><span class="pre">Mutex&lt;T&gt;</span></code> 。於是，要麼這個 <code class="docutils literal notranslate"><span class="pre">Mutex&lt;T&gt;</span></code> 作為全局變量被分配到數據段上，要麼將 <code class="docutils literal notranslate"><span class="pre">Mutex&lt;T&gt;</span></code> 包裹上一層多所有權 <code class="docutils literal notranslate"><span class="pre">Arc</span></code> ，變成 <code class="docutils literal notranslate"><span class="pre">Arc&lt;Mutex&lt;T&gt;&gt;</span></code> 這種經典組合結構，讓最裡層基於泛型 <code class="docutils literal notranslate"><span class="pre">T</span></code> 數據結構的變量可以在線程間安全傳遞。</p>
+<p>在講解 <strong>同步互斥</strong> 之前我們通過 <code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> 來獲得內部可變性。可以將 <code class="docutils literal notranslate"><span class="pre">Mutex&lt;T&gt;</span></code> 看成 <code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> 的多線程版本，
+因為 <code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> 是隻能在單線程上使用的。而且 <code class="docutils literal notranslate"><span class="pre">RefCell&lt;T&gt;</span></code> 並不會在堆上分配內存，它僅用於基於數據段的靜態內存
+分配。</p>
+</li>
+</ul>
+<p id="term-container"><span id="term-collection"></span>基於上述智能指針，可形成更強大的 <strong>集合</strong> (Collection) 或稱 <strong>容器</strong> (Container) 類型，它們負責管理一組數目可變的元素，這些元素的類型相同或是有著一些同樣的特徵。在 C++/Python/Java 等高級語言中我們已經對它們的使用方法非常熟悉了，對於 Rust 而言，我們可以直接使用以下容器：</p>
+<ul class="simple">
+<li><p>向量 <code class="docutils literal notranslate"><span class="pre">Vec&lt;T&gt;</span></code> 類似於 C++ 中的 <code class="docutils literal notranslate"><span class="pre">std::vector</span></code> ；</p></li>
+<li><p>鍵值對容器 <code class="docutils literal notranslate"><span class="pre">BTreeMap&lt;K,</span> <span class="pre">V&gt;</span></code> 類似於 C++ 中的 <code class="docutils literal notranslate"><span class="pre">std::map</span></code> ；</p></li>
+<li><p>有序集合 <code class="docutils literal notranslate"><span class="pre">BTreeSet&lt;T&gt;</span></code> 類似於 C++ 中的 <code class="docutils literal notranslate"><span class="pre">std::set</span></code> ；</p></li>
+<li><p>鏈表 <code class="docutils literal notranslate"><span class="pre">LinkedList&lt;T&gt;</span></code> 類似於 C++ 中的 <code class="docutils literal notranslate"><span class="pre">std::list</span></code> ；</p></li>
+<li><p>雙端隊列 <code class="docutils literal notranslate"><span class="pre">VecDeque&lt;T&gt;</span></code> 類似於 C++ 中的 <code class="docutils literal notranslate"><span class="pre">std::deque</span></code> 。</p></li>
+<li><p>變長字符串 <code class="docutils literal notranslate"><span class="pre">String</span></code> 類似於 C++ 中的 <code class="docutils literal notranslate"><span class="pre">std::string</span></code> 。</p></li>
+</ul>
+<p>有對比才有更深入的理解，讓我們先來看其它一些語言使用動態內存的方式：</p>
+<span id="term-reference-counting"></span><ul class="simple" id="term-garbage-collection">
+<li><p>C 語言僅支持 <code class="docutils literal notranslate"><span class="pre">malloc/free</span></code> 這一對操作，它們必須恰好成對使用，否則就會出現各種內存錯誤。比如分配了之後沒有回收，則會導致內存洩漏；回收之後再次 free 相同的指針，則會造成 Double-Free 問題；又如回收之後再嘗試通過指針訪問它指向的區域，這屬於 Use-After-Free 問題。總之，這樣的內存安全問題層出不窮，畢竟人總是會犯錯的。</p></li>
+<li><p>Python/Java 通過 <strong>引用計數</strong> (Reference Counting) 對所有的對象進行運行時的動態管理，一套 <strong>垃圾回收</strong> (GC, Garbage Collection) 機制會被自動定期觸發，每次都會檢查所有的對象，如果其引用計數為零則可以將該對象佔用的內存從堆上回收以待後續其他的對象使用。這樣做完全杜絕了內存安全問題，但是性能開銷則很大，而且 GC 觸發的時機和每次 GC 的耗時都是無法預測的，還使得軟件的執行性能不夠確定。</p></li>
+<li><p>C++ 的智能指針（shared_ptr、unique_ptr、weak_ptr、auto_ptr等）和 <strong>資源獲取即初始化</strong> (RAII, Resource Acquisition Is Initialization，指將一個使用前必須獲取的資源的生命週期綁定到一個變量上，變量釋放時，對應的資源也一併釋放。) 風格都是致力於解決內存安全問題。但這些編程方式是“建議”而不是“強制”。</p></li>
+</ul>
+<p>可以發現，在動態內存分配方面， Rust 和 C++ 很像，事實上 Rust 有意從 C++ 借鑑了這部分優秀特性，並強制Rust編程人員遵守 <strong>借用規則</strong> 。以 <code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 為例，在它被創建的時候，會在堆上分配一塊空間保存它指向的數據；而在 <code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 生命週期結束被回收的時候，堆上的那塊空間也會立即被一併回收。這也就是說，我們無需手動回收資源，它和綁定的變量會被自動回收；同時，由於編譯器清楚每個變量的生命週期，則變量對應的資源何時被回收是完全可預測的，回收操作的開銷也是確定的。在 Rust 中，不限於堆內存，將某種資源的生命週期與一個變量綁定的這種 RAII 的思想無處不在，甚至這種資源可能只是另外一種類型的變量。</p>
+</section>
+<section id="term-raii">
+<span id="id7"></span><h2>在內核中支持動態內存分配<a class="headerlink" href="#term-raii" title="Link to this heading">¶</a></h2>
+<p>如果要在操作系統內核中支持動態內存分配，則需要實現在本節開始介紹的一系列功能：初始化堆、分配/釋放內存塊的函數接口、連續內存分配算法。相對於 C 語言而言，Rust語言在 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> crate 中設定了一套簡潔規範的接口，只要實現了這套接口，內核就可以很方便地支持動態內存分配了。</p>
+<p>上述與堆相關的智能指針或容器都可以在 Rust 自帶的 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> crate 中找到。當我們使用 Rust 標準庫 <code class="docutils literal notranslate"><span class="pre">std</span></code> 的時候可以不用關心這個 crate ，因為標準庫內已經已經實現了一套堆管理算法，並將 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 的內容包含在 <code class="docutils literal notranslate"><span class="pre">std</span></code> 名字空間之下讓開發者可以直接使用。然而操作系統內核運行在禁用標準庫（即 <code class="docutils literal notranslate"><span class="pre">no_std</span></code> ）的裸機平臺上，核心庫 <code class="docutils literal notranslate"><span class="pre">core</span></code> 也並沒有動態內存分配的功能，這個時候就要考慮利用 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 庫定義的接口來實現基本的動態內存分配器。</p>
+<p><code class="docutils literal notranslate"><span class="pre">alloc</span></code> 庫需要我們提供給它一個 <code class="docutils literal notranslate"><span class="pre">全局的動態內存分配器</span></code> ，它會利用該分配器來管理堆空間，從而使得與堆相關的智能指針或容器數據結構可以正常工作。具體而言，我們的動態內存分配器需要實現它提供的 <code class="docutils literal notranslate"><span class="pre">GlobalAlloc</span></code> Trait，這個 Trait 有兩個必須實現的抽象接口：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// alloc::alloc::GlobalAlloc</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">layout</span><span class="p">:</span><span class="w"> </span><span class="nc">Layout</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">dealloc</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">ptr</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">layout</span><span class="p">:</span><span class="w"> </span><span class="nc">Layout</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>可以看到，它們類似 C 語言中的 <code class="docutils literal notranslate"><span class="pre">malloc/free</span></code> ，分別代表堆空間的分配和回收，也同樣使用一個裸指針（也就是地址）作為分配的返回值和回收的參數。兩個接口中都有一個 <code class="docutils literal notranslate"><span class="pre">alloc::alloc::Layout</span></code> 類型的參數， 它指出了分配的需求，分為兩部分，分別是所需空間的大小 <code class="docutils literal notranslate"><span class="pre">size</span></code> ，以及返回地址的對齊要求 <code class="docutils literal notranslate"><span class="pre">align</span></code> 。這個對齊要求必須是一個 2 的冪次，單位為字節數，限制返回的地址必須是 <code class="docutils literal notranslate"><span class="pre">align</span></code> 的倍數。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>為何 C 語言 malloc 的時候不需要提供對齊需求？</strong></p>
+<p>在 C 語言中，所有對齊要求的最大值是一個平臺相關的常數（比如 8 bytes），消耗少量內存即可使得每一次分配都符合這個最大的對齊要求。因此也就不需要區分不同分配的對齊要求了。而在 Rust 中，某些分配的對齊要求的值可能很大，就只能採用更加複雜的方法。</p>
+</div>
+<p>然後只需將我們的動態內存分配器類型實例化為一個全局變量，並使用 <code class="docutils literal notranslate"><span class="pre">#[global_allocator]</span></code> 語義項標記即可。由於該分配器的實現比較複雜，我們這裡直接使用一個已有的夥伴分配器實現。首先添加 crate 依賴：</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># os/Cargo.toml</span>
+
+<span class="n">buddy_system_allocator</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;0.6&quot;</span>
+</pre></div>
+</div>
+<p>接著，需要引入 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 庫的依賴，由於它算是 Rust 內置的 crate ，我們並不是在 <code class="docutils literal notranslate"><span class="pre">Cargo.toml</span></code> 中進行引入，而是在 <code class="docutils literal notranslate"><span class="pre">main.rs</span></code> 中聲明即可：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/main.rs</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">alloc</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>然後，根據 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 留好的接口提供全局動態內存分配器：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/heap_allocator.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">use</span><span class="w"> </span><span class="n">buddy_system_allocator</span><span class="p">::</span><span class="n">LockedHeap</span><span class="p">;</span>
+<span class="linenos"> 4</span><span class="k">use</span><span class="w"> </span><span class="k">crate</span><span class="p">::</span><span class="n">config</span><span class="p">::</span><span class="n">KERNEL_HEAP_SIZE</span><span class="p">;</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="cp">#[global_allocator]</span>
+<span class="linenos"> 7</span><span class="k">static</span><span class="w"> </span><span class="n">HEAP_ALLOCATOR</span><span class="p">:</span><span class="w"> </span><span class="nc">LockedHeap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LockedHeap</span><span class="p">::</span><span class="n">empty</span><span class="p">();</span>
+<span class="linenos"> 8</span>
+<span class="linenos"> 9</span><span class="k">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">HEAP_SPACE</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">;</span><span class="w"> </span><span class="n">KERNEL_HEAP_SIZE</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">KERNEL_HEAP_SIZE</span><span class="p">];</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">init_heap</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">    </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">13</span><span class="w">        </span><span class="n">HEAP_ALLOCATOR</span>
+<span class="linenos">14</span><span class="w">            </span><span class="p">.</span><span class="n">lock</span><span class="p">()</span>
+<span class="linenos">15</span><span class="w">            </span><span class="p">.</span><span class="n">init</span><span class="p">(</span><span class="n">HEAP_SPACE</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">KERNEL_HEAP_SIZE</span><span class="p">);</span>
+<span class="linenos">16</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">17</span><span class="p">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>第 7 行，我們直接將 <code class="docutils literal notranslate"><span class="pre">buddy_system_allocator</span></code> 中提供的 <code class="docutils literal notranslate"><span class="pre">LockedHeap</span></code> 實例化成一個全局變量，並使用 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 要求的 <code class="docutils literal notranslate"><span class="pre">#[global_allocator]</span></code> 語義項進行標記。注意 <code class="docutils literal notranslate"><span class="pre">LockedHeap</span></code> 已經實現了 <code class="docutils literal notranslate"><span class="pre">GlobalAlloc</span></code> 要求的抽象接口了。</p></li>
+<li><p>第 11 行，在使用任何 <code class="docutils literal notranslate"><span class="pre">alloc</span></code> 中提供的堆數據結構之前，我們需要先調用 <code class="docutils literal notranslate"><span class="pre">init_heap</span></code> 函數來給我們的全局分配器一塊內存用於分配。在第 9 行可以看到，這塊內存是一個 <code class="docutils literal notranslate"><span class="pre">static</span> <span class="pre">mut</span></code> 且被零初始化的字節數組，位於內核的 <code class="docutils literal notranslate"><span class="pre">.bss</span></code> 段中。 <code class="docutils literal notranslate"><span class="pre">LockedHeap</span></code> 也是一個被互斥鎖 <code class="docutils literal notranslate"><span class="pre">Mutex&lt;T&gt;</span></code> 保護的類型，在對它任何進行任何操作之前都要先獲取鎖以避免其他線程同時對它進行操作導致數據競爭。然後，調用 <code class="docutils literal notranslate"><span class="pre">init</span></code> 方法告知它能夠用來分配的空間的起始地址和大小即可。</p></li>
+</ul>
+<p>我們還需要處理動態內存分配失敗的情形，在這種情況下我們直接 panic ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/main.rs</span>
+
+<span class="cp">#![feature(alloc_error_handler)]</span>
+
+<span class="c1">// os/src/mm/heap_allocator.rs</span>
+
+<span class="cp">#[alloc_error_handler]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">handle_alloc_error</span><span class="p">(</span><span class="n">layout</span><span class="p">:</span><span class="w"> </span><span class="nc">core</span><span class="p">::</span><span class="n">alloc</span><span class="p">::</span><span class="n">Layout</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="fm">panic!</span><span class="p">(</span><span class="s">&quot;Heap allocation error, layout = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">layout</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>最後，讓我們嘗試一下動態內存分配吧！感興趣的同學可以在 <code class="docutils literal notranslate"><span class="pre">rust_main</span></code> 中嘗試調用下面的 <code class="docutils literal notranslate"><span class="pre">heap_test</span></code> 函數（調用 <code class="docutils literal notranslate"><span class="pre">heap_test()</span></code> 前要記得先調用 <code class="docutils literal notranslate"><span class="pre">init_heap()</span></code> ）。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/heap_allocator.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="cp">#[allow(unused)]</span>
+<span class="linenos"> 4</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">heap_test</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="n">alloc</span><span class="p">::</span><span class="n">boxed</span><span class="p">::</span><span class="nb">Box</span><span class="p">;</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="n">alloc</span><span class="p">::</span><span class="n">vec</span><span class="p">::</span><span class="nb">Vec</span><span class="p">;</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="k">fn</span><span class="w"> </span><span class="nf">sbss</span><span class="p">();</span>
+<span class="linenos"> 9</span><span class="w">        </span><span class="k">fn</span><span class="w"> </span><span class="nf">ebss</span><span class="p">();</span>
+<span class="linenos">10</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">11</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">bss_range</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sbss</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="o">..</span><span class="n">ebss</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="linenos">12</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Box</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="linenos">13</span><span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="o">*</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+<span class="linenos">14</span><span class="w">    </span><span class="fm">assert!</span><span class="p">(</span><span class="n">bss_range</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">as_ref</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">)));</span>
+<span class="linenos">15</span><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">a</span><span class="p">);</span>
+<span class="linenos">16</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">usize</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos">17</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">500</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">18</span><span class="w">        </span><span class="n">v</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+<span class="linenos">19</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">20</span><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">500</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">21</span><span class="w">        </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="linenos">22</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">23</span><span class="w">    </span><span class="fm">assert!</span><span class="p">(</span><span class="n">bss_range</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="o">&amp;</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">)));</span>
+<span class="linenos">24</span><span class="w">    </span><span class="nb">drop</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>
+<span class="linenos">25</span><span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;heap_test passed!&quot;</span><span class="p">);</span>
+<span class="linenos">26</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>其中分別使用智能指針 <code class="docutils literal notranslate"><span class="pre">Box&lt;T&gt;</span></code> 和向量 <code class="docutils literal notranslate"><span class="pre">Vec&lt;T&gt;</span></code> 在堆上分配數據並管理它們，通過 <code class="docutils literal notranslate"><span class="pre">as_ref</span></code> 和 <code class="docutils literal notranslate"><span class="pre">as_ptr</span></code> 方法可以分別看到它們指向的數據的位置，能夠確認它們的確在位於 <code class="docutils literal notranslate"><span class="pre">.bss</span></code> 段的堆上。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>本節部分內容參考自 <a class="reference external" href="https://os.phil-opp.com/heap-allocation/">BlogOS 的相關章節</a> 。</p>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="2address-space.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">地址空間</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="0intro.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">引言</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Rust 中的動態內存分配</a><ul>
+<li><a class="reference internal" href="#id1">本節導讀</a></li>
+<li><a class="reference internal" href="#id2">靜態與動態內存分配</a><ul>
+<li><a class="reference internal" href="#id3">靜態分配</a></li>
+<li><a class="reference internal" href="#id4">動態分配</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#rust-heap-data-structures">Rust 中的堆數據結構</a></li>
+<li><a class="reference internal" href="#term-raii">在內核中支持動態內存分配</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

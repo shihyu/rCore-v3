@@ -1,0 +1,1172 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="練習" href="4exercise.html"><link rel="prev" title="簡易文件系統 easy-fs" href="2fs-implementation.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>在內核中接入 easy-fs - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" checked="" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter6/3using-easy-fs-in-kernel.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="easy-fs">
+<h1>在內核中接入 easy-fs<a class="headerlink" href="#easy-fs" title="Link to this heading">¶</a></h1>
+<section id="id1">
+<h2>本節導讀<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>上節實現了 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 文件系統，並能在用戶態來進行測試，但還沒有放入到內核中來。本節我們介紹如何將 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 文件系統接入內核中從而在內核中支持常規文件和目錄。為此，在操作系統內核中需要有對接 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 文件系統的各種結構，它們自下而上可以分成這樣幾個層次：</p>
+<ul class="simple">
+<li><p>塊設備驅動層：針對內核所要運行在的 qemu 或 k210 平臺，我們需要將平臺上的塊設備驅動起來並實現 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 所需的 <code class="docutils literal notranslate"><span class="pre">BlockDevice</span></code> Trait ，這樣 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 才能將該塊設備用作 easy-fs 鏡像的載體。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 層：我們在上一節已經介紹了 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 文件系統內部的層次劃分。這裡是站在內核的角度，只需知道它接受一個塊設備 <code class="docutils literal notranslate"><span class="pre">BlockDevice</span></code> ，並可以在上面打開文件系統 <code class="docutils literal notranslate"><span class="pre">EasyFileSystem</span></code> ，進而獲取 <code class="docutils literal notranslate"><span class="pre">Inode</span></code> 核心數據結構，進行各種文件系統操作即可。</p></li>
+<li><p>內核索引節點層：在內核中需要將 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 提供的 <code class="docutils literal notranslate"><span class="pre">Inode</span></code> 進一步封裝成 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> ，以表示進程中一個打開的常規文件。由於有很多種不同的打開方式，因此在 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 中要維護一些額外的信息。</p></li>
+<li><p>文件描述符層：常規文件對應的 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 是文件的內核內部表示，因此需要為它實現 <code class="docutils literal notranslate"><span class="pre">File</span></code> Trait 從而能夠可以將它放入到進程文件描述符表中並通過 <code class="docutils literal notranslate"><span class="pre">sys_read/write</span></code> 系統調用進行讀寫。</p></li>
+<li><p>系統調用層：由於引入了常規文件這種文件類型，導致一些系統調用以及相關的內核機制需要進行一定的修改。</p></li>
+</ul>
+</section>
+<section id="id2">
+<h2>文件簡介<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>應用程序看到並被操作系統管理的 <strong>文件</strong> (File) 就是一系列的字節組合。操作系統不關心文件內容，只關心如何對文件按字節流進行讀寫的機制，這就意味著任何程序可以讀寫任何文件（即字節流），對文件具體內容的解析是應用程序的任務，操作系統對此不做任何干涉。例如，一個Rust編譯器可以讀取一個C語言源程序並進行編譯，操作系統並並不會阻止這樣的事情發生。</p>
+<p>有了文件這樣的抽象後，操作系統內核就可把能讀寫並持久存儲的數據按文件來進行管理，並把文件分配給進程，讓進程以很簡潔的統一抽象接口 <code class="docutils literal notranslate"><span class="pre">File</span></code> 來讀寫數據：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/mod.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">File</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nb">Send</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Sync</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="nc">UserBuffer</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="nc">UserBuffer</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這個接口在內存和存儲設備之間建立了數據交換的通道。其中 <code class="docutils literal notranslate"><span class="pre">UserBuffer</span></code> 是我們在 <code class="docutils literal notranslate"><span class="pre">mm</span></code> 子模塊中定義的應用地址空間中的一段緩衝區（即內存）的抽象。它的具體實現在本質上其實只是一個 <code class="docutils literal notranslate"><span class="pre">&amp;[u8]</span></code> ，位於應用地址空間中，內核無法直接通過用戶地址空間的虛擬地址來訪問，因此需要進行封裝。然而，在理解抽象接口 <code class="docutils literal notranslate"><span class="pre">File</span></code> 的各方法時，我們仍可以將 <code class="docutils literal notranslate"><span class="pre">UserBuffer</span></code> 看成一個 <code class="docutils literal notranslate"><span class="pre">&amp;[u8]</span></code> 切片，它是一個同時給出了緩衝區起始地址和長度的胖指針。</p>
+<p><code class="docutils literal notranslate"><span class="pre">read</span></code> 指的是從文件中讀取數據放到緩衝區中，最多將緩衝區填滿（即讀取緩衝區的長度那麼多字節），並返回實際讀取的字節數；而 <code class="docutils literal notranslate"><span class="pre">write</span></code> 指的是將緩衝區中的數據寫入文件，最多將緩衝區中的數據全部寫入，並返回直接寫入的字節數。至於 <code class="docutils literal notranslate"><span class="pre">read</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write</span></code> 的實現則與文件具體是哪種類型有關，它決定了數據如何被讀取和寫入。</p>
+<p>回過頭來再看一下用戶緩衝區的抽象 <code class="docutils literal notranslate"><span class="pre">UserBuffer</span></code> ，它的聲明如下：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/page_table.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">translated_byte_buffer</span><span class="p">(</span>
+<span class="w">    </span><span class="n">token</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="w">    </span><span class="n">ptr</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span>
+<span class="w">    </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span>
+<span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;&#39;</span><span class="nb">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">UserBuffer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">buffers</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;&#39;</span><span class="nb">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">UserBuffer</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">buffers</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;&amp;&#39;</span><span class="nb">static</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">buffers</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">len</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">total</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">buffers</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">total</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>它只是將我們調用 <code class="docutils literal notranslate"><span class="pre">translated_byte_buffer</span></code> 獲得的包含多個切片的 <code class="docutils literal notranslate"><span class="pre">Vec</span></code> 進一步包裝起來，通過 <code class="docutils literal notranslate"><span class="pre">len</span></code> 方法可以得到緩衝區的長度。此外，我們還讓它作為一個迭代器可以逐字節進行讀寫。有興趣的同學可以參考類型 <code class="docutils literal notranslate"><span class="pre">UserBufferIterator</span></code> 還有 <code class="docutils literal notranslate"><span class="pre">IntoIterator</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Iterator</span></code> 兩個 Trait 的使用方法。</p>
+</section>
+<section id="id3">
+<h2>塊設備驅動層<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<p>在 <code class="docutils literal notranslate"><span class="pre">drivers</span></code> 子模塊中的 <code class="docutils literal notranslate"><span class="pre">block/mod.rs</span></code> 中，我們可以找到內核訪問的塊設備實例 <code class="docutils literal notranslate"><span class="pre">BLOCK_DEVICE</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/drivers/block/mod.rs</span>
+
+<span class="cp">#[cfg(feature = </span><span class="s">&quot;board_qemu&quot;</span><span class="cp">)]</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">BlockDeviceImpl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">virtio_blk</span><span class="p">::</span><span class="n">VirtIOBlock</span><span class="p">;</span>
+
+<span class="cp">#[cfg(feature = </span><span class="s">&quot;board_k210&quot;</span><span class="cp">)]</span>
+<span class="k">type</span><span class="w"> </span><span class="nc">BlockDeviceImpl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sdcard</span><span class="p">::</span><span class="n">SDCardWrapper</span><span class="p">;</span>
+
+<span class="n">lazy_static</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">BLOCK_DEVICE</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="n">BlockDevice</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">BlockDeviceImpl</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>qemu 和 k210 平臺上的塊設備是不同的。在 qemu 上，我們使用 <code class="docutils literal notranslate"><span class="pre">VirtIOBlock</span></code> 訪問 VirtIO 塊設備；而在 k210 上，我們使用 <code class="docutils literal notranslate"><span class="pre">SDCardWrapper</span></code> 來訪問插入 k210 開發板上真實的 microSD 卡，它們都實現了 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 要求的 <code class="docutils literal notranslate"><span class="pre">BlockDevice</span></code> Trait 。通過 <code class="docutils literal notranslate"><span class="pre">#[cfg(feature)]</span></code> 可以在編譯的時候根據編譯參數調整 <code class="docutils literal notranslate"><span class="pre">BlockDeviceImpl</span></code> 具體為哪個塊設備，之後將它全局實例化為 <code class="docutils literal notranslate"><span class="pre">BLOCK_DEVICE</span></code> ，使得內核的其他模塊可以訪問。</p>
+<section id="qemu">
+<h3>Qemu 模擬器平臺<a class="headerlink" href="#qemu" title="Link to this heading">¶</a></h3>
+<p>在啟動 Qemu 模擬器的時候，我們可以配置參數來添加一塊 VirtIO 塊設備：</p>
+<div class="highlight-makefile notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c"># os/Makefile</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="nv">FS_IMG</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span>../user/target/<span class="k">$(</span>TARGET<span class="k">)</span>/<span class="k">$(</span>MODE<span class="k">)</span>/fs.img
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="nf">run-inner</span><span class="o">:</span><span class="w"> </span><span class="n">build</span>
+<span class="linenos"> 6</span><span class="cp">ifeq ($(BOARD),qemu)</span>
+<span class="linenos"> 7</span><span class="w">    </span>@qemu-system-riscv64<span class="w"> </span><span class="se">\</span>
+<span class="linenos"> 8</span><span class="w">        </span>-machine<span class="w"> </span>virt<span class="w"> </span><span class="se">\</span>
+<span class="linenos"> 9</span><span class="w">        </span>-nographic<span class="w"> </span><span class="se">\</span>
+<span class="linenos">10</span><span class="w">        </span>-bios<span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<span class="linenos">11</span><span class="w">        </span>-device<span class="w"> </span>loader,file<span class="o">=</span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span>,addr<span class="o">=</span><span class="k">$(</span>KERNEL_ENTRY_PA<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<span class="hll"><span class="linenos">12</span><span class="w">        </span>-drive<span class="w"> </span><span class="nv">file</span><span class="o">=</span><span class="k">$(</span>FS_IMG<span class="k">)</span>,if<span class="o">=</span>none,format<span class="o">=</span>raw,id<span class="o">=</span>x0<span class="w"> </span><span class="se">\</span>
+</span><span class="hll"><span class="linenos">13</span><span class="w">        </span>-device<span class="w"> </span>virtio-blk-device,drive<span class="o">=</span>x0,bus<span class="o">=</span>virtio-mmio-bus.0
+</span></pre></div>
+</div>
+<ul class="simple">
+<li><p>第 12 行，我們為虛擬機添加一塊虛擬硬盤，內容為我們之前通過 <code class="docutils literal notranslate"><span class="pre">easy-fs-fuse</span></code> 工具打包的包含應用 ELF 的 easy-fs 鏡像，並命名為 <code class="docutils literal notranslate"><span class="pre">x0</span></code> 。</p></li>
+<li><p>第 13 行，我們將硬盤 <code class="docutils literal notranslate"><span class="pre">x0</span></code> 作為一個 VirtIO 總線中的一個塊設備接入到虛擬機系統中。 <code class="docutils literal notranslate"><span class="pre">virtio-mmio-bus.0</span></code> 表示 VirtIO 總線通過 MMIO 進行控制，且該塊設備在總線中的編號為 0 。</p></li>
+</ul>
+<p><strong>內存映射 I/O</strong> (MMIO, Memory-Mapped I/O) 指的是外設的設備寄存器可以通過特定的物理內存地址來訪問，每個外設的設備寄存器都分佈在沒有交集的一個或數個物理地址區間中，不同外設的設備寄存器所佔的物理地址空間也不會產生交集，且這些外設物理地址區間也不會和RAM的物理內存所在的區間存在交集（注：在後續的外設相關章節有更深入的講解）。從Qemu for RISC-V 64 平臺的 <a class="reference external" href="https://github.com/qemu/qemu/blob/f1dd640896ee2b50cb34328f2568aad324702954/hw/riscv/virt.c#L83">源碼</a> 中可以找到 VirtIO 外設總線的 MMIO 物理地址區間為從 0x10001000 開頭的 4KiB 。為了能夠在內核中訪問 VirtIO 外設總線，我們就必須在內核地址空間中對特定內存區域提前進行映射：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/config.rs</span>
+
+<span class="cp">#[cfg(feature = </span><span class="s">&quot;board_qemu&quot;</span><span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">MMIO</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x10001000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span>
+<span class="p">];</span>
+</pre></div>
+</div>
+<p>如上面一段代碼所示，在 <code class="docutils literal notranslate"><span class="pre">config</span></code> 子模塊中我們硬編碼 Qemu 上的 VirtIO 總線的 MMIO 地址區間（起始地址，長度）。在創建內核地址空間的時候需要建立頁表映射：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/mm/memory_set.rs</span>
+
+<span class="k">use</span><span class="w"> </span><span class="k">crate</span><span class="p">::</span><span class="n">config</span><span class="p">::</span><span class="n">MMIO</span><span class="p">;</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">MemorySet</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="sd">/// Without kernel stacks.</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new_kernel</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">..</span><span class="p">.</span>
+<span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;mapping memory-mapped registers&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">pair</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">MMIO</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">memory_set</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">MapArea</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<span class="w">                </span><span class="p">(</span><span class="o">*</span><span class="n">pair</span><span class="p">).</span><span class="mf">0.</span><span class="n">into</span><span class="p">(),</span>
+<span class="w">                </span><span class="p">((</span><span class="o">*</span><span class="n">pair</span><span class="p">).</span><span class="mi">0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">pair</span><span class="p">).</span><span class="mi">1</span><span class="p">).</span><span class="n">into</span><span class="p">(),</span>
+<span class="w">                </span><span class="n">MapType</span><span class="p">::</span><span class="n">Identical</span><span class="p">,</span>
+<span class="w">                </span><span class="n">MapPermission</span><span class="p">::</span><span class="n">R</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">MapPermission</span><span class="p">::</span><span class="n">W</span><span class="p">,</span>
+<span class="w">            </span><span class="p">),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">memory_set</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡我們進行的是透明的恆等映射，從而讓內核可以兼容於直接訪問物理地址的設備驅動庫。</p>
+<p>由於設備驅動的開發過程比較瑣碎，我們這裡直接使用已有的 <a class="reference external" href="https://github.com/rcore-os/virtio-drivers">virtio-drivers</a> crate ，它已經支持 VirtIO 總線架構下的塊設備、網絡設備、GPU 等設備。注：關於VirtIO 相關驅動的內容，在後續的外設相關章節有更深入的講解。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/drivers/block/virtio_blk.rs</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">virtio_drivers</span><span class="p">::{</span><span class="n">VirtIOBlk</span><span class="p">,</span><span class="w"> </span><span class="n">VirtIOHeader</span><span class="p">};</span>
+<span class="k">const</span><span class="w"> </span><span class="n">VIRTIO0</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x10001000</span><span class="p">;</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">VirtIOBlock</span><span class="p">(</span><span class="n">Mutex</span><span class="o">&lt;</span><span class="n">VirtIOBlk</span><span class="o">&lt;&#39;</span><span class="nb">static</span><span class="o">&gt;&gt;</span><span class="p">);</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">VirtIOBlock</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">Self</span><span class="p">(</span><span class="n">Mutex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">VirtIOBlk</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<span class="w">            </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="n">VIRTIO0</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">VirtIOHeader</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="p">).</span><span class="n">unwrap</span><span class="p">()))</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">BlockDevice</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">VirtIOBlock</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">read_block</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">block_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="mf">0.</span><span class="n">lock</span><span class="p">().</span><span class="n">read_block</span><span class="p">(</span><span class="n">block_id</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">).</span><span class="n">expect</span><span class="p">(</span><span class="s">&quot;Error when reading VirtIOBlk&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">write_block</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">block_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="mf">0.</span><span class="n">lock</span><span class="p">().</span><span class="n">write_block</span><span class="p">(</span><span class="n">block_id</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">).</span><span class="n">expect</span><span class="p">(</span><span class="s">&quot;Error when writing VirtIOBlk&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>上面的代碼中，我們將 <code class="docutils literal notranslate"><span class="pre">virtio-drivers</span></code> crate 提供的 VirtIO 塊設備抽象 <code class="docutils literal notranslate"><span class="pre">VirtIOBlk</span></code> 包裝為我們自己的 <code class="docutils literal notranslate"><span class="pre">VirtIOBlock</span></code> ，實質上只是加上了一層互斥鎖，生成一個新的類型來實現 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 需要的 <code class="docutils literal notranslate"><span class="pre">BlockDevice</span></code> Trait 。注意在 <code class="docutils literal notranslate"><span class="pre">VirtIOBlk::new</span></code> 的時候需要傳入一個 <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">VirtIOHeader</span></code> 的參數， <code class="docutils literal notranslate"><span class="pre">VirtIOHeader</span></code> 實際上就代表以 MMIO 方式訪問 VirtIO 設備所需的一組設備寄存器。因此我們從 <code class="docutils literal notranslate"><span class="pre">qemu-system-riscv64</span></code> 平臺上的 Virtio MMIO 區間左端 <code class="docutils literal notranslate"><span class="pre">VIRTIO0</span></code> 開始轉化為一個 <code class="docutils literal notranslate"><span class="pre">&amp;mut</span> <span class="pre">VirtIOHeader</span></code> 就可以在該平臺上訪問這些設備寄存器了。</p>
+<p>很容易為 <code class="docutils literal notranslate"><span class="pre">VirtIOBlock</span></code> 實現 <code class="docutils literal notranslate"><span class="pre">BlockDevice</span></code> Trait ，因為它內部來自 <code class="docutils literal notranslate"><span class="pre">virtio-drivers</span></code> crate 的 <code class="docutils literal notranslate"><span class="pre">VirtIOBlk</span></code> 類型已經實現了 <code class="docutils literal notranslate"><span class="pre">read/write_block</span></code> 方法，我們進行轉發即可。</p>
+<p>VirtIO 設備需要佔用部分內存作為一個公共區域從而更好的和 CPU 進行合作。這就像 MMU 需要在內存中保存多級頁表才能和 CPU 共同實現分頁機制一樣。在 VirtIO 架構下，需要在公共區域中放置一種叫做 VirtQueue 的環形隊列，CPU 可以向此環形隊列中向 VirtIO 設備提交請求，也可以從隊列中取得請求的結果，詳情可以參考 <a class="reference external" href="https://docs.oasis-open.org/virtio/virtio/v1.1/csprd01/virtio-v1.1-csprd01.pdf">virtio 文檔</a> 。對於 VirtQueue 的使用涉及到物理內存的分配和回收，但這並不在 VirtIO 驅動 <code class="docutils literal notranslate"><span class="pre">virtio-drivers</span></code> 的職責範圍之內，因此它聲明瞭數個相關的接口，需要庫的使用者自己來實現：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// https://github.com/rcore-os/virtio-drivers/blob/master/src/hal.rs#L57</span>
+
+<span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_dma_alloc</span><span class="p">(</span><span class="n">pages</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">;</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_dma_dealloc</span><span class="p">(</span><span class="n">paddr</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">,</span><span class="w"> </span><span class="n">pages</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="p">;</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_phys_to_virt</span><span class="p">(</span><span class="n">paddr</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">VirtAddr</span><span class="p">;</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_virt_to_phys</span><span class="p">(</span><span class="n">vaddr</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtAddr</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>由於我們已經實現了基於分頁內存管理的地址空間，實現這些功能自然不在話下：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/drivers/block/virtio_blk.rs</span>
+
+<span class="n">lazy_static</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">QUEUE_FRAMES</span><span class="p">:</span><span class="w"> </span><span class="nc">Mutex</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">FrameTracker</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Mutex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+<span class="p">}</span>
+
+<span class="cp">#[no_mangle]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_dma_alloc</span><span class="p">(</span><span class="n">pages</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">ppn_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PhysPageNum</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">pages</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame_alloc</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ppn_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frame</span><span class="p">.</span><span class="n">ppn</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">frame</span><span class="p">.</span><span class="n">ppn</span><span class="p">.</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">ppn_base</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="w">        </span><span class="n">QUEUE_FRAMES</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">push</span><span class="p">(</span><span class="n">frame</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">ppn_base</span><span class="p">.</span><span class="n">into</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="cp">#[no_mangle]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_dma_dealloc</span><span class="p">(</span><span class="n">pa</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">,</span><span class="w"> </span><span class="n">pages</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">ppn_base</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pa</span><span class="p">.</span><span class="n">into</span><span class="p">();</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">pages</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">frame_dealloc</span><span class="p">(</span><span class="n">ppn_base</span><span class="p">);</span>
+<span class="w">        </span><span class="n">ppn_base</span><span class="p">.</span><span class="n">step</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="mi">0</span>
+<span class="p">}</span>
+
+<span class="cp">#[no_mangle]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_phys_to_virt</span><span class="p">(</span><span class="n">paddr</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">VirtAddr</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">VirtAddr</span><span class="p">(</span><span class="n">paddr</span><span class="p">.</span><span class="mi">0</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="cp">#[no_mangle]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">extern</span><span class="w"> </span><span class="s">&quot;C&quot;</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_virt_to_phys</span><span class="p">(</span><span class="n">vaddr</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtAddr</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">PhysAddr</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">PageTable</span><span class="p">::</span><span class="n">from_token</span><span class="p">(</span><span class="n">kernel_token</span><span class="p">()).</span><span class="n">translate_va</span><span class="p">(</span><span class="n">vaddr</span><span class="p">).</span><span class="n">unwrap</span><span class="p">()</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡有一些細節需要注意：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">virtio_dma_alloc/dealloc</span></code> 需要分配/回收數個 <em>連續</em> 的物理頁幀，而我們的 <code class="docutils literal notranslate"><span class="pre">frame_alloc</span></code> 是逐個分配，嚴格來說並不保證分配的連續性。幸運的是，這個過程只會發生在內核初始化階段，因此能夠保證連續性。</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">virtio_dma_alloc</span></code> 中通過 <code class="docutils literal notranslate"><span class="pre">frame_alloc</span></code> 得到的那些物理頁幀 <code class="docutils literal notranslate"><span class="pre">FrameTracker</span></code> 都會被保存在全局的向量 <code class="docutils literal notranslate"><span class="pre">QUEUE_FRAMES</span></code> 以延長它們的生命週期，避免提前被回收。</p></li>
+</ul>
+</section>
+<section id="k210">
+<h3>K210 真實硬件平臺<a class="headerlink" href="#k210" title="Link to this heading">¶</a></h3>
+<p>在 K210 開發板上，我們可以插入 microSD 卡並將其作為塊設備。相比 VirtIO 塊設備來說，想要將 microSD 驅動起來是一件比較困難的事情。microSD 自身的通信規範比較複雜，且還需考慮在 K210 中microSD掛在 <strong>串行外設接口</strong> (SPI, Serial Peripheral Interface) 總線上的情況。此外還需要正確設置 GPIO 的管腳映射並調整各鎖相環的頻率。實際上，在一塊小小的芯片中除了 K210 CPU 之外，還集成了很多不同種類的外設和控制模塊，它們內在的關聯比較緊密，不能像 VirtIO 設備那樣容易地從系統中獨立出來。</p>
+<p>好在目前 Rust 嵌入式的生態正高速發展，針對 K210 平臺也有比較成熟的封裝了各類外設接口的庫可以用來開發上層應用。但是其功能往往分散為多個 crate ，在使用的時候需要開發者根據需求自行進行組裝。這屬於 Rust 的特點之一，和 C 語言提供一個一站式的板級開發包風格有很大的不同。在開發的時候，筆者就從社區中選擇了一些 crate 並進行了微量修改最終變成 <code class="docutils literal notranslate"><span class="pre">k210-hal/k210-pac/k210-soc</span></code> 三個能夠運行在 S 特權級（它們的原身僅支持運行在 M 特權級）的 crate ，它們可以更加便捷的實現 microSD 的驅動。關於 microSD 的驅動 <code class="docutils literal notranslate"><span class="pre">SDCardWrapper</span></code> 的實現，有興趣的同學可以參考 <code class="docutils literal notranslate"><span class="pre">os/src/drivers/block/sdcard.rs</span></code> 。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>感謝相關 crate 的原身</strong></p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://github.com/riscv-rust/k210-hal">k210-hal</a></p></li>
+<li><p><a class="reference external" href="https://github.com/riscv-rust/k210-pac">k210-pac</a></p></li>
+<li><p><a class="reference external" href="https://github.com/laanwj/k210-sdk-stuff">k210-sdk-stuff</a></p></li>
+</ul>
+</div>
+<p>要在 K210 上啟用 microSD ，執行的時候無需任何改動，只需在 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">run</span></code> 之前將 microSD 插入 PC 再通過 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">sdcard</span></code> 將 easy-fs 鏡像燒寫進去即可。而後，將 microSD 插入 K210 開發板，連接到 PC 再 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">run</span></code> 。</p>
+<p>在對 microSD 進行操作的時候，會涉及到 K210 內置的各種外設，正所謂”牽一髮而動全身“。因此 K210 平臺上的 MMIO 包含很多區間：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/config.rs</span>
+
+<span class="cp">#[cfg(feature = </span><span class="s">&quot;board_k210&quot;</span><span class="cp">)]</span>
+<span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">MMIO</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[(</span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="kt">usize</span><span class="p">)]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[</span>
+<span class="w">    </span><span class="c1">// we don&#39;t need clint in S priv when running</span>
+<span class="w">    </span><span class="c1">// we only need claim/complete for target0 after initializing</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x0C00_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x3000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* PLIC      */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x0C20_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* PLIC      */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x3800_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* UARTHS    */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x3800_1000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* GPIOHS    */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x5020_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* GPIO      */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x5024_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* SPI_SLAVE */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x502B_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* FPIOA     */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x502D_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* TIMER0    */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x502E_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* TIMER1    */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x502F_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* TIMER2    */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x5044_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* SYSCTL    */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x5200_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* SPI0      */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x5300_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* SPI1      */</span>
+<span class="w">    </span><span class="p">(</span><span class="mh">0x5400_0000</span><span class="p">,</span><span class="w"> </span><span class="mh">0x1000</span><span class="p">),</span><span class="w">      </span><span class="cm">/* SPI2      */</span>
+<span class="p">];</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id5">
+<h2>內核索引節點層<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<p>在本章的第一小節我們介紹過，站在用戶的角度看來，在一個進程中可以使用多種不同的標誌來打開一個文件，這會影響到打開的這個文件可以用何種方式被訪問。此外，在連續調用 <code class="docutils literal notranslate"><span class="pre">sys_read/write</span></code> 讀寫一個文件的時候，我們知道進程中也存在著一個文件讀寫的當前偏移量，它也隨著文件讀寫的進行而被不斷更新。這些用戶視角中的文件系統抽象特徵需要內核來實現，與進程有很大的關係，而 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 文件系統不必涉及這些與進程結合緊密的屬性。因此，我們需要將 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 提供的 <code class="docutils literal notranslate"><span class="pre">Inode</span></code> 加上上述信息，進一步封裝為 OS 中的索引節點 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/inode.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">OSInode</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">readable</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+<span class="w">    </span><span class="n">writable</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+<span class="w">    </span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">Mutex</span><span class="o">&lt;</span><span class="n">OSInodeInner</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">OSInodeInner</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">offset</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="w">    </span><span class="n">inode</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="n">Inode</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">OSInode</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span>
+<span class="w">        </span><span class="n">readable</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+<span class="w">        </span><span class="n">writable</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+<span class="w">        </span><span class="n">inode</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="n">Inode</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="w">    </span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">readable</span><span class="p">,</span>
+<span class="w">            </span><span class="n">writable</span><span class="p">,</span>
+<span class="w">            </span><span class="n">inner</span><span class="p">:</span><span class="w"> </span><span class="nc">Mutex</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">OSInodeInner</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="n">offset</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">                </span><span class="n">inode</span><span class="p">,</span>
+<span class="w">            </span><span class="p">}),</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 就表示進程中一個被打開的常規文件或目錄。 <code class="docutils literal notranslate"><span class="pre">readable/writable</span></code> 分別表明該文件是否允許通過 <code class="docutils literal notranslate"><span class="pre">sys_read/write</span></code> 進行讀寫。至於在 <code class="docutils literal notranslate"><span class="pre">sys_read/write</span></code> 期間被維護偏移量 <code class="docutils literal notranslate"><span class="pre">offset</span></code> 和它在 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 中的 <code class="docutils literal notranslate"><span class="pre">Inode</span></code> 則加上一把互斥鎖丟到 <code class="docutils literal notranslate"><span class="pre">OSInodeInner</span></code> 中。這在提供內部可變性的同時，也可以簡單應對多個進程同時讀寫一個文件的情況。</p>
+</section>
+<section id="id6">
+<h2>文件描述符層<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h2>
+<p>一個進程可以訪問的多個文件，所以在操作系統中需要有一個管理進程訪問的多個文件的結構，這就是 <strong>文件描述符表</strong> (File Descriptor Table) ，其中的每個 <strong>文件描述符</strong> (File Descriptor) 代表了一個特定讀寫屬性的I/O資源。</p>
+<p>為簡化操作系統設計實現，可以讓每個進程都帶有一個線性的 <strong>文件描述符表</strong> ，記錄該進程請求內核打開並讀寫的那些文件集合。而 <strong>文件描述符</strong> (File Descriptor) 則是一個非負整數，表示文件描述符表中一個打開的 <strong>文件描述符</strong> 所處的位置（可理解為數組下標）。進程通過文件描述符，可以在自身的文件描述符表中找到對應的文件記錄信息，從而也就找到了對應的文件，並對文件進行讀寫。當打開（ <code class="docutils literal notranslate"><span class="pre">open</span></code> ）或創建（ <code class="docutils literal notranslate"><span class="pre">create</span></code> ） 一個文件的時候，一般情況下內核會返回給應用剛剛打開或創建的文件對應的文件描述符；而當應用想關閉（ <code class="docutils literal notranslate"><span class="pre">close</span></code> ）一個文件的時候，也需要向內核提供對應的文件描述符，以完成對應文件相關資源的回收操作。</p>
+<p>因為 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 也是一種要放到進程文件描述符表中文件，並可通過 <code class="docutils literal notranslate"><span class="pre">sys_read/write</span></code> 系統調用進行讀寫操作，因此我們也需要為它實現 <code class="docutils literal notranslate"><span class="pre">File</span></code> Trait ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/inode.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">File</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">OSInode</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">readable</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">readable</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">writable</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">writable</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="nc">UserBuffer</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">inner</span><span class="p">.</span><span class="n">lock</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">total_read_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">slice</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">buf</span><span class="p">.</span><span class="n">buffers</span><span class="p">.</span><span class="n">iter_mut</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">read_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">inode</span><span class="p">.</span><span class="n">read_at</span><span class="p">(</span><span class="n">inner</span><span class="p">.</span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">slice</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">read_size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">break</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="n">inner</span><span class="p">.</span><span class="n">offset</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">read_size</span><span class="p">;</span>
+<span class="w">            </span><span class="n">total_read_size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">read_size</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">total_read_size</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="nc">UserBuffer</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">inner</span><span class="p">.</span><span class="n">lock</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">total_write_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="k">usize</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">slice</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">buf</span><span class="p">.</span><span class="n">buffers</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">write_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">inode</span><span class="p">.</span><span class="n">write_at</span><span class="p">(</span><span class="n">inner</span><span class="p">.</span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">slice</span><span class="p">);</span>
+<span class="w">            </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">write_size</span><span class="p">,</span><span class="w"> </span><span class="n">slice</span><span class="p">.</span><span class="n">len</span><span class="p">());</span>
+<span class="w">            </span><span class="n">inner</span><span class="p">.</span><span class="n">offset</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">write_size</span><span class="p">;</span>
+<span class="w">            </span><span class="n">total_write_size</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">write_size</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">total_write_size</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>本章我們為 <code class="docutils literal notranslate"><span class="pre">File</span></code> Trait 新增了 <code class="docutils literal notranslate"><span class="pre">readable/writable</span></code> 兩個抽象接口從而在 <code class="docutils literal notranslate"><span class="pre">sys_read/sys_write</span></code> 的時候進行簡單的訪問權限檢查。 <code class="docutils literal notranslate"><span class="pre">read/write</span></code> 的實現也比較簡單，只需遍歷 <code class="docutils literal notranslate"><span class="pre">UserBuffer</span></code> 中的每個緩衝區片段，調用 <code class="docutils literal notranslate"><span class="pre">Inode</span></code> 寫好的 <code class="docutils literal notranslate"><span class="pre">read/write_at</span></code> 接口就好了。注意 <code class="docutils literal notranslate"><span class="pre">read/write_at</span></code> 的起始位置是在 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 中維護的 <code class="docutils literal notranslate"><span class="pre">offset</span></code> ，這個 <code class="docutils literal notranslate"><span class="pre">offset</span></code> 也隨著遍歷的進行被持續更新。在 <code class="docutils literal notranslate"><span class="pre">read/write</span></code> 的全程需要獲取 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 的互斥鎖，保證兩個進程無法同時訪問同個文件。</p>
+</section>
+<section id="id7">
+<h2>文件描述符表<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
+<p>為了支持進程對文件的管理，我們需要在進程控制塊中加入文件描述符表的相應字段：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/task/task.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">TaskControlBlockInner</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">trap_cx_ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">base_size</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">task_cx_ptr</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">task_status</span><span class="p">:</span><span class="w"> </span><span class="nc">TaskStatus</span><span class="p">,</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">memory_set</span><span class="p">:</span><span class="w"> </span><span class="nc">MemorySet</span><span class="p">,</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">parent</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Weak</span><span class="o">&lt;</span><span class="n">TaskControlBlock</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="linenos">10</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">children</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Arc</span><span class="o">&lt;</span><span class="n">TaskControlBlock</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="linenos">11</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">exit_code</span><span class="p">:</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span>
+<span class="hll"><span class="linenos">12</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">fd_table</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Arc</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="n">File</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Send</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Sync</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span>
+</span><span class="linenos">13</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>可以看到 <code class="docutils literal notranslate"><span class="pre">fd_table</span></code> 的類型包含多層嵌套，我們從外到裡分別說明：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Vec</span></code> 的動態長度特性使得我們無需設置一個固定的文件描述符數量上限，我們可以更加靈活的使用內存，而不必操心內存管理問題；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Option</span></code> 使得我們可以區分一個文件描述符當前是否空閒，當它是 <code class="docutils literal notranslate"><span class="pre">None</span></code> 的時候是空閒的，而 <code class="docutils literal notranslate"><span class="pre">Some</span></code> 則代表它已被佔用；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Arc</span></code> 首先提供了共享引用能力。後面我們會提到，可能會有多個進程共享同一個文件對它進行讀寫。此外被它包裹的內容會被放到內核堆而不是棧上，於是它便不需要在編譯期有著確定的大小；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dyn</span></code> 關鍵字表明 <code class="docutils literal notranslate"><span class="pre">Arc</span></code> 裡面的類型實現了 <code class="docutils literal notranslate"><span class="pre">File/Send/Sync</span></code> 三個 Trait ，但是編譯期無法知道它具體是哪個類型（可能是任何實現了 <code class="docutils literal notranslate"><span class="pre">File</span></code> Trait 的類型如 <code class="docutils literal notranslate"><span class="pre">Stdin/Stdout</span></code> ，故而它所佔的空間大小自然也無法確定），需要等到運行時才能知道它的具體類型，對於一些抽象方法的調用也是在那個時候才能找到該類型實現的方法並跳轉過去。</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>Rust 語法卡片：Rust 中的多態</strong></p>
+<p>在編程語言中， <strong>多態</strong> (Polymorphism) 指的是在同一段代碼中可以隱含多種不同類型的特徵。在 Rust 中主要通過泛型和 Trait 來實現多態。</p>
+<p>泛型是一種 <strong>編譯期多態</strong> (Static Polymorphism)，在編譯一個泛型函數的時候，編譯器會對於所有可能用到的類型進行實例化並對應生成一個版本的彙編代碼，在編譯期就能知道選取哪個版本並確定函數地址，這可能會導致生成的二進制文件體積較大；而 Trait 對象（也即上面提到的 <code class="docutils literal notranslate"><span class="pre">dyn</span></code> 語法）是一種 <strong>運行時多態</strong> (Dynamic Polymorphism)，需要在運行時查一種類似於 C++ 中的 <strong>虛表</strong> (Virtual Table) 才能找到實際類型對於抽象接口實現的函數地址並進行調用，這樣會帶來一定的運行時開銷，但是更省空間且靈活。</p>
+</div>
+</section>
+<section id="id8">
+<h2>應用訪問文件的內核機制實現<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h2>
+<p>應用程序在訪問文件之前，首先需要完成對文件系統的初始化和加載。這可以通過操作系統來完成，也可以讓應用程序發出文件系統相關的系統調用（如 <code class="docutils literal notranslate"><span class="pre">mount</span></code> 等）來完成。我們這裡的選擇是讓操作系統直接完成。</p>
+<p>應用程序如果要基於文件進行I/O訪問，大致就會涉及如下一些系統調用：</p>
+<ul class="simple">
+<li><p>打開文件 -- sys_open：進程只有打開文件，操作系統才能返回一個可進行讀寫的文件描述符給進程，進程才能基於這個值來進行對應文件的讀寫。</p></li>
+<li><p>關閉文件 -- sys_close：進程基於文件描述符關閉文件後，就不能再對文件進行讀寫操作了，這樣可以在一定程度上保證對文件的合法訪問。</p></li>
+<li><p>讀文件 -- sys_read：進程可以基於文件描述符來讀文件內容到相應內存中。</p></li>
+<li><p>寫文件 -- sys_write：進程可以基於文件描述符來把相應內存內容寫到文件中。</p></li>
+</ul>
+<section id="id9">
+<h3>文件系統初始化<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h3>
+<p>在上一小節我們介紹過，為了使用 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 提供的抽象和服務，我們需要進行一些初始化操作才能成功將 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 接入到我們的內核中。按照前面總結的步驟：</p>
+<ol class="arabic simple">
+<li><p>打開塊設備。從本節前面可以看出，我們已經打開並可以訪問裝載有 easy-fs 文件系統鏡像的塊設備 <code class="docutils literal notranslate"><span class="pre">BLOCK_DEVICE</span></code> ；</p></li>
+<li><p>從塊設備 <code class="docutils literal notranslate"><span class="pre">BLOCK_DEVICE</span></code> 上打開文件系統；</p></li>
+<li><p>從文件系統中獲取根目錄的 inode 。</p></li>
+</ol>
+<p>2-3 步我們在這裡完成：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/inode.rs</span>
+
+<span class="n">lazy_static</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">ROOT_INODE</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="n">Inode</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">efs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EasyFileSystem</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="n">BLOCK_DEVICE</span><span class="p">.</span><span class="n">clone</span><span class="p">());</span>
+<span class="w">        </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">EasyFileSystem</span><span class="p">::</span><span class="n">root_inode</span><span class="p">(</span><span class="o">&amp;</span><span class="n">efs</span><span class="p">))</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這之後就可以使用根目錄的 inode <code class="docutils literal notranslate"><span class="pre">ROOT_INODE</span></code> ，在內核中進行各種  <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 的相關操作了。例如，在文件系統初始化完畢之後，在內核主函數 <code class="docutils literal notranslate"><span class="pre">rust_main</span></code> 中調用 <code class="docutils literal notranslate"><span class="pre">list_apps</span></code> 函數來列舉文件系統中可用的應用的文件名：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/inode.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">list_apps</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;/**** APPS ****&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">ROOT_INODE</span><span class="p">.</span><span class="n">ls</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;{}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">app</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="fm">println!</span><span class="p">(</span><span class="s">&quot;**************/&quot;</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="id10">
+<h3>打開與關閉文件<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
+<p>我們需要在內核中也定義一份打開文件的標誌 <code class="docutils literal notranslate"><span class="pre">OpenFlags</span></code> ：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/inode.rs</span>
+
+<span class="n">bitflags</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">OpenFlags</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">RDONLY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">WRONLY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">RDWR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">CREATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">TRUNC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">OpenFlags</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="sd">/// Do not check validity for simplicity</span>
+<span class="w">    </span><span class="sd">/// Return (readable, writable)</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">read_write</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="p">(</span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="bp">Self</span><span class="p">::</span><span class="n">WRONLY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="p">(</span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="p">(</span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>它的 <code class="docutils literal notranslate"><span class="pre">read_write</span></code> 方法可以根據標誌的情況返回要打開的文件是否允許讀寫。簡單起見，這裡假設標誌自身一定合法。</p>
+<p>接著，我們實現 <code class="docutils literal notranslate"><span class="pre">open_file</span></code> 內核函數，可根據文件名打開一個根目錄下的文件：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/inode.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">open_file</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">:</span><span class="w"> </span><span class="nc">OpenFlags</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Arc</span><span class="o">&lt;</span><span class="n">OSInode</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">readable</span><span class="p">,</span><span class="w"> </span><span class="n">writable</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flags</span><span class="p">.</span><span class="n">read_write</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">flags</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">CREATE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">inode</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ROOT_INODE</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// clear size</span>
+<span class="w">            </span><span class="n">inode</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+<span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">OSInode</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<span class="w">                </span><span class="n">readable</span><span class="p">,</span>
+<span class="w">                </span><span class="n">writable</span><span class="p">,</span>
+<span class="w">                </span><span class="n">inode</span><span class="p">,</span>
+<span class="w">            </span><span class="p">)))</span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// create file</span>
+<span class="w">            </span><span class="n">ROOT_INODE</span><span class="p">.</span><span class="n">create</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<span class="w">                </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">inode</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">OSInode</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<span class="w">                        </span><span class="n">readable</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">writable</span><span class="p">,</span>
+<span class="w">                        </span><span class="n">inode</span><span class="p">,</span>
+<span class="w">                    </span><span class="p">))</span>
+<span class="w">                </span><span class="p">})</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ROOT_INODE</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">inode</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="n">flags</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">TRUNC</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                    </span><span class="n">inode</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">                </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">OSInode</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<span class="w">                    </span><span class="n">readable</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">writable</span><span class="p">,</span>
+<span class="w">                    </span><span class="n">inode</span>
+<span class="w">                </span><span class="p">))</span>
+<span class="w">            </span><span class="p">})</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡主要是實現了 <code class="docutils literal notranslate"><span class="pre">OpenFlags</span></code> 各標誌位的語義。例如只有 <code class="docutils literal notranslate"><span class="pre">flags</span></code> 參數包含 <cite>CREATE</cite> 標誌位才允許創建文件；而如果文件已經存在，則清空文件的內容。另外我們將從 <code class="docutils literal notranslate"><span class="pre">OpenFlags</span></code> 解析得到的讀寫相關權限傳入 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 的創建過程中。</p>
+<p>在其基礎上， <code class="docutils literal notranslate"><span class="pre">sys_open</span></code> 也就很容易實現了：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/syscall/fs.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_open</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_user_token</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">translated_str</span><span class="p">(</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">inode</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open_file</span><span class="p">(</span>
+<span class="w">        </span><span class="n">path</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span>
+<span class="w">        </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">from_bits</span><span class="p">(</span><span class="n">flags</span><span class="p">).</span><span class="n">unwrap</span><span class="p">()</span>
+<span class="w">    </span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">task</span><span class="p">.</span><span class="n">inner_exclusive_access</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">alloc_fd</span><span class="p">();</span>
+<span class="w">        </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">fd</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">inode</span><span class="p">);</span>
+<span class="w">        </span><span class="n">fd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">isize</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">-</span><span class="mi">1</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>關閉文件的系統調用 <code class="docutils literal notranslate"><span class="pre">sys_close</span></code> 實現非常簡單，我們只需將進程控制塊中的文件描述符表對應的一項改為 <code class="docutils literal notranslate"><span class="pre">None</span></code> 代表它已經空閒即可，同時這也會導致內層的引用計數類型 <code class="docutils literal notranslate"><span class="pre">Arc</span></code> 被銷燬，會減少一個文件的引用計數，當引用計數減少到 0 之後文件所佔用的資源就會被自動回收。</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/syscall/fs.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_close</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">task</span><span class="p">.</span><span class="n">inner_exclusive_access</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">fd</span><span class="p">].</span><span class="n">is_none</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">fd</span><span class="p">].</span><span class="n">take</span><span class="p">();</span>
+<span class="w">    </span><span class="mi">0</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="id11">
+<h3>基於文件來加載並執行應用<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h3>
+<p>在有了文件系統支持之後，我們在 <code class="docutils literal notranslate"><span class="pre">sys_exec</span></code> 所需的應用的 ELF 文件格式的數據就不再需要通過應用加載器從內核的數據段獲取，而是從文件系統中獲取，這樣內核與應用的代碼/數據就解耦了：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/syscall/process.rs</span>
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_exec</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_user_token</span><span class="p">();</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">translated_str</span><span class="p">(</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">);</span>
+<span class="hll"><span class="linenos"> 6</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">app_inode</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open_file</span><span class="p">(</span><span class="n">path</span><span class="p">.</span><span class="n">as_str</span><span class="p">(),</span><span class="w"> </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">RDONLY</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span class="hll"><span class="linenos"> 7</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">all_data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app_inode</span><span class="p">.</span><span class="n">read_all</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos"> 8</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+</span><span class="hll"><span class="linenos"> 9</span><span class="w">        </span><span class="n">task</span><span class="p">.</span><span class="n">exec</span><span class="p">(</span><span class="n">all_data</span><span class="p">.</span><span class="n">as_slice</span><span class="p">());</span>
+</span><span class="linenos">10</span><span class="w">        </span><span class="mi">0</span>
+<span class="linenos">11</span><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">        </span><span class="o">-</span><span class="mi">1</span>
+<span class="linenos">13</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">14</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>注意上面代碼片段中的高亮部分。當執行獲取應用的 ELF 數據的操作時，首先調用 <code class="docutils literal notranslate"><span class="pre">open_file</span></code> 函數，以只讀的方式在內核中打開應用文件並獲取它對應的 <code class="docutils literal notranslate"><span class="pre">OSInode</span></code> 。接下來可以通過 <code class="docutils literal notranslate"><span class="pre">OSInode::read_all</span></code> 將該文件的數據全部讀到一個向量 <code class="docutils literal notranslate"><span class="pre">all_data</span></code> 中：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/fs/inode.rs</span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">OSInode</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">read_all</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">inner</span><span class="p">.</span><span class="n">lock</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">buffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="k">u8</span><span class="p">;</span><span class="w"> </span><span class="mi">512</span><span class="p">];</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="w">        </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">inode</span><span class="p">.</span><span class="n">read_at</span><span class="p">(</span><span class="n">inner</span><span class="p">.</span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">buffer</span><span class="p">);</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="k">break</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="n">inner</span><span class="p">.</span><span class="n">offset</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">len</span><span class="p">;</span>
+<span class="w">            </span><span class="n">v</span><span class="p">.</span><span class="n">extend_from_slice</span><span class="p">(</span><span class="o">&amp;</span><span class="n">buffer</span><span class="p">[</span><span class="o">..</span><span class="n">len</span><span class="p">]);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">v</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>之後，就可以從向量 <code class="docutils literal notranslate"><span class="pre">all_data</span></code> 中拿到應用中的 ELF 數據，當解析完畢並創建完應用地址空間後該向量將會被回收。</p>
+<p>同樣的，我們在內核中創建初始進程 <code class="docutils literal notranslate"><span class="pre">initproc</span></code> 也需要替換為基於文件系統的實現：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/task/mod.rs</span>
+
+<span class="n">lazy_static</span><span class="o">!</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">INITPROC</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="n">TaskControlBlock</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">({</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">inode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open_file</span><span class="p">(</span><span class="s">&quot;initproc&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">OpenFlags</span><span class="p">::</span><span class="n">RDONLY</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inode</span><span class="p">.</span><span class="n">read_all</span><span class="p">();</span>
+<span class="w">        </span><span class="n">TaskControlBlock</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">as_slice</span><span class="p">())</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="id12">
+<h3>讀寫文件<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h3>
+<p>基於文件抽象接口和文件描述符表，我們可以按照無結構的字節流來處理基本的文件讀寫，這樣可以讓文件讀寫系統調用 <code class="docutils literal notranslate"><span class="pre">sys_read/write</span></code> 變得更加具有普適性，為後續支持把管道等抽象為文件打下了基礎：</p>
+<div class="highlight-rust notranslate"><div class="highlight"><pre><span></span><span class="c1">// os/src/syscall/fs.rs</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_write</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_user_token</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">task</span><span class="p">.</span><span class="n">inner_exclusive_access</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">fd</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+<span class="w">        </span><span class="c1">// release current task TCB manually to avoid multi-borrow</span>
+<span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="n">inner</span><span class="p">);</span>
+<span class="w">        </span><span class="n">file</span><span class="p">.</span><span class="n">write</span><span class="p">(</span>
+<span class="w">            </span><span class="n">UserBuffer</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">translated_byte_buffer</span><span class="p">(</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">))</span>
+<span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">isize</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">-</span><span class="mi">1</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_read</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_user_token</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_task</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">task</span><span class="p">.</span><span class="n">inner_exclusive_access</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">fd</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">file</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">inner</span><span class="p">.</span><span class="n">fd_table</span><span class="p">[</span><span class="n">fd</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">file</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+<span class="w">        </span><span class="c1">// release current task TCB manually to avoid multi-borrow</span>
+<span class="w">        </span><span class="nb">drop</span><span class="p">(</span><span class="n">inner</span><span class="p">);</span>
+<span class="w">        </span><span class="n">file</span><span class="p">.</span><span class="n">read</span><span class="p">(</span>
+<span class="w">            </span><span class="n">UserBuffer</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">translated_byte_buffer</span><span class="p">(</span><span class="n">token</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">))</span>
+<span class="w">        </span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">isize</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="o">-</span><span class="mi">1</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>操作系統都是通過文件描述符在當前進程的文件描述符表中找到某個文件，無需關心文件具體的類型，只要知道它一定實現了 <code class="docutils literal notranslate"><span class="pre">File</span></code> Trait 的 <code class="docutils literal notranslate"><span class="pre">read/write</span></code> 方法即可。Trait 對象提供的運行時多態能力會在運行的時候幫助我們定位到符合實際類型的 <code class="docutils literal notranslate"><span class="pre">read/write</span></code> 方法。</p>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="4exercise.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">練習</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="2fs-implementation.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">簡易文件系統 easy-fs</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">在內核中接入 easy-fs</a><ul>
+<li><a class="reference internal" href="#id1">本節導讀</a></li>
+<li><a class="reference internal" href="#id2">文件簡介</a></li>
+<li><a class="reference internal" href="#id3">塊設備驅動層</a><ul>
+<li><a class="reference internal" href="#qemu">Qemu 模擬器平臺</a></li>
+<li><a class="reference internal" href="#k210">K210 真實硬件平臺</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id5">內核索引節點層</a></li>
+<li><a class="reference internal" href="#id6">文件描述符層</a></li>
+<li><a class="reference internal" href="#id7">文件描述符表</a></li>
+<li><a class="reference internal" href="#id8">應用訪問文件的內核機制實現</a><ul>
+<li><a class="reference internal" href="#id9">文件系統初始化</a></li>
+<li><a class="reference internal" href="#id10">打開與關閉文件</a></li>
+<li><a class="reference internal" href="#id11">基於文件來加載並執行應用</a></li>
+<li><a class="reference internal" href="#id12">讀寫文件</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

@@ -1,0 +1,940 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="附錄 C：深入機器模式：RustSBI" href="../appendix-c/index.html"><link rel="prev" title="附錄 A：Rust 系統編程入門" href="../appendix-a/index.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>附錄 B：常見工具的使用方法 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter9/index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter9/2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter9/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 current has-children current-page"><a class="current reference internal" href="#">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" checked="" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/appendix-b/index.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="b">
+<h1>附錄 B：常見工具的使用方法<a class="headerlink" href="#b" title="Link to this heading">¶</a></h1>
+<div class="toctree-wrapper compound">
+</div>
+<section id="id1">
+<h2>調試工具的使用<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<section id="gdb">
+<h3>下載或編譯GDB<a class="headerlink" href="#gdb" title="Link to this heading">¶</a></h3>
+<p>可以在 <a class="reference internal" href="../chapter0/5setup-devel-env.html"><span class="doc">實驗環境配置</span></a> 中下載編譯好的二進制（版本為8.3.0，由於包括整個哦那工具鏈，解壓後大小約為1G）,也可以編譯最新版本（僅gdb，大小約為300M）</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">wget https://github.com/riscv/riscv-binutils-gdb/archive/refs/heads/riscv-binutils-2.36.1.zip</span>
+<span class="go">unzip riscv-binutils-2.36.1.zip</span>
+<span class="go">mkdir build</span>
+<span class="go">cd build</span>
+<span class="go">../riscv-binutils-2.36.1/configure --target=riscv64-unknown-elf</span>
+<span class="go">make</span>
+</pre></div>
+</div>
+<p>如果是編譯好的二進制，gdb在 <code class="docutils literal notranslate"><span class="pre">./bin/riscv64-unknown-elf-gdb</span></code> 中。如果是自己編譯的最新版本，gdb在 <code class="docutils literal notranslate"><span class="pre">build/bin/gdb</span></code> 中。你可以移動到一個你喜歡的位置。</p>
+<p>首先修改 <code class="docutils literal notranslate"><span class="pre">Makefile</span></code> ，下以 <code class="docutils literal notranslate"><span class="pre">ch1</span></code> 分支的為例：</p>
+<ol class="arabic simple">
+<li><p>第三行 <code class="docutils literal notranslate"><span class="pre">release</span></code> 改為 <code class="docutils literal notranslate"><span class="pre">debug</span></code></p></li>
+<li><p>第46行去掉 <code class="docutils literal notranslate"><span class="pre">--release</span></code></p></li>
+<li><p>第66行的qemu的選項中增加 <code class="docutils literal notranslate"><span class="pre">-s</span> <span class="pre">-S</span></code></p></li>
+</ol>
+<p>這時，運行 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">run</span></code> 應該會停在系統開始前，等待 <code class="docutils literal notranslate"><span class="pre">gdb</span></code> 客戶端連接。</p>
+</section>
+<section id="id2">
+<h3>在命令行中直接使用gdb<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp"># </span>啟動gdb，傳入二進制文件作為參數。
+<span class="gp"># </span>記得修改路徑
+<span class="go">./bin/riscv64-unknown-elf-gdb  /Volumes/Code/rCore-Tutorial-v3/os/target/riscv64gc-unknown-none-elf/debug/os</span>
+<span class="gp"># </span>導入源碼路徑
+<span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">directory /Volumes/Code/rCore-Tutorial-v3/os/</span>
+<span class="go">Source directories searched: /Volumes/Code/rCore-Tutorial-v3/os:$cdir:$cwd</span>
+<span class="gp"># </span>連接到qemu中的gdb-server
+<span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">target remote localhost:1234</span>
+<span class="go">Remote debugging using localhost:1234</span>
+<span class="go">0x0000000000001000 in ?? ()</span>
+<span class="gp"># </span>現在可以開始調試了，下面給出一些示例指令：
+<span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">b rust_main</span>
+<span class="go">Breakpoint 1 at 0x802005aa: file /Volumes/Code/rCore-Tutorial-v3/os/src/main.rs, line 36.</span>
+<span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">continue</span>
+<span class="go">Continuing.</span>
+
+<span class="go">Breakpoint 1, os::rust_main () at /Volumes/Code/rCore-Tutorial-v3/os/src/main.rs:36</span>
+<span class="go">36       clear_bss();</span>
+<span class="gp gp-VirtualEnv">(gdb)</span> <span class="go">l</span>
+<span class="go">31           fn sbss();</span>
+<span class="go">32           fn ebss();</span>
+<span class="go">33           fn boot_stack();</span>
+<span class="go">34           fn boot_stack_top();</span>
+<span class="go">35       }</span>
+<span class="go">36       clear_bss();</span>
+</pre></div>
+</div>
+</section>
+<section id="idegdb">
+<h3>在IDE中直接使用gdb<a class="headerlink" href="#idegdb" title="Link to this heading">¶</a></h3>
+<p>下面以[CLion](<a class="reference external" href="https://www.jetbrains.com/clion/">https://www.jetbrains.com/clion/</a>)中[Rust插件](<a class="reference external" href="https://plugins.jetbrains.com/plugin/8182-rust">https://plugins.jetbrains.com/plugin/8182-rust</a>)為例。其他IDE的配置大同小異。</p>
+<p>注意：上面提供的GDB二進制版本過低，需要使用自己編譯的最新版本的GDB。</p>
+<ol class="arabic simple">
+<li><p>在 CLion 中打開項目（os文件夾），選擇 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">project</span></code> 。</p></li>
+<li><p>在項目中新建一個 <code class="docutils literal notranslate"><span class="pre">sh</span></code> 文件，輸入以下內容並給予可執行權限：</p></li>
+</ol>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">#</span>!/usr/bin/env<span class="w"> </span>bash
+<span class="go">killall qemu-system-riscv64 # 由於無法在debug結束時關閉虛擬機，我們在debug開始時關閉上一次開啟的虛擬機。</span>
+<span class="go">nohup bash -c &quot;make run &gt; run.log 2&gt;&amp;1&quot; &amp; # 後臺啟動qemu</span>
+<span class="go">echo &quot;Done!&quot;</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="3">
+<li><p>在右上角點擊 <code class="docutils literal notranslate"><span class="pre">Edit</span> <span class="pre">Configurations</span></code> ,新增一個 <code class="docutils literal notranslate"><span class="pre">GDB</span> <span class="pre">Remote</span> <span class="pre">Debug</span></code> ,並如圖配置：</p></li>
+</ol>
+<img alt="../_images/clion_config.jpg" src="../_images/clion_config.jpg" />
+<p>第 1 個紅框中選擇你的自己編譯的gdb路徑
+第 3, 4 個紅框中根據你的代碼路徑做適當修改
+第 5 個紅框中，點擊下面加號，選擇`External Tools`，並選擇上面新建的`sh`腳本。</p>
+</section>
+</section>
+<section id="id3">
+<h2>分析可執行文件<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<p>對於Rust編譯器生成的執行程序，可通過各種有效工具進行分析。如果掌握了對這些工具的使用，那麼在後續的開發工作中，對碰到的各種奇怪問題就進行靈活處理和解決了。
+我們以Rust編譯生成的一個簡單的“Hello, world”應用執行程序為分析對象，看看如何進行分析。</p>
+<p>讓我們先來通過 <code class="docutils literal notranslate"><span class="pre">file</span></code> 工具看看最終生成的可執行文件的格式：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>cargo<span class="w"> </span>new<span class="w"> </span>os
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>os<span class="p">;</span><span class="w"> </span>cargo<span class="w"> </span>build
+<span class="go">   Compiling os v0.1.0 (/tmp/os)</span>
+<span class="go">   Finished dev [unoptimized + debuginfo] target(s) in 0.26s</span>
+
+<span class="gp">$ </span>file<span class="w"> </span>target/debug/os
+<span class="go">target/debug/os: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked,</span>
+<span class="go">interpreter /lib64/ld-linux-x86-64.so.2, ......</span>
+
+<span class="gp">$</span>
+</pre></div>
+</div>
+<p id="term-metadata"><span id="term-elf"></span>從中可以看出可執行文件的格式為 <strong>可執行和鏈接格式</strong> (Executable and Linkable Format, ELF)，硬件平臺是 x86-64。在 ELF 文件中，
+除了程序必要的代碼、數據段（它們本身都只是一些二進制的數據）之外，還有一些 <strong>元數據</strong> (Metadata) 描述這些段在地址空間中的位置和在
+文件中的位置以及一些權限控制信息，這些元數據只能放在代碼、數據段的外面。</p>
+<section id="rust-readobj">
+<h3>rust-readobj<a class="headerlink" href="#rust-readobj" title="Link to this heading">¶</a></h3>
+<p>我們可以通過二進制工具 <code class="docutils literal notranslate"><span class="pre">rust-readobj</span></code> 來看看 ELF 文件中究竟包含什麼內容，輸入命令：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rust-readobj<span class="w"> </span>-all<span class="w"> </span>target/debug/os
+</pre></div>
+</div>
+<p>首先可以看到一個 ELF header，它位於 ELF 文件的開頭：</p>
+<div class="highlight-objdump notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="x">File: target/debug/os</span>
+<span class="linenos"> 2</span><span class="x">Format: elf64-x86-64</span>
+<span class="linenos"> 3</span><span class="x">Arch: x86_64</span>
+<span class="linenos"> 4</span><span class="x">AddressSize: 64bit</span>
+<span class="linenos"> 5</span><span class="x">LoadName:</span>
+<span class="linenos"> 6</span><span class="x">ElfHeader {</span>
+<span class="linenos"> 7</span><span class="x">Ident {</span>
+<span class="hll"><span class="linenos"> 8</span><span class="x">   Magic: (7F 45 4C 46)</span>
+</span><span class="linenos"> 9</span><span class="x">   Class: 64-bit (0x2)</span>
+<span class="linenos">10</span><span class="x">   DataEncoding: LittleEndian (0x1)</span>
+<span class="linenos">11</span><span class="x">   FileVersion: 1</span>
+<span class="linenos">12</span><span class="x">   OS/ABI: SystemV (0x0)</span>
+<span class="linenos">13</span><span class="x">   ABIVersion: 0</span>
+<span class="linenos">14</span><span class="x">   Unused: (00 00 00 00 00 00 00)</span>
+<span class="linenos">15</span><span class="x">}</span>
+<span class="linenos">16</span><span class="x">Type: SharedObject (0x3)</span>
+<span class="linenos">17</span><span class="x">Machine: EM_X86_64 (0x3E)</span>
+<span class="linenos">18</span><span class="x">Version: 1</span>
+<span class="hll"><span class="linenos">19</span><span class="x">Entry: 0x5070</span>
+</span><span class="hll"><span class="linenos">20</span><span class="x">ProgramHeaderOffset: 0x40</span>
+</span><span class="hll"><span class="linenos">21</span><span class="x">SectionHeaderOffset: 0x32D8D0</span>
+</span><span class="linenos">22</span><span class="x">Flags [ (0x0)</span>
+<span class="linenos">23</span><span class="x">]</span>
+<span class="hll"><span class="linenos">24</span><span class="x">HeaderSize: 64</span>
+</span><span class="hll"><span class="linenos">25</span><span class="x">ProgramHeaderEntrySize: 56</span>
+</span><span class="hll"><span class="linenos">26</span><span class="x">ProgramHeaderCount: 12</span>
+</span><span class="hll"><span class="linenos">27</span><span class="x">SectionHeaderEntrySize: 64</span>
+</span><span class="linenos">28</span><span class="x">SectionHeaderCount: 42</span>
+<span class="linenos">29</span><span class="x">StringTableSectionIndex: 41</span>
+<span class="linenos">30</span><span class="x">}</span>
+<span class="linenos">31</span><span class="x">......</span>
+</pre></div>
+</div>
+<ul class="simple" id="term-magic">
+<li><p>第 8 行是一個稱之為 <strong>魔數</strong> (Magic) 獨特的常數，存放在 ELF header 的一個固定位置。當加載器將 ELF 文件加載到內存之前，通常會查看
+該位置的值是否正確，來快速確認被加載的文件是不是一個 ELF 。</p></li>
+<li><p>第 19 行給出了可執行文件的入口點為 <code class="docutils literal notranslate"><span class="pre">0x5070</span></code> 。</p></li>
+<li><p>從 20-21 行中，我們可以知道除了 ELF header 之外，還有另外兩種不同的 header，分別稱為 program header 和 section header，
+它們都有多個。ELF header 中給出了其他兩種header 的大小、在文件中的位置以及數目。</p></li>
+<li><p>從 24-27 行中，可以看到有 12 個不同的 program header，它們從文件的 0x40 字節偏移處開始，每個 56 字節；
+有64個section header,它們從文件的 0x2D8D0 字節偏移處開始，每個 64 字節；</p></li>
+</ul>
+<p>有多個不同的 section header，下面是個具體的例子：</p>
+<div class="highlight-objdump notranslate"><div class="highlight"><pre><span></span><span class="x">......</span>
+<span class="x">Section {</span>
+<span class="x">   Index: 14</span>
+<span class="x">   Name: .text (157)</span>
+<span class="x">   Type: SHT_PROGBITS (0x1)</span>
+<span class="x">   Flags [ (0x6)</span>
+<span class="x">      SHF_ALLOC (0x2)</span>
+<span class="x">      SHF_EXECINSTR (0x4)</span>
+<span class="x">   ]</span>
+<span class="x">   Address: 0x5070</span>
+<span class="x">   Offset: 0x5070</span>
+<span class="x">   Size: 208067</span>
+<span class="x">   Link: 0</span>
+<span class="x">   Info: 0</span>
+<span class="x">   AddressAlignment: 16</span>
+<span class="x">   EntrySize: 0</span>
+<span class="x">}</span>
+</pre></div>
+</div>
+<p>每個 section header 則描述一個段的元數據。</p>
+<p>其中，我們看到了代碼段 <code class="docutils literal notranslate"><span class="pre">.text</span></code> 需要被加載到地址 <code class="docutils literal notranslate"><span class="pre">0x5070</span></code> ，大小 208067 字節。
+它們分別由元數據的字段 Offset、 Size 和 Address 給出。</p>
+<p>我們還能夠看到程序中的符號表：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Symbol</span> <span class="p">{</span>
+  <span class="n">Name</span><span class="p">:</span> <span class="n">_start</span> <span class="p">(</span><span class="mi">37994</span><span class="p">)</span>
+  <span class="n">Value</span><span class="p">:</span> <span class="mh">0x5070</span>
+  <span class="n">Size</span><span class="p">:</span> <span class="mi">47</span>
+  <span class="n">Binding</span><span class="p">:</span> <span class="n">Global</span> <span class="p">(</span><span class="mh">0x1</span><span class="p">)</span>
+  <span class="n">Type</span><span class="p">:</span> <span class="n">Function</span> <span class="p">(</span><span class="mh">0x2</span><span class="p">)</span>
+  <span class="n">Other</span><span class="p">:</span> <span class="mi">0</span>
+  <span class="n">Section</span><span class="p">:</span> <span class="o">.</span><span class="n">text</span> <span class="p">(</span><span class="mh">0xE</span><span class="p">)</span>
+<span class="p">}</span>
+ <span class="n">Symbol</span> <span class="p">{</span>
+    <span class="n">Name</span><span class="p">:</span> <span class="n">main</span> <span class="p">(</span><span class="mi">38021</span><span class="p">)</span>
+    <span class="n">Value</span><span class="p">:</span> <span class="mh">0x51A0</span>
+    <span class="n">Size</span><span class="p">:</span> <span class="mi">47</span>
+    <span class="n">Binding</span><span class="p">:</span> <span class="n">Global</span> <span class="p">(</span><span class="mh">0x1</span><span class="p">)</span>
+    <span class="n">Type</span><span class="p">:</span> <span class="n">Function</span> <span class="p">(</span><span class="mh">0x2</span><span class="p">)</span>
+    <span class="n">Other</span><span class="p">:</span> <span class="mi">0</span>
+    <span class="n">Section</span><span class="p">:</span> <span class="o">.</span><span class="n">text</span> <span class="p">(</span><span class="mh">0xE</span><span class="p">)</span>
+ <span class="p">}</span>
+</pre></div>
+</div>
+<p>裡面包括了我們寫的 <code class="docutils literal notranslate"><span class="pre">main</span></code> 函數的地址以及用戶態執行環境的起始地址 <code class="docutils literal notranslate"><span class="pre">_start</span></code> 函數的地址。</p>
+<p>因此，從 ELF header 中可以看出，ELF 中的內容按順序應該是：</p>
+<ul class="simple">
+<li><p>ELF header</p></li>
+<li><p>若干個 program header</p></li>
+<li><p>程序各個段的實際數據</p></li>
+<li><p>若干的 section header</p></li>
+</ul>
+</section>
+<section id="rust-objdump">
+<h3>rust-objdump<a class="headerlink" href="#rust-objdump" title="Link to this heading">¶</a></h3>
+<p>如果想了解正常的ELF文件的具體指令內容，可以通過 <code class="docutils literal notranslate"><span class="pre">rust-objdump</span></code> 工具反彙編ELF文件得到：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rust-objdump<span class="w"> </span>-all<span class="w"> </span>target/debug/os
+</pre></div>
+</div>
+<p>具體結果如下：</p>
+<div class="highlight-objdump notranslate"><div class="highlight"><pre><span></span><span class="x">505b: e9 c0 ff ff ff                jmp     0x5020 &lt;.plt&gt;</span>
+
+Disassembly of section <span class="nl">.plt.got</span><span class="p">:</span>
+
+<span class="mh">0000000000005060</span><span class="w"> </span><span class="p">&lt;</span><span class="nf">.plt.got</span><span class="p">&gt;:</span>
+<span class="x">   5060: ff 25 5a 3f 04 00             jmpq    *278362(%rip)  # 48fc0 &lt;_GLOBAL_OFFSET_TABLE_+0x628&gt;</span>
+<span class="x">   5066: 66 90                         nop</span>
+
+Disassembly of section <span class="nl">.text</span><span class="p">:</span>
+
+<span class="mh">0000000000005070</span><span class="w"> </span><span class="p">&lt;</span><span class="nf">_start</span><span class="p">&gt;:</span>
+<span class="x">   5070: f3 0f 1e fa                   endbr64</span>
+<span class="x">   5074: 31 ed                         xorl    %ebp, %ebp</span>
+<span class="x">   5076: 49 89 d1                      movq    %rdx, %r9</span>
+<span class="x">   5079: 5e                            popq    %rsi</span>
+<span class="x">   507a: 48 89 e2                      movq    %rsp, %rdx</span>
+<span class="x">   507d: 48 83 e4 f0                   andq    $-16, %rsp</span>
+<span class="x">   5081: 50                            pushq   %rax</span>
+<span class="x">   5082: 54                            pushq   %rsp</span>
+<span class="x">   5083: 4c 8d 05 86 2c 03 00          leaq    208006(%rip), %r8  # 37d10 &lt;__libc_csu_fini&gt;</span>
+<span class="x">   508a: 48 8d 0d 0f 2c 03 00          leaq    207887(%rip), %rcx  # 37ca0 &lt;__libc_csu_init&gt;</span>
+<span class="x">   5091: 48 8d 3d 08 01 00 00          leaq    264(%rip), %rdi  # 51a0 &lt;main&gt;</span>
+<span class="x">   5098: ff 15 d2 3b 04 00             callq   *277458(%rip)  # 48c70 &lt;_GLOBAL_OFFSET_TABLE_+0x2d8&gt;</span>
+<span class="x">......</span>
+<span class="mh">00000000000051a0</span><span class="w"> </span><span class="p">&lt;</span><span class="nf">main</span><span class="p">&gt;:</span>
+<span class="x">   51a0: 48 83 ec 18                   subq    $24, %rsp</span>
+<span class="x">   51a4: 8a 05 db 7a 03 00             movb    228059(%rip), %al  # 3cc85 &lt;__rustc_debug_gdb_scripts_section__&gt;</span>
+<span class="x">   51aa: 48 63 cf                      movslq  %edi, %rcx</span>
+<span class="x">   51ad: 48 8d 3d ac ff ff ff          leaq    -84(%rip), %rdi  # 5160 &lt;_ZN2os4main17h717a6a6e05a70248E&gt;</span>
+<span class="x">   51b4: 48 89 74 24 10                movq    %rsi, 16(%rsp)</span>
+<span class="x">   51b9: 48 89 ce                      movq    %rcx, %rsi</span>
+<span class="x">   51bc: 48 8b 54 24 10                movq    16(%rsp), %rdx</span>
+<span class="x">   51c1: 88 44 24 0f                   movb    %al, 15(%rsp)</span>
+<span class="x">   51c5: e8 f6 00 00 00                callq   0x52c0 &lt;_ZN3std2rt10lang_start17hc258028f546a93a1E&gt;</span>
+<span class="x">   51ca: 48 83 c4 18                   addq    $24, %rsp</span>
+<span class="x">   51ce: c3                            retq</span>
+<span class="x">   51cf: 90                            nop</span>
+<span class="x">......</span>
+</pre></div>
+</div>
+<p>從上面的反彙編結果，我們可以看到用戶態執行環境的入口函數 <code class="docutils literal notranslate"><span class="pre">_start</span></code> 以及應用程序的主函數 <code class="docutils literal notranslate"><span class="pre">main</span></code> 的地址和具體彙編代碼內容。</p>
+</section>
+<section id="rust-objcopy">
+<h3>rust-objcopy<a class="headerlink" href="#rust-objcopy" title="Link to this heading">¶</a></h3>
+<p>當前的ELF執行程序有許多與執行無直接關係的信息（如調試信息等），可以通過 <code class="docutils literal notranslate"><span class="pre">rust-objcopy</span></code> 工具來清除。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rust-objcopy<span class="w"> </span>--strip-all<span class="w"> </span>target/debug/os<span class="w"> </span>target/debug/os.bin
+<span class="gp">$ </span>ls<span class="w"> </span>-l<span class="w"> </span>target/debug/os*
+<span class="go">   -rwxrwxr-x 2 chyyuu chyyuu 3334992 1月  19 22:26 target/debug/os</span>
+<span class="go">   -rwxrwxr-x 1 chyyuu chyyuu  297200 1月  19 22:59 target/debug/os.bin</span>
+
+<span class="gp">$ </span>./target/debug/os.bin
+<span class="go">   Hello, world!</span>
+</pre></div>
+</div>
+<p>可以看到，經過處理的ELF文件 <code class="docutils literal notranslate"><span class="pre">os.bin</span></code> 在文件長度上大大減少了，但也能正常執行。</p>
+<p>另外，當將程序加載到內存的時候，對於每個 program header 所指向的區域，我們需要將對應的數據從文件複製到內存中。這就需要解析 ELF 的元數據
+才能知道數據在文件中的位置以及即將被加載到內存中的位置。但如果我們不需要從 ELF 中解析元數據就知道程序的內存佈局
+（這個內存佈局是我們按照需求自己指定的），我們可以手動完成加載任務。</p>
+<p>具體的做法是利用 <code class="docutils literal notranslate"><span class="pre">rust-objcopy</span></code> 工具刪除掉 ELF 文件中的
+所有 header 只保留各個段的實際數據得到一個沒有任何符號的純二進制鏡像文件：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>rust-objcopy<span class="w"> </span>--strip-all<span class="w"> </span>target/debug/os<span class="w"> </span>-O<span class="w"> </span>binary<span class="w"> </span>target/debug/os.bin
+</pre></div>
+</div>
+<p>這樣就生成了一個沒有任何符號的純二進制鏡像文件。由於缺少了必要的元數據，我們的 <code class="docutils literal notranslate"><span class="pre">file</span></code> 工具也沒有辦法
+對它完成解析了。而後，我們可直接將這個二進制鏡像文件手動載入到內存中合適位置即可。</p>
+</section>
+</section>
+<section id="qemu">
+<h2>qemu 平臺上可執行文件和二進制鏡像的生成流程<a class="headerlink" href="#qemu" title="Link to this heading">¶</a></h2>
+<section id="make-makefile">
+<h3>make &amp; Makefile<a class="headerlink" href="#make-makefile" title="Link to this heading">¶</a></h3>
+<p>首先我們還原一下可執行文件和二進制鏡像的生成流程：</p>
+<div class="highlight-makefile notranslate"><div class="highlight"><pre><span></span><span class="c"># os/Makefile</span>
+<span class="nv">TARGET</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span>riscv64gc-unknown-none-elf
+<span class="nv">MODE</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span>release
+<span class="nv">KERNEL_ELF</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span>target/<span class="k">$(</span>TARGET<span class="k">)</span>/<span class="k">$(</span>MODE<span class="k">)</span>/os
+<span class="nv">KERNEL_BIN</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">$(</span>KERNEL_ELF<span class="k">)</span>.bin
+
+<span class="nf">$(KERNEL_BIN)</span><span class="o">:</span><span class="w"> </span><span class="n">kernel</span>
+<span class="w">   </span>@<span class="k">$(</span>OBJCOPY<span class="k">)</span><span class="w"> </span><span class="k">$(</span>KERNEL_ELF<span class="k">)</span><span class="w"> </span>--strip-all<span class="w"> </span>-O<span class="w"> </span>binary<span class="w"> </span><span class="nv">$@</span>
+
+<span class="nf">kernel</span><span class="o">:</span>
+<span class="w">   </span>@cargo<span class="w"> </span>build<span class="w"> </span>--release
+</pre></div>
+</div>
+<p>這裡可以看出 <code class="docutils literal notranslate"><span class="pre">KERNEL_ELF</span></code> 保存最終可執行文件 <code class="docutils literal notranslate"><span class="pre">os</span></code> 的路徑，而 <code class="docutils literal notranslate"><span class="pre">KERNEL_BIN</span></code> 保存只保留各個段數據的二進制鏡像文件 <code class="docutils literal notranslate"><span class="pre">os.bin</span></code>
+的路徑。目標 <code class="docutils literal notranslate"><span class="pre">kernel</span></code> 直接通過 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">build</span></code> 以 release 模式最終可執行文件，目標 <code class="docutils literal notranslate"><span class="pre">KERNEL_BIN</span></code> 依賴於目標 <code class="docutils literal notranslate"><span class="pre">kernel</span></code>，將
+可執行文件通過 <code class="docutils literal notranslate"><span class="pre">rust-objcopy</span></code> 工具加上適當的配置移除所有的 header 和符號得到二進制鏡像。</p>
+<p>我們可以通過 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">run</span></code> 直接在 qemu 上運行我們的應用程序，qemu 是一個虛擬機，它完整的模擬了一整套硬件平臺，就像是一臺真正的計算機
+一樣，我們來看運行 qemu 的具體命令：</p>
+<div class="highlight-makefile notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="nv">KERNEL_ENTRY_PA</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span>0x80020000
+<span class="linenos"> 2</span>
+<span class="linenos"> 3</span><span class="nv">BOARD</span><span class="w">                </span><span class="o">?=</span><span class="w"> </span>qemu
+<span class="linenos"> 4</span><span class="nv">SBI</span><span class="w">                  </span><span class="o">?=</span><span class="w"> </span>rustsbi
+<span class="linenos"> 5</span><span class="nv">BOOTLOADER</span><span class="w">   </span><span class="o">:=</span><span class="w"> </span>../bootloader/<span class="k">$(</span>SBI<span class="k">)</span>-<span class="k">$(</span>BOARD<span class="k">)</span>.bin
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="nf">run</span><span class="o">:</span><span class="w"> </span><span class="n">run</span>-<span class="n">inner</span>
+<span class="linenos"> 8</span>
+<span class="linenos"> 9</span><span class="nf">run-inner</span><span class="o">:</span><span class="w"> </span><span class="n">build</span>
+<span class="linenos">10</span><span class="cp">ifeq ($(BOARD),qemu)</span>
+<span class="hll"><span class="linenos">11</span><span class="w">   </span>@qemu-system-riscv64<span class="w"> </span><span class="se">\</span>
+</span><span class="hll"><span class="linenos">12</span><span class="w">      </span>-machine<span class="w"> </span>virt<span class="w"> </span><span class="se">\</span>
+</span><span class="hll"><span class="linenos">13</span><span class="w">      </span>-nographic<span class="w"> </span><span class="se">\</span>
+</span><span class="hll"><span class="linenos">14</span><span class="w">      </span>-bios<span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+</span><span class="hll"><span class="linenos">15</span><span class="w">      </span>-device<span class="w"> </span>loader,file<span class="o">=</span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span>,addr<span class="o">=</span><span class="k">$(</span>KERNEL_ENTRY_PA<span class="k">)</span>
+</span><span class="linenos">16</span><span class="cp">else</span>
+<span class="linenos">17</span><span class="w">   </span>@cp<span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span><span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span>.copy
+<span class="linenos">18</span><span class="w">   </span>@dd<span class="w"> </span><span class="k">if</span><span class="o">=</span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span><span class="w"> </span><span class="nv">of</span><span class="o">=</span><span class="k">$(</span>BOOTLOADER<span class="k">)</span>.copy<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>128K<span class="w"> </span><span class="nv">seek</span><span class="o">=</span><span class="m">1</span>
+<span class="linenos">19</span><span class="w">   </span>@mv<span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span>.copy<span class="w"> </span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span>
+<span class="linenos">20</span><span class="w">   </span>@sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">777</span><span class="w"> </span><span class="k">$(</span>K210-SERIALPORT<span class="k">)</span>
+<span class="linenos">21</span><span class="w">   </span>python3<span class="w"> </span><span class="k">$(</span>K210-BURNER<span class="k">)</span><span class="w"> </span>-p<span class="w"> </span><span class="k">$(</span>K210-SERIALPORT<span class="k">)</span><span class="w"> </span>-b<span class="w"> </span><span class="m">1500000</span><span class="w"> </span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span>
+<span class="linenos">22</span><span class="w">   </span>miniterm<span class="w"> </span>--eol<span class="w"> </span>LF<span class="w"> </span>--dtr<span class="w"> </span><span class="m">0</span><span class="w"> </span>--rts<span class="w"> </span><span class="m">0</span><span class="w"> </span>--filter<span class="w"> </span>direct<span class="w"> </span><span class="k">$(</span>K210-SERIALPORT<span class="k">)</span><span class="w"> </span><span class="m">115200</span>
+<span class="linenos">23</span><span class="cp">endif</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>qemu<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<p>注意其中高亮部分給出了傳給 qemu 的參數。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">-machine</span></code> 告訴 qemu 使用預設的硬件配置。在整個項目中我們將一直沿用該配置。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-bios</span></code> 告訴 qemu 使用我們放在 <code class="docutils literal notranslate"><span class="pre">bootloader</span></code> 目錄下的預編譯版本作為 bootloader。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-device</span></code> 則告訴 qemu 將二進制鏡像加載到內存指定的位置。</p></li>
+</ul>
+<p>可以先輸入 Ctrl+A ，再輸入 X 來退出 qemu 終端。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p><strong>FIXME：使用 GDB 跟蹤 qemu 的運行狀態</strong></p>
+</div>
+</section>
+</section>
+<section id="k210">
+<h2>k210 平臺上可執行文件和二進制鏡像的生成流程<a class="headerlink" href="#k210" title="Link to this heading">¶</a></h2>
+<p>對於 k210 平臺來說，只需要將 maix 系列開發板通過數據線連接到 PC，然後 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">run</span> <span class="pre">BOARD=k210</span></code> 即可。從 Makefile 中來看：</p>
+<div class="highlight-makefile notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="nv">K210-SERIALPORT</span><span class="w">      </span><span class="o">=</span><span class="w"> </span>/dev/ttyUSB0
+<span class="linenos"> 2</span><span class="nv">K210-BURNER</span><span class="w">          </span><span class="o">=</span><span class="w"> </span>../tools/kflash.py
+<span class="linenos"> 3</span>
+<span class="linenos"> 4</span><span class="nf">run-inner</span><span class="o">:</span><span class="w"> </span><span class="n">build</span>
+<span class="linenos"> 5</span><span class="cp">ifeq ($(BOARD),qemu)</span>
+<span class="linenos"> 6</span><span class="w">   </span>@qemu-system-riscv64<span class="w"> </span><span class="se">\</span>
+<span class="linenos"> 7</span><span class="w">      </span>-machine<span class="w"> </span>virt<span class="w"> </span><span class="se">\</span>
+<span class="linenos"> 8</span><span class="w">      </span>-nographic<span class="w"> </span><span class="se">\</span>
+<span class="linenos"> 9</span><span class="w">      </span>-bios<span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+<span class="linenos">10</span><span class="w">      </span>-device<span class="w"> </span>loader,file<span class="o">=</span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span>,addr<span class="o">=</span><span class="k">$(</span>KERNEL_ENTRY_PA<span class="k">)</span>
+<span class="linenos">11</span><span class="cp">else</span>
+<span class="linenos">12</span><span class="w">   </span>@cp<span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span><span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span>.copy
+<span class="hll"><span class="linenos">13</span><span class="w">   </span>@dd<span class="w"> </span><span class="k">if</span><span class="o">=</span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span><span class="w"> </span><span class="nv">of</span><span class="o">=</span><span class="k">$(</span>BOOTLOADER<span class="k">)</span>.copy<span class="w"> </span><span class="nv">bs</span><span class="o">=</span>128K<span class="w"> </span><span class="nv">seek</span><span class="o">=</span><span class="m">1</span>
+</span><span class="linenos">14</span><span class="w">   </span>@mv<span class="w"> </span><span class="k">$(</span>BOOTLOADER<span class="k">)</span>.copy<span class="w"> </span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span>
+<span class="linenos">15</span><span class="w">   </span>@sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">777</span><span class="w"> </span><span class="k">$(</span>K210-SERIALPORT<span class="k">)</span>
+<span class="hll"><span class="linenos">16</span><span class="w">   </span>python3<span class="w"> </span><span class="k">$(</span>K210-BURNER<span class="k">)</span><span class="w"> </span>-p<span class="w"> </span><span class="k">$(</span>K210-SERIALPORT<span class="k">)</span><span class="w"> </span>-b<span class="w"> </span><span class="m">1500000</span><span class="w"> </span><span class="k">$(</span>KERNEL_BIN<span class="k">)</span>
+</span><span class="hll"><span class="linenos">17</span><span class="w">   </span>miniterm<span class="w"> </span>--eol<span class="w"> </span>LF<span class="w"> </span>--dtr<span class="w"> </span><span class="m">0</span><span class="w"> </span>--rts<span class="w"> </span><span class="m">0</span><span class="w"> </span>--filter<span class="w"> </span>direct<span class="w"> </span><span class="k">$(</span>K210-SERIALPORT<span class="k">)</span><span class="w"> </span><span class="m">115200</span>
+</span><span class="linenos">18</span><span class="cp">endif</span>
+</pre></div>
+</div>
+<p>在構建目標 <code class="docutils literal notranslate"><span class="pre">run-inner</span></code> 的時候，根據平臺 <code class="docutils literal notranslate"><span class="pre">BOARD</span></code> 的不同，啟動運行的指令也不同。當我們傳入命令行參數 <code class="docutils literal notranslate"><span class="pre">BOARD=k210</span></code> 時，就會進入下面
+的分支。</p>
+<ul class="simple">
+<li><p>第 13 行我們使用 <code class="docutils literal notranslate"><span class="pre">dd</span></code> 工具將 bootloader 和二進制鏡像拼接到一起，這是因為 k210 平臺的寫入工具每次只支持寫入一個文件，所以我們只能
+將二者合併到一起一併寫入 k210 的內存上。這樣的參數設置可以保證 bootloader 在合併後文件的開頭，而二進制鏡像在文件偏移量 0x20000 的
+位置處。有興趣的同學可以輸入命令 <code class="docutils literal notranslate"><span class="pre">man</span> <span class="pre">dd</span></code> 查看關於工具 <code class="docutils literal notranslate"><span class="pre">dd</span></code> 的更多信息。</p></li>
+<li><p>第 16 行我們使用燒寫工具 <code class="docutils literal notranslate"><span class="pre">K210-BURNER</span></code> 將合併後的鏡像燒寫到 k210 開發板的內存的 <code class="docutils literal notranslate"><span class="pre">0x80000000</span></code> 地址上。
+參數 <code class="docutils literal notranslate"><span class="pre">K210-SERIALPORT</span></code> 表示當前 OS 識別到的 k210 開發板的串口設備名。在 Ubuntu 平臺上一般為 <code class="docutils literal notranslate"><span class="pre">/dev/ttyUSB0</span></code>。</p></li>
+<li><p>第 17 行我們打開串口終端和 k210 開發板進行通信，可以通過鍵盤向 k210 開發板發送字符並在屏幕上看到 k210 開發板的字符輸出。</p></li>
+</ul>
+<p>可以輸入 Ctrl+] 退出 miniterm。</p>
+</section>
+<section id="id5">
+<h2>其他工具和文件格式說明的參考<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://blog.csdn.net/m0_47799526/article/details/108765403">鏈接腳本(Linker Scripts)語法和規則解析(翻譯自官方手冊)</a></p></li>
+<li><p><a class="reference external" href="https://www.w3cschool.cn/mexvtg/">Make 命令教程</a></p></li>
+</ul>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="../appendix-c/index.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">附錄 C：深入機器模式：RustSBI</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../appendix-a/index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">附錄 A：Rust 系統編程入門</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">附錄 B：常見工具的使用方法</a><ul>
+<li><a class="reference internal" href="#id1">調試工具的使用</a><ul>
+<li><a class="reference internal" href="#gdb">下載或編譯GDB</a></li>
+<li><a class="reference internal" href="#id2">在命令行中直接使用gdb</a></li>
+<li><a class="reference internal" href="#idegdb">在IDE中直接使用gdb</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id3">分析可執行文件</a><ul>
+<li><a class="reference internal" href="#rust-readobj">rust-readobj</a></li>
+<li><a class="reference internal" href="#rust-objdump">rust-objdump</a></li>
+<li><a class="reference internal" href="#rust-objcopy">rust-objcopy</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#qemu">qemu 平臺上可執行文件和二進制鏡像的生成流程</a><ul>
+<li><a class="reference internal" href="#make-makefile">make &amp; Makefile</a></li>
+<li><a class="reference internal" href="#id4">qemu</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#k210">k210 平臺上可執行文件和二進制鏡像的生成流程</a></li>
+<li><a class="reference internal" href="#id5">其他工具和文件格式說明的參考</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

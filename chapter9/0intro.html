@@ -1,0 +1,854 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="I/O設備" href="1io-interface.html"><link rel="prev" title="第九章：I/O設備管理" href="index.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>引言 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" checked="" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-4.html">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter9/0intro.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="id1">
+<h1>引言<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h1>
+<section id="id2">
+<h2>本章導讀<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>上一章的 達科塔盜龍”操作系統和慈母龍操作系統已經具備了傳統操作系統中的內在重要因素，如進程、文件、地址空間、進程間通信、線程併發執行、支持線程安全訪問共享資源的同步互斥機制等，應用程序也能通過操作系統輸入輸出字符，讀寫在磁盤上的數據。不過與我們常見的操作系統（如Linux,Windows等）比起來，好像感知與交互的I/O能力還比較弱。</p>
+<p>終於到了I/O設備管理這一章了。人靠衣裳馬靠鞍，如果操作系統不能把計算機的外設功能給發揮出來，那應用程序感知外在環境的能力和展示內在計算的能力都會大打折扣。比如基於中斷和DMA機制的高性能I/O處理，圖形化顯示，鍵盤與鼠標輸入等，這些操作系統新技能將在本章展現出來。所以本章要完成的操作系統的核心目標是： <strong>讓應用能便捷地訪問外設</strong> 。</p>
+<div class="admonition note" id="term-dma-concept">
+<p class="admonition-title">备注</p>
+<p>DMA機制</p>
+<p>DMA（Direct Memory Access）是一種用於在計算機系統中傳輸I/O數據的技術。它允許I/O設備通過DMA控制器直接將設備中的I/O數據讀入內存或把內存中的數據寫入I/O設備，而整個數據傳輸過程無需處理器的介入。這意味著處理器可以在DMA傳輸期間執行其他任務，從而提高系統的性能和效率。I/O設備通過DMA控制器訪問的內存稱為DMA內存。</p>
+</div>
+<section id="id3">
+<h3>以往操作系統對設備的訪問<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<p>其實在第一章就非常簡單介紹了QEMU模擬的RISC-V 64計算機中存在的外設：UART、時鐘、virtio-net/block/console/gpu等。並且LibOS模式的操作系統就已通過RustSBI間接地接觸過串口設備了，即通過RustSBI提供的一個SBI調用 <code class="docutils literal notranslate"><span class="pre">SBI_CONSOLE_PUTCHAR</span></code> 來完成字符輸出功能的。</p>
+<p>在第三章，為了能實現搶佔式調度，引入了時鐘這個外設，結合硬件中斷機制，並通過SBI調用 <code class="docutils literal notranslate"><span class="pre">SBI_SET_TIMER</span></code> 來幫助操作系統在固定時間間隔內獲得控制權。而到了第五章，我們通過另外一個SBI調用 <code class="docutils literal notranslate"><span class="pre">SBI_CONSOLE_GETCHAR</span></code> 來獲得輸入的字符能力。這時的操作系統就擁有了與使用者進行簡單字符交互的能力了。</p>
+<p>後來在第六章又引入了另外一個外設virtio-block設備，即一個虛擬的磁盤設備。還通過這個存儲設備完成了對數據的持久存儲，並在其上實現了管理存儲設備上持久性數據的文件系統。對virtio-block設備的I/O訪問沒有通過RustSBI來完成，而是直接調用了 <code class="docutils literal notranslate"><span class="pre">virtio_drivers</span></code> crate中的 <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 設備驅動程序來實現。但我們並沒有深入分析這個設備驅動程序的具體實現。</p>
+<p>可以說在操作系統中，I/O設備管理無處不在，且與I/O設備相關的操作系統代碼--設備驅動程序在整個操作系統中的代碼量比例是最高的（Linux/Windows等都達到了75%以上），也是出錯概率最大的地方。雖然前面章節的操作系統已經涉及了很多I/O設備訪問的相關處理，但我們並沒有對I/O設備進行比較全面的分析和講解。這主要是由於各種I/O設備差異性比較大，操作系統很難像進程/地址空間/文件那樣，對各種I/O設備建立一個一致通用的抽象和對應的解決方案。</p>
+<p>但I/O設備非常重要，由於各種I/O(輸入輸出)設備的存在才使得計算機的強大功能得以展現在大眾面前，事實上對於各種I/O設備的高效管理是計算機系統操作系統能夠在大眾中普及的重要因素。比如對於手機而言，大眾關注的不是CPU有多快，內存有多大，而是關注顯示是否流暢，觸摸是否敏捷這些外設帶來的人機交互體驗。而這些體驗在很大程度上取決於操作系統對外設的管理與訪問效率。</p>
+<p>另外，對I/O設備的管理體現了操作系統最底層的設計機制，如中斷，併發，異步，緩衝，同步互斥等。這對上層的進程，地址空間，文件等有著深刻的影響。所以在設計和實現了進程，地址空間，文件這些經典的操作系統抽象概念後，我們需要再重新思考一下，具備多種I/O設備管理能力的操作系統應該如何設計，特別是是否能給I/O設備也建立一個操作系統抽象。如果同學帶著這些問題來思考和實踐，將會對操作系統有更全面的體會。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p><strong>UNIX誕生是從磁盤驅動程序開始的</strong></p>
+<p>回顧UNIX誕生的歷史，你會發現一個有趣的故事：貝爾實驗室的Ken Tompson在退出Mulitics操作系統開發後，還是想做繼續操作系統方面的探索。他先是給一臺閒置的PDP-7計算機的磁盤驅動器寫了一個包含磁盤調度算法的磁盤驅動程序，希望提高磁盤I/O讀寫速度。為了測試磁盤訪問性能，Ken Tompson花了三週時間寫了一個操作系統，這就是Unix的誕生。這說明是磁盤驅動程序促使了UNIX的誕生。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>設備驅動程序是操作系統的一部分？</p>
+<p>我們都知道計算機是由CPU、內存和I/O設備組成的。即使是圖靈創造的圖靈機這一理論模型，也有其必須存在的I/O設備：筆和紙。1946年出現的遠古計算機ENIAC，都具有讀卡器和打卡器來讀入和輸出穿孔卡片中的數據。當然，這些外設不需要額外編寫軟件，直接通過硬件電路就可以完成I/O操作了。但後續磁帶和磁盤等外設的出現，使得需要通過軟件來管理越來越複雜的外設功能了，這樣設備驅動程序（Device Driver）就出現了，它甚至出現在操作系統之前，以子程序庫的形式存在，以便於應用程序來訪問硬件。</p>
+<p>隨著計算機外部設備越來越多，越來越複雜，設備驅動程序在操作系統中的代碼比重也越來越大。甚至某些操作系統的名稱直接加入了外設名，如微軟在 1981 年至 1995 年間主導了個人計算機市場的DOS操作系統的全稱是“Disk Operating System”。1973 年，施樂 PARC 開發了Alto個人電腦，它是第一臺具有圖形用戶界面(GUI) 的計算機，直接影響了蘋果公司和微軟公司設計的帶圖形界面的操作系統。微軟後續開發的操作系統名稱“Windows”也直接體現了圖形顯示設備（顯卡）能夠展示的抽象概念，顯卡驅動和基於顯卡驅動的圖形界面子系統在Windows操作系統中始終處於非常重要的位置。</p>
+<p>目前評價操作系統被產業界接受的程度有一個公認的量化指標，該操作系統的設備驅動程序支持的外設種類和數量。量越大說明它在市場上的接受度就越高。正是由於操作系統能夠訪問和管理各種外設，才給了應用程序豐富多彩的功能。</p>
+</div>
+<p>本章的目標是深入理解I/O設備管理，並將站在I/O設備管理的角度來分析I/O設備的特徵，操作系統與I/O設備的交互方式。接著會進一步通過串口，磁盤，圖形顯示等各種外設的具體實現來展現操作系統是如何管理I/O設備的，並展現設備驅動與操作系統內核其它重要部分的交互, 通過擴展操作系統的I/O能力，形成具有靈活感知和捕獵能力的侏羅獵龍 <a class="footnote-reference brackets" href="#juravenator" id="id4" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> 操作系統。</p>
+</section>
+</section>
+<section id="id5">
+<h2>實踐體驗<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<section id="id6">
+<h3>裸機設備驅動程序<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<p>獲取代碼：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/rcore-os/virtio-drivers.git
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>virtio-drivers
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>examples/riscv
+</pre></div>
+</div>
+<p>在 qemu 模擬器上運行：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>qemu
+<span class="go">... #可以看到測試用例發現並初始化和操作各個虛擬化設備的情況</span>
+<span class="go">[ INFO] Detected virtio MMIO device with vendor id 0x554D4551, device type Block, version Modern</span>
+<span class="go">[ INFO] Detected virtio MMIO device with vendor id 0x554D4551, device type GPU, version Modern</span>
+<span class="go">[ INFO] Detected virtio MMIO device with vendor id 0x554D4551, device type Input, version Modern</span>
+<span class="go">[ INFO] Detected virtio MMIO device with vendor id 0x554D4551, device type Network, version Modern</span>
+<span class="go">...</span>
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/virtio-test-example2.png" id="virtio-test-example2"><img alt="../_images/virtio-test-example2.png" class="align-center" id="virtio-test-example2" src="../_images/virtio-test-example2.png" style="width: 385.5px; height: 244.2px;" />
+</a>
+<p>在這個測例中，可以看到對塊設備（virtio-blk）、網絡設備（virtio-net）、鍵盤鼠標類設備（virtio-input）、顯示設備（virtio-gpu）的識別、初始化和初步的操作。</p>
+</section>
+<section id="id7">
+<h3>侏羅獵龍操作系統<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/rcore-os/rCore-Tutorial-v3.git
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>rCore-Tutorial-v3
+<span class="gp">$ </span>git<span class="w"> </span>checkout<span class="w"> </span>ch9
+</pre></div>
+</div>
+<p>在 qemu 模擬器上運行：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>os
+<span class="gp">$ </span>make<span class="w"> </span>run<span class="w"> </span><span class="nv">GUI</span><span class="o">=</span>on
+<span class="go">&gt;&gt; gui_snake     #在OS啟動後的shell界面中執行gui——snake遊戲應用</span>
+</pre></div>
+</div>
+<p>在這個應用中，可以看到 <code class="docutils literal notranslate"><span class="pre">gui_snake</span></code> 圖形應用通過操作系統提供的UART串口驅動和 <code class="docutils literal notranslate"><span class="pre">virtio-gui</span></code> 顯示驅動提供的服務來實現的一個貪吃蛇交互式小遊戲。下面是該應用的演示圖：其中紅色為貪吃蛇，黃色方塊為食物。玩家可以使用wasd（分別表示上左下右）控制貪吃蛇的行進方向。由於控制是基於和前面章節一樣的命令行標準輸入實現的，在遊玩的時候需要讓焦點位於 user shell 命令行界面，才能成功將控制傳遞給應用程序。應用畫面可以在另一個圖形顯示窗口看到。</p>
+<a class="reference internal image-reference" href="../_images/gui-snake.png" id="gui-snake"><img alt="../_images/gui-snake.png" class="align-center" id="gui-snake" src="../_images/gui-snake.png" style="width: 385.5px; height: 247.5px;" />
+</a>
+</section>
+</section>
+<section id="id8">
+<h2>本章代碼樹<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h2>
+<p>進一步增加了多種設備驅動程序的侏羅盜龍操作系統 -- DeviceOS的總體結構如下圖所示：</p>
+<a class="reference internal image-reference" href="../_images/device-os-detail.png" id="device-os-detail"><img alt="侏羅盜龍操作系統 -- DeviceOS總體結構" class="align-center" id="device-os-detail" src="../_images/device-os-detail.png" style="width: 868.8000000000001px; height: 692.0px;" />
+</a>
+<p>我們先分析一下圖的上下兩部分。從上圖的左上角可以看到為應用程序增加了GUI相關的新系統調用。應用程序可以通過 <code class="docutils literal notranslate"><span class="pre">sys_framebuffer</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sys_framebuffer_flush</span></code> 來顯示圖形界面，通過 <code class="docutils literal notranslate"><span class="pre">sys_event_get</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sys_key_pressed</span></code> 來接收來自串口/鍵盤/鼠標的輸入事件。這其實就形成了基本的GUI應用支持框架。在上圖的中上部，添加了三個GUI應用的圖形顯示，從左到右分別是： <code class="docutils literal notranslate"><span class="pre">gui_simple</span></code> 、 <code class="docutils literal notranslate"><span class="pre">gui_snake</span></code> 和 <code class="docutils literal notranslate"><span class="pre">gui_rect</span></code> 。</p>
+<p>在上圖的最下面展示的硬件組成中，可以看到由Qemu模擬器仿真的 <code class="docutils literal notranslate"><span class="pre">Virt</span> <span class="pre">Machine</span></code> ，它包含了我們要管理的各種硬件組件，包括在前面章節中重點涉及的 <code class="docutils literal notranslate"><span class="pre">CPU</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Main</span> <span class="pre">Memory</span></code> ，還包括新引入的外設，  <code class="docutils literal notranslate"><span class="pre">ns16500</span></code> UART串口外設、 <code class="docutils literal notranslate"><span class="pre">virtio-gpu</span></code> 圖形顯示外設、 <code class="docutils literal notranslate"><span class="pre">virtio-input</span></code> 鍵盤鼠標外設、 <code class="docutils literal notranslate"><span class="pre">vritio-blk</span></code> 硬盤存儲設備。為了與這些硬件交互，系統軟件還需瞭解有關這些外設的硬件參數模型，如各個外設的控制寄存器的內存起始地址和範圍等，這就是Qemu模擬器中的 <code class="docutils literal notranslate"><span class="pre">Virt</span> <span class="pre">Machine</span></code> 硬件參數模型。硬件參數的具體內容可以在Qemu源碼 <code class="docutils literal notranslate"><span class="pre">qemu/include/hw/riscv/virt.h</span></code> 和  <code class="docutils literal notranslate"><span class="pre">qemu/hw/riscv/virt.c</span></code> 中找到。</p>
+<div class="highlight-C notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// qemu/hw/riscv/virt.c</span>
+<span class="linenos"> 2</span><span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">MemMapEntry</span><span class="w"> </span><span class="n">virt_memmap</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">   </span><span class="p">[</span><span class="n">VIRT_PLIC</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w">        </span><span class="p">{</span><span class="w">  </span><span class="mh">0xc000000</span><span class="p">,</span><span class="w"> </span><span class="n">VIRT_PLIC_SIZE</span><span class="p">(</span><span class="n">VIRT_CPUS_MAX</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">},</span>
+<span class="linenos"> 4</span><span class="w">   </span><span class="p">[</span><span class="n">VIRT_UART0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w">       </span><span class="p">{</span><span class="w"> </span><span class="mh">0x10000000</span><span class="p">,</span><span class="w">         </span><span class="mh">0x100</span><span class="w"> </span><span class="p">},</span>
+<span class="linenos"> 5</span><span class="w">   </span><span class="p">[</span><span class="n">VIRT_VIRTIO</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="mh">0x10001000</span><span class="p">,</span><span class="w">        </span><span class="mh">0x1000</span><span class="w"> </span><span class="p">},</span>
+<span class="linenos"> 6</span><span class="w">   </span><span class="p">[</span><span class="n">VIRT_DRAM</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="mh">0x80000000</span><span class="p">,</span><span class="w">           </span><span class="mh">0x0</span><span class="w"> </span><span class="p">},</span>
+<span class="linenos"> 7</span><span class="w">   </span><span class="p">...</span>
+<span class="linenos"> 8</span><span class="p">};</span>
+<span class="linenos"> 9</span><span class="c1">// qemu/include/hw/riscv/virt.h</span>
+<span class="linenos">10</span><span class="k">enum</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">11</span><span class="w">   </span><span class="n">UART0_IRQ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="linenos">12</span><span class="w">   </span><span class="n">VIRTIO_IRQ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="cm">/* 1 to 8 */</span>
+<span class="linenos">13</span><span class="w">   </span><span class="p">...</span>
+<span class="linenos">14</span><span class="p">};</span>
+</pre></div>
+</div>
+<p>在上面的代碼片段中，可以看到 UART 串口外設的控制寄存器的MMIO內存起始地址和空間大小為： <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">0x10000000,</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">0x100</span> <span class="pre">}</span></code> ，而其它 <code class="docutils literal notranslate"><span class="pre">virtio</span></code> 外設的控制寄存器的MMIO內存起始地址和空間大小為 <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">0x10001000,</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">0x1000</span> <span class="pre">}</span></code> 。當操作系統知道這些外設的控制寄存器的MMIO內存地址後，就可以通過讀寫這些寄存器來訪問和管理這些外設了。</p>
+<p>同時，我們也看到了各種外設的中斷號，如串口中斷號 <code class="docutils literal notranslate"><span class="pre">UART0_IRQ</span></code> 為10， 而``virtio`` 外設的中斷號有8個，編號為 1~8。而對各種外設的中斷的管理、檢測發送給CPU等事務都在一個特殊的設備中完成，即 <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> 平臺級中斷控制器（Platform Level InterruptController），它的控制寄存器內存起始地址和空間大小為 <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">0xc000000,</span> <span class="pre">VIRT_PLIC_SIZE(VIRT_CPUS_MAX</span> <span class="pre">*</span> <span class="pre">2)</span> <span class="pre">}</span></code> ，它的空間大小與CPU個數相關。</p>
+<p>現在看看上圖中部的操作系統，藍邊橙底方塊的部分是主要增加的內容，包括了外設驅動和與外設相關的中斷處理。 根據與各種外設的連線可以看到兩類驅動：外設驅動和平臺驅動。</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">virtio-GPU</span> <span class="pre">Drv</span></code>：圖形顯示驅動</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ns16550a</span> <span class="pre">Drv</span></code>：串口驅動</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">virtio-input</span> <span class="pre">Drv</span></code>：鍵盤鼠標驅動</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">virtio-Block</span> <span class="pre">Drv</span></code>：塊設備驅動</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PLIC</span> <span class="pre">drv</span></code>：平臺級中斷控制器驅動</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Virt</span> <span class="pre">Machine</span> <span class="pre">Conf</span></code>：<code class="docutils literal notranslate"><span class="pre">virt</span></code> 計算機系統配置信息（可以理解為平臺級配置驅動）</p></li>
+</ul>
+</div></blockquote>
+<p>在與外設相關的中斷處理方面，主要增加了對外設中斷的處理，並被功能擴展的 <code class="docutils literal notranslate"><span class="pre">異常控制流管理</span></code> 內核模塊進行統一管理。 <code class="docutils literal notranslate"><span class="pre">異常控制流管理</span></code> 內核模塊主要的擴展包括兩方面，一方面是支持在內核態響應各種中斷，這樣就能在內核態中處理外設的中斷事件。為此需要擴展在內核態下的中斷上下文保存/恢復操作，並根據外設中斷號來調用相應外設驅動中的外設中斷處理函數。</p>
+<p>另一方面是提供了 <code class="docutils literal notranslate"><span class="pre">UPIntrFreeCell&lt;T&gt;</span></code> 接口，代替了之前的 <code class="docutils literal notranslate"><span class="pre">UPSafeCell&lt;T&gt;</span></code> 。在Device OS 中把 <code class="docutils literal notranslate"><span class="pre">UPSafeCell&lt;T&gt;</span></code> 改為 <code class="docutils literal notranslate"><span class="pre">UPIntrFreeCell&lt;T&gt;</span></code> 。這是因為在第九章前，系統設置在S-Mode中屏蔽中斷，所以在 S-Mode中運行的內核代碼不會被各種外設中斷打斷，這樣在單處理器的前提下，採用 <code class="docutils literal notranslate"><span class="pre">UPSafeCell</span></code> 來實現對可寫數據的獨佔訪問支持是夠用的。但在第九章中，系統配置改為在S-Mode中使能中斷，所以內核代碼在內核執行過程中會被中斷打斷，無法實現可靠的獨佔訪問。本章引入了新的 <code class="docutils literal notranslate"><span class="pre">UPIntrFreeCell</span></code> 機制，使得在通過 <code class="docutils literal notranslate"><span class="pre">UPIntrFreeCell</span></code> 對可寫數據進行獨佔訪問前，先屏蔽中斷；而對可寫數據獨佔訪問結束後，再使能中斷。從而確保線程對可寫數據的獨佔訪問時，不會被中斷打斷或引入可能的線程切換，而避免了競態條件的產生。</p>
+<p>在內核層，為了支持Qemu模擬的 <code class="docutils literal notranslate"><span class="pre">Virt</span></code> 計算機中不同外設，增加了3個外設級設備驅動程序，分別是 <code class="docutils literal notranslate"><span class="pre">virtio-gpu</span></code> 顯示驅動、 <code class="docutils literal notranslate"><span class="pre">virtio-input</span></code> 輸入驅動和 <code class="docutils literal notranslate"><span class="pre">ns16650</span></code> 串口設備驅動，改進了 <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 塊設備驅動，以支持高效的中斷響應。而各種外設需要計算機中的支持。這4個外設級設備驅動程序需要計算機平臺級的配置與管理，所以還增加了 <code class="docutils literal notranslate"><span class="pre">Virt</span> <span class="pre">Machine</span> <span class="pre">Conf</span></code> 和 <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> 兩個平臺級設備驅動程序。在獨立於操作系統的軟件庫中，增加了 <code class="docutils literal notranslate"><span class="pre">virtio-drivers</span></code> 庫，實現了各種 <code class="docutils literal notranslate"><span class="pre">virtio</span></code> 外設的裸機設備驅動的主要功能。這樣在實現操作系統中的設備驅動程序時，就可以直接封裝 <code class="docutils literal notranslate"><span class="pre">virtio</span></code> 裸機設備驅動中的功能，簡化了設備驅動程序的編寫難度。</p>
+<p>本章的代碼主要包括兩部分內容。一部分是virtio-drivers倉庫中的驅動代碼和裸機示例代碼：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span>├── examples
+<span class="linenos"> 2</span>│   └── riscv
+<span class="linenos"> 3</span>│       └── src
+<span class="linenos"> 4</span>│           ├── main.rs （各種virtio設備的測試用例）
+<span class="linenos"> 5</span>│           └── virtio_impl.rs (用於I/O數據的物理內存空間管理的簡單實現)
+<span class="linenos"> 6</span>└── src
+<span class="linenos"> 7</span>   ├── blk.rs (virtio-blk 驅動)
+<span class="linenos"> 8</span>   ├── gpu.rs (virtio-gpu 驅動)
+<span class="linenos"> 9</span>   ├── hal.rs (用於I/O數據的物理內存空間管理接口)
+<span class="linenos">10</span>   ├── header.rs (VirtIOHeader: MMIO設備寄存器接口)
+<span class="linenos">11</span>   ├── input.rs (virtio-input 驅動)
+<span class="linenos">12</span>   ├── net.rs (virtio-net 驅動)
+<span class="linenos">13</span>   └── queue.rs (virtqueues: 批量I/O數據傳輸的機制)
+</pre></div>
+</div>
+<p>另外一部分是侏羅獵龍操作系統 -- Device OS 代碼：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="go">├── ...</span>
+<span class="linenos"> 2</span><span class="go">├── easy-fs</span>
+<span class="linenos"> 3</span><span class="go">│   └── src</span>
+<span class="linenos"> 4</span><span class="go">│       ├── ...</span>
+<span class="linenos"> 5</span><span class="go">│       └── block_dev.rs (BlockDevice trait中增加handle_irq接口)</span>
+<span class="linenos"> 6</span><span class="go">├── os</span>
+<span class="linenos"> 7</span><span class="go">│   └── src</span>
+<span class="linenos"> 8</span><span class="go">│       ├── ...</span>
+<span class="linenos"> 9</span><span class="go">│       ├── main.rs（擴展blk/gpu/input等外設初始化調用）   W</span>
+<span class="linenos">10</span><span class="go">│       ├── config.rs （修改KERNEL_HEAP_SIZE和MEMORY_END，擴展可用內存空間）</span>
+<span class="linenos">11</span><span class="go">│       ├── boards</span>
+<span class="linenos">12</span><span class="go">│       │   └── qemu.rs (擴展blk/gpu/input等外設地址設定/初始化/中斷處理等操作)</span>
+<span class="linenos">13</span><span class="go">│       ├── drivers</span>
+<span class="linenos">14</span><span class="go">│       │   ├── block</span>
+<span class="linenos">15</span><span class="go">│       │   │   └── virtio_blk.rs（增加非阻塞讀寫塊/中斷響應等I/O操作）</span>
+<span class="linenos">16</span><span class="go">│       │   ├── bus</span>
+<span class="linenos">17</span><span class="go">│       │   │   └── virtio.rs（增加virtio-drivers需要的Hal trait接口）</span>
+<span class="linenos">18</span><span class="go">│       │   ├── chardev</span>
+<span class="linenos">19</span><span class="go">│       │   │   └── ns16550a.rs（增加s-mode下的串口驅動）</span>
+<span class="linenos">20</span><span class="go">│       │   ├── gpu</span>
+<span class="linenos">21</span><span class="go">│       │   │   └── mod.rs（增加基於virtio-gpu基本驅動的OS驅動）</span>
+<span class="linenos">22</span><span class="go">│       │   ├── input</span>
+<span class="linenos">23</span><span class="go">│       │   │   └── mod.rs（增加基於virtio-input基本驅動的OS驅動）</span>
+<span class="linenos">24</span><span class="go">│       │   └── plic.rs（增加RISC-V的PLIC中斷控制器驅動）</span>
+<span class="linenos">25</span><span class="go">│       ├── fs</span>
+<span class="linenos">26</span><span class="go">│       │   └── stdio.rs（改用s-mode下的串口驅動進行輸入輸出字符）</span>
+<span class="linenos">27</span><span class="go">│       ├── mm</span>
+<span class="linenos">28</span><span class="go">│       │   └── memory_set.rs（擴展Linear內存映射方式，用於顯示內存存映射）</span>
+<span class="linenos">29</span><span class="go">│       ├── sync</span>
+<span class="linenos">30</span><span class="go">│       │   ├── condvar.rs（擴展條件變量的wait方式，用於外設驅動）</span>
+<span class="linenos">31</span><span class="go">│       │   └── up.rs（擴展 UPIntrFreeCell&lt;T&gt; 支持內核態屏蔽中斷的獨佔訪問）</span>
+<span class="linenos">32</span><span class="go">│       ├── syscall</span>
+<span class="linenos">33</span><span class="go">│       │   ├── gui.rs（增加圖形顯示相關的系統調用）</span>
+<span class="linenos">34</span><span class="go">│       │   └── input.rs（增加鍵盤/鼠標/串口相關事件的系統調用）</span>
+<span class="linenos">35</span><span class="go">│       └── trap</span>
+<span class="linenos">36</span><span class="go">│           ├── mod.rs（擴展在用戶態和內核態響應外設中斷）</span>
+<span class="linenos">37</span><span class="go">│           └── trap.S（擴展內核態響應中斷的保存與恢復寄存器操作）</span>
+<span class="linenos">38</span><span class="go">└── user</span>
+<span class="linenos">39</span><span class="go">   └── src</span>
+<span class="linenos">40</span><span class="go">      ├── bin</span>
+<span class="linenos">41</span><span class="go">      │   ├── gui_rect.rs (顯示不同大小正方形)</span>
+<span class="linenos">42</span><span class="go">      │   ├── gui_simple.rs（彩色顯示屏幕）</span>
+<span class="linenos">43</span><span class="go">      │   ├── gui_snake.rs（用&#39;a&#39;/&#39;s&#39;/&#39;d&#39;/&#39;w&#39;控制的貪吃蛇圖形遊戲）</span>
+<span class="linenos">44</span><span class="go">      │   ├── gui_uart.rs (用串口輸入字符來控制顯示正方形)</span>
+<span class="linenos">45</span><span class="go">      │   ├── huge_write_mt.rs（寫磁盤文件性能測試例子）</span>
+<span class="linenos">46</span><span class="go">      │   ├── inputdev_event.rs（接收鍵盤鼠標輸入事件）</span>
+<span class="linenos">47</span><span class="go">      │   ├── random_num.rs（產生隨機數）</span>
+<span class="linenos">48</span><span class="go">      │   └── ...</span>
+<span class="linenos">49</span><span class="go">      ├── file.rs（文件系統相關的調用）</span>
+<span class="linenos">50</span><span class="go">      ├── io.rs（圖形顯示與交互相關的系統調用）</span>
+<span class="linenos">51</span><span class="go">      ├── sync.rs（同步互斥相關的系統調用）</span>
+<span class="linenos">52</span><span class="go">      ├── syscall.rs（擴展圖形顯示與交互的系統調用號和系統調用接口）</span>
+<span class="linenos">53</span><span class="go">      └── task.rs（進程線程相關的系統調用）</span>
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h2>本章代碼導讀<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h2>
+<section id="id10">
+<h3>設計設備驅動程序的總體思路<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
+<p>這裡簡要介紹一下在內核中添加設備驅動的大致開發過程。本章涉及的代碼主要與設備驅動相關，需要了解硬件，還需要了解如何與操作系統內核的其他部分進行對接，包括其他內核模塊可以給驅動提供的內核服務，如內存分配等，以及需要驅動提供的支持功能，如外設中斷響應等。在Rust軟件工程開發中，推薦代碼重用的Crate設計。所以在實際開發中，可以先在沒有操作系統的裸機環境下（no-std）實現具備基本功能的裸機設備驅動 Crate，再實現一個最小執行環境（類似我們在第一章完成的 <code class="docutils literal notranslate"><span class="pre">三葉蟲操作系統</span> <span class="pre">--</span> <span class="pre">LibOS</span></code> ），並在此最小執行環境中測試裸機設備驅動 Crate的基本功能能正常運行。然後再在操作系統內核中設計實現設備驅動程序。操作系統中的設備驅動程序可以通過一層封裝來使用裸機設備驅動 Crate 的各種功能，並對接操作系統的而其他內核模塊。這樣，操作系統中的設備驅動的開發和測試相對會簡化不少。</p>
+<p>設計設備驅動程序前，需要了解應用程序或操作系統中的其他子系統需要設備驅動程序完成哪些功能，再根據所需提供的功能完成如下基本操作：</p>
+<ul class="simple">
+<li><ol class="arabic simple">
+<li><p>設備掃描/發現</p></li>
+</ol>
+</li>
+<li><ol class="arabic simple" start="2">
+<li><p>設備初始化</p></li>
+</ol>
+</li>
+<li><ol class="arabic simple" start="3">
+<li><p>準備發給設備的命令</p></li>
+</ol>
+</li>
+<li><ol class="arabic simple" start="4">
+<li><p>通知設備</p></li>
+</ol>
+</li>
+<li><ol class="arabic simple" start="5">
+<li><p>接收設備通知</p></li>
+</ol>
+</li>
+<li><p>6.（可選）卸載設備驅動時回收設備驅動資源</p></li>
+</ul>
+<p>對於設計實現裸機設備驅動，首先需要大致瞭解對應設備的硬件規範。在本章中，主要有兩類設備，一類是實際的物理設備 -- UART（QEMU模擬了這種NS16550a UART芯片規範）；另外一類是虛擬設備（如各種Virtio設備）。</p>
+<p>然後需要了解外設是如何與CPU連接的。首先是CPU訪問外設的方式，在RISC-V環境中，把外設相關的控制寄存器映射為某特定的內存區域（即MMIO映射方式），然後CPU通過讀寫這些特殊區域來訪問外設（即PIO訪問方式）。外設可以通過DMA來讀寫主機內存中的數據，並可通過中斷來通知CPU。外設並不直接連接CPU，這就需要了解RISC-V中的平臺級中斷控制器（Platform-Level Interrupt Controller，PLIC），它管理並收集各種外設中斷信息，並傳遞給CPU。</p>
+</section>
+<section id="id11">
+<h3>裸機設備驅動程序<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h3>
+<p>對於裸機設備驅動程序對外設的具體管理過程，大致會有發現外設、初始化外設和I/O讀寫與控制等操作。理解這些操作和對應的關鍵數據結構，就大致理解外設驅動要完成的功能包含哪些內容。每個設備驅動的關鍵數據結構和處理過程有共性部分和特定的部分。同學們可以從 <code class="docutils literal notranslate"><span class="pre">virtio-drivers</span></code> crate 中的  <code class="docutils literal notranslate"><span class="pre">examples/riscv/src/main.rs</span></code> 和 <code class="docutils literal notranslate"><span class="pre">src\blk.rs</span></code> 有關virtio設備的功能測試例子來分析。以 <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 存儲設備為例，可以看到需要完成的工作包括：</p>
+<ol class="arabic simple">
+<li><p>設備掃描/發現：首先是訪問 <code class="docutils literal notranslate"><span class="pre">OpenSBI</span></code> (這裡沒有用RustSBI，用的是QEMU內置的SBI實現)提供的設備樹信息，瞭解QEMU硬件中存在的各種外設，根據外設ID來找到 <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 存儲設備。</p></li>
+</ol>
+<pre  class="mermaid">
+        graph LR
+
+A[&quot;init_dt(device_tree_paddr)&quot;] --&gt; B[&quot;walk_dt_node(&amp;dt.root)&quot;] --&gt; C[&quot;virtio_probe(node)&quot;] --&gt; D[&quot;virtio_probe(dt)&quot;] --&gt; F[&quot;virtio_blk(header)&quot;]
+    </pre><ol class="arabic simple" start="2">
+<li><p>設備初始化：找到 <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 外設後，就進行外設的初始化，如果學習了 virtio規範（需要關注的是 virtqueue、virtio-mmio device， virtio-blk device的描述內容），那就可以看出代碼實現的初始化過程和virtio規範中的virtio設備初始化步驟基本上是一致的，但也有與具體設備相關的特定初始化內容，比如分配 I/O buffer等。</p></li>
+</ol>
+<pre  class="mermaid">
+        graph LR
+
+A[&quot;VirtIOBlk::&lt;HalImpl&gt;::new(header)&quot;] --&gt; B[&quot;header.begin_init(...)&quot;]
+A --&gt; C[read configuration space]
+A --&gt; D[&quot;VirtQueue::new(...)&quot;]
+A --&gt; E[&quot;header.finish_init()&quot;]
+    </pre><ol class="arabic simple" start="3">
+<li><p>準備發給設備的命令：初始化完畢後，設備驅動在收到上層內核發出的讀寫扇區/磁盤塊的請求後，就能通過 <code class="docutils literal notranslate"><span class="pre">virtqueue</span></code> 傳輸通道發出 <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 設備能接收的I/O命令和I/O buffer的區域信息。</p></li>
+<li><p>通知設備： 驅動程序通過 <cite>kick</cite> 機制（即寫virtio設備中特定的通知控制寄存器）來通知設備有新請求。</p></li>
+</ol>
+<pre  class="mermaid">
+        graph LR
+
+A[read_block] --&gt; E[建立I/O命令] --&gt; F[加入到到virtqueue隊列中] --&gt; G[通過寫寄存器通知設備]
+B[read_block_nb] --&gt; E
+C[write_block] --&gt; E
+D[write_block_nb] --&gt; E
+    </pre><ol class="arabic simple" start="5">
+<li><p>接收設備通知： <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 設備收到信息後，會通過DMA操作完成磁盤數據的讀寫，然後通過中斷或其他方式讓設備驅動知道命令完成或命令執行失敗。由於中斷處理例程的完整操作與操作系統內核相關性較大，所以在裸機設備驅動中，沒有實現這部分的完整功能，而只是提供了表示收到中斷的操作。</p></li>
+</ol>
+</section>
+<section id="id12">
+<h3>操作系統設備驅動程序<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h3>
+<p>由於有了裸機設備驅動程序的實現，對於操作系統設備程序，可以直接訪問裸機設備驅動程序的各種功能。這樣操作系統設備驅動程序的複雜性和代碼量大大降低，整個代碼量不到100行。不過還需解決如下一些關鍵問題：</p>
+<ul class="simple">
+<li><p>發現具體計算機（如 <code class="docutils literal notranslate"><span class="pre">virt</span> <span class="pre">machine</span></code> ）中的設備（即與設備交互的設備控制寄存器的MMIO內存地址）；</p></li>
+<li><p>與其它操作系統內核模塊（如文件系統、同步互斥、進程管理等）的對接；</p></li>
+<li><p>封裝裸機設備驅動程序，提供操作系統層面的I/O設備訪問能力（初始化、讀寫、控制等操作）。</p></li>
+</ul>
+<p>另外，操作系統還需滿足裸機設備驅動程序對操作系統的需求，並能對各種外設進行統一的管理，這主要集中在硬件平臺級的支持。主要的服務能力包括:</p>
+<ul class="simple">
+<li><p>在硬件平臺層面發現具體計算機（如 <code class="docutils literal notranslate"><span class="pre">virt</span> <span class="pre">machine</span></code> ）中的各種外設的能力；</p></li>
+<li><p>在硬件平臺層面的外設中斷總控能力，即在外設中斷產生後，能分析出具體是哪個外設產生的中斷，並進行相應的處理；</p></li>
+<li><p>給裸機設備驅動程序提供操作系統級別的服務能力，以 <code class="docutils literal notranslate"><span class="pre">virtio-drivers</span></code> 為例，OS需要提供 <code class="docutils literal notranslate"><span class="pre">HAL</span></code> Trait的具體實現，即驅動進行I/O操作所需的內存動態分配。</p></li>
+</ul>
+<p>以面向 <code class="docutils literal notranslate"><span class="pre">virtio-blk</span></code> 外設的操作系統驅動為例，我們可以看看上述過程的具體實現。在硬件平臺的總體支持方面，為簡化操作，通過對Qemu的分析，在操作系統中直接給出  <code class="docutils literal notranslate"><span class="pre">virt</span> <span class="pre">machine</span></code> 中各個外設的控制寄存器地址（代碼位置: <code class="docutils literal notranslate"><span class="pre">os/src/boards/qemu.rs</span></code> ）。為了完成外設中斷總控，操作系統提供了 <code class="docutils literal notranslate"><span class="pre">PLIC</span></code> 驅動，支持對 <code class="docutils literal notranslate"><span class="pre">virt</span> <span class="pre">machine</span></code> 中各種外設的中斷響應（代碼位置: <code class="docutils literal notranslate"><span class="pre">os/src/drivers/plic.rs</span></code> ）。</p>
+<p>在具體設備驅動實現上，首先是發現設備，操作系統建立了表示virtio_blk設備驅動的全局變量 <code class="docutils literal notranslate"><span class="pre">BLOCK_DEVICE</span></code> （代碼位置: <code class="docutils literal notranslate"><span class="pre">os/src/drivers/block/mod.rs</span></code> ）。為簡化發現設備的過程，操作系統直接指定了virtio_blk設備在 <code class="docutils literal notranslate"><span class="pre">virt</span> <span class="pre">machine</span></code> 中的設備控制寄存器地址 <code class="docutils literal notranslate"><span class="pre">VIRTIO0</span></code>。</p>
+<p>然後是驅動程序初始化、讀寫塊和中斷處理的實現（代碼位置: <code class="docutils literal notranslate"><span class="pre">os/src/drivers/block/virtio_blk.rs</span></code> ）。在操作系統的第一次訪問 <code class="docutils literal notranslate"><span class="pre">BLOCK_DEVICE</span></code> 時，會執行 <code class="docutils literal notranslate"><span class="pre">VirtIOBlock::new()</span></code> 方法，通過調用virtio_blk裸機設備驅動庫中的功能，完成了塊設備驅動的初始化工作，並初始化條件變量，用於後續塊讀寫過程中與進程的交互（即讓等待I/O訪問結果的進程先掛起）。</p>
+<p>塊設備驅動的服務對象是文件系統，它們之間需要有一個交互的接口，這就是在 <code class="docutils literal notranslate"><span class="pre">easy-fs</span></code> 文件系統模塊定義的 <code class="docutils literal notranslate"><span class="pre">BlockDevice</span></code> trait：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">BlockDevice</span><span class="p">:</span><span class="w"> </span><span class="nb">Send</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Sync</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Any</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">2</span><span class="w">   </span><span class="k">fn</span><span class="w"> </span><span class="nf">read_block</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">block_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]);</span>
+<span class="linenos">3</span><span class="w">   </span><span class="k">fn</span><span class="w"> </span><span class="nf">write_block</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">block_id</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">]);</span>
+<span class="linenos">4</span><span class="w">   </span><span class="k">fn</span><span class="w"> </span><span class="nf">handle_irq</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span>
+<span class="linenos">5</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>操作系統塊設備驅動程序通過調用裸機塊設備驅動程序庫，可以很簡潔地實現上述功能。在具體實現上，在調用了裸機塊設備驅動程序庫的讀寫塊方法後，通過條件變量讓等待I/O訪問結果的進程先掛起）。在中斷處理的方法中，在得到I/O讀寫塊完成的中斷信息後，通過條件變量喚醒等待的掛起進程。</p>
+<p>至此，就分析完畢操作系統設備驅動程序的所有功能了。接下來，我們就可以深入分析到I/O設備管理的級別概念、抽象描述和侏羅獵龍操作系統的具體實現。</p>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="juravenator" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">1</a><span class="fn-bracket">]</span></span>
+<p>侏羅獵龍是一種小型恐龍，生活在1億5千萬年前的侏羅紀，它有獨特的鱗片狀的皮膚感覺器官，具有類似鱷魚的觸覺、冷熱以及pH等綜合感知能力，可能對狩獵有很大幫助。</p>
+</aside>
+</aside>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="1io-interface.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">I/O設備</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">第九章：I/O設備管理</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">引言</a><ul>
+<li><a class="reference internal" href="#id2">本章導讀</a><ul>
+<li><a class="reference internal" href="#id3">以往操作系統對設備的訪問</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id5">實踐體驗</a><ul>
+<li><a class="reference internal" href="#id6">裸機設備驅動程序</a></li>
+<li><a class="reference internal" href="#id7">侏羅獵龍操作系統</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id8">本章代碼樹</a></li>
+<li><a class="reference internal" href="#id9">本章代碼導讀</a><ul>
+<li><a class="reference internal" href="#id10">設計設備驅動程序的總體思路</a></li>
+<li><a class="reference internal" href="#id11">裸機設備驅動程序</a></li>
+<li><a class="reference internal" href="#id12">操作系統設備驅動程序</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.esm.min.mjs"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.esm.min.mjs";import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.4/dist/mermaid-layout-elk.esm.min.mjs";mermaid.registerLayoutLoaders(elkLayouts);mermaid.initialize({startOnLoad:false});</script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.esm.min.mjs";
+window.addEventListener("load", () => mermaid.run());
+</script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>

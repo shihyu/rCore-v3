@@ -1,0 +1,1122 @@
+<!doctype html>
+<html class="no-js" lang="zh-CN" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="索引" href="../genindex.html"><link rel="search" title="搜索" href="../search.html"><link rel="next" title="練習" href="4exercise.html"><link rel="prev" title="virtio_blk塊設備驅動程序" href="2device-driver-3.html">
+
+    <!-- Generated with Sphinx 8.2.3 and Furo 2025.09.25 -->
+        <title>virtio_gpu設備驅動程序 - rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=580074bf" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/my_style.css?v=ec38ee01" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">rCore-Tutorial-Book-v3 3.6.0-alpha.1 文档</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="搜索" name="q" aria-label="搜索">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Part1 - Just do it!</span></p>
+<ul class="current">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter0/index.html">第零章：操作系統概述</a><input aria-label="Toggle navigation of 第零章：操作系統概述" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter0/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/1what-is-os.html">什麼是操作系統</a><input aria-label="Toggle navigation of 什麼是操作系統" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/2os-interface.html">操作系統的系統調用接口</a><input aria-label="Toggle navigation of 操作系統的系統調用接口" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/3os-hw-abstract.html">操作系統抽象</a><input aria-label="Toggle navigation of 操作系統抽象" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/4os-features.html">操作系統的特徵</a><input aria-label="Toggle navigation of 操作系統的特徵" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/5setup-devel-env.html">實驗環境配置</a><input aria-label="Toggle navigation of 實驗環境配置" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter0/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter1/index.html">第一章：應用程序與基本執行環境</a><input aria-label="Toggle navigation of 第一章：應用程序與基本執行環境" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter1/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/1app-ee-platform.html">應用程序執行環境與平臺支持</a><input aria-label="Toggle navigation of 應用程序執行環境與平臺支持" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/2remove-std.html">移除標準庫依賴</a><input aria-label="Toggle navigation of 移除標準庫依賴" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/3first-instruction-in-kernel1.html">內核第一條指令（基礎篇）</a><input aria-label="Toggle navigation of 內核第一條指令（基礎篇）" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/4first-instruction-in-kernel2.html">內核第一條指令（實踐篇）</a><input aria-label="Toggle navigation of 內核第一條指令（實踐篇）" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/5support-func-call.html">為內核支持函數調用</a><input aria-label="Toggle navigation of 為內核支持函數調用" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/6print-and-shutdown-based-on-sbi.html">基於 SBI 服務完成輸出和關機</a><input aria-label="Toggle navigation of 基於 SBI 服務完成輸出和關機" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/7exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-16" name="toctree-checkbox-16" role="switch" type="checkbox"/><label for="toctree-checkbox-16"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter1/8answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-17" name="toctree-checkbox-17" role="switch" type="checkbox"/><label for="toctree-checkbox-17"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter2/index.html">第二章：批處理系統</a><input aria-label="Toggle navigation of 第二章：批處理系統" class="toctree-checkbox" id="toctree-checkbox-18" name="toctree-checkbox-18" role="switch" type="checkbox"/><label for="toctree-checkbox-18"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter2/0intro.html">引言</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/1rv-privilege.html">特權級機制</a><input aria-label="Toggle navigation of 特權級機制" class="toctree-checkbox" id="toctree-checkbox-19" name="toctree-checkbox-19" role="switch" type="checkbox"/><label for="toctree-checkbox-19"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/2application.html">實現應用程序</a><input aria-label="Toggle navigation of 實現應用程序" class="toctree-checkbox" id="toctree-checkbox-20" name="toctree-checkbox-20" role="switch" type="checkbox"/><label for="toctree-checkbox-20"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/3batch-system.html">實現批處理操作系統</a><input aria-label="Toggle navigation of 實現批處理操作系統" class="toctree-checkbox" id="toctree-checkbox-21" name="toctree-checkbox-21" role="switch" type="checkbox"/><label for="toctree-checkbox-21"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/4trap-handling.html">實現特權級的切換</a><input aria-label="Toggle navigation of 實現特權級的切換" class="toctree-checkbox" id="toctree-checkbox-22" name="toctree-checkbox-22" role="switch" type="checkbox"/><label for="toctree-checkbox-22"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/5exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-23" name="toctree-checkbox-23" role="switch" type="checkbox"/><label for="toctree-checkbox-23"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter2/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-24" name="toctree-checkbox-24" role="switch" type="checkbox"/><label for="toctree-checkbox-24"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter3/index.html">第三章：多道程序與分時多任務</a><input aria-label="Toggle navigation of 第三章：多道程序與分時多任務" class="toctree-checkbox" id="toctree-checkbox-25" name="toctree-checkbox-25" role="switch" type="checkbox"/><label for="toctree-checkbox-25"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/1multi-loader.html">多道程序放置與加載</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/2task-switching.html">任務切換</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/3multiprogramming.html">多道程序與協作式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/4time-sharing-system.html">分時多任務系統與搶佔式調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter3/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter4/index.html">第四章：地址空間</a><input aria-label="Toggle navigation of 第四章：地址空間" class="toctree-checkbox" id="toctree-checkbox-26" name="toctree-checkbox-26" role="switch" type="checkbox"/><label for="toctree-checkbox-26"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/1rust-dynamic-allocation.html">Rust 中的動態內存分配</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/2address-space.html">地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/3sv39-implementation-1.html">SV39 多級頁表的硬件機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/4sv39-implementation-2.html">管理 SV39 多級頁表</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/5kernel-app-spaces.html">內核與應用的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/6multitasking-based-on-as.html">基於地址空間的分時多任務</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/7more-as.html">超越物理內存的地址空間</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/8exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter4/9answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter5/index.html">第五章：進程</a><input aria-label="Toggle navigation of 第五章：進程" class="toctree-checkbox" id="toctree-checkbox-27" name="toctree-checkbox-27" role="switch" type="checkbox"/><label for="toctree-checkbox-27"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/1process.html">進程概念及重要系統調用</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/2core-data-structures.html">進程管理的核心數據結構</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/3implement-process-mechanism.html">進程管理機制的設計實現</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/4scheduling.html">進程調度</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/5exercise.html">練習</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter5/6answer.html">練習參考答案</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter6/index.html">第六章：文件系統</a><input aria-label="Toggle navigation of 第六章：文件系統" class="toctree-checkbox" id="toctree-checkbox-28" name="toctree-checkbox-28" role="switch" type="checkbox"/><label for="toctree-checkbox-28"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/1fs-interface.html">文件系統接口</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/2fs-implementation.html">簡易文件系統 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/3using-easy-fs-in-kernel.html">在內核中接入 easy-fs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter6/4exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter6/5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-29" name="toctree-checkbox-29" role="switch" type="checkbox"/><label for="toctree-checkbox-29"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter7/index.html">第七章：進程間通信與 I/O 重定向</a><input aria-label="Toggle navigation of 第七章：進程間通信與 I/O 重定向" class="toctree-checkbox" id="toctree-checkbox-30" name="toctree-checkbox-30" role="switch" type="checkbox"/><label for="toctree-checkbox-30"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/1file-descriptor.html">基於文件的標準輸入/輸出</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/2pipe.html">管道</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/3cmdargs-and-redirection.html">命令行參數與標準 I/O 重定向</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/4signal.html">信號</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter7/5exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter7/6answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-31" name="toctree-checkbox-31" role="switch" type="checkbox"/><label for="toctree-checkbox-31"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../chapter8/index.html">第八章：併發</a><input aria-label="Toggle navigation of 第八章：併發" class="toctree-checkbox" id="toctree-checkbox-32" name="toctree-checkbox-32" role="switch" type="checkbox"/><label for="toctree-checkbox-32"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread.html">用戶態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/1thread-kernel.html">內核態的線程管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/2lock.html">互斥鎖</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/3semaphore.html">信號量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/4condition-variable.html">條件變量機制</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/5concurrency-problem.html">併發中的問題</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../chapter8/6exercise.html">練習</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../chapter8/7answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-33" name="toctree-checkbox-33" role="switch" type="checkbox"/><label for="toctree-checkbox-33"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">第九章：I/O設備管理</a><input aria-label="Toggle navigation of 第九章：I/O設備管理" checked="" class="toctree-checkbox" id="toctree-checkbox-34" name="toctree-checkbox-34" role="switch" type="checkbox"/><label for="toctree-checkbox-34"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="0intro.html">引言</a></li>
+<li class="toctree-l2"><a class="reference internal" href="1io-interface.html">I/O設備</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-0.html">外設平臺</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-1.html">串口驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-2.html">virtio設備驅動程序</a></li>
+<li class="toctree-l2"><a class="reference internal" href="2device-driver-3.html">virtio_blk塊設備驅動程序</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">virtio_gpu設備驅動程序</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="4exercise.html">練習</a><input aria-label="Toggle navigation of 練習" class="toctree-checkbox" id="toctree-checkbox-35" name="toctree-checkbox-35" role="switch" type="checkbox"/><label for="toctree-checkbox-35"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="5answer.html">練習參考答案</a><input aria-label="Toggle navigation of 練習參考答案" class="toctree-checkbox" id="toctree-checkbox-36" name="toctree-checkbox-36" role="switch" type="checkbox"/><label for="toctree-checkbox-36"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">附錄</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../final-lab.html">綜合練習</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-a/index.html">附錄 A：Rust 系統編程入門</a><input aria-label="Toggle navigation of 附錄 A：Rust 系統編程入門" class="toctree-checkbox" id="toctree-checkbox-37" name="toctree-checkbox-37" role="switch" type="checkbox"/><label for="toctree-checkbox-37"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-b/index.html">附錄 B：常見工具的使用方法</a><input aria-label="Toggle navigation of 附錄 B：常見工具的使用方法" class="toctree-checkbox" id="toctree-checkbox-38" name="toctree-checkbox-38" role="switch" type="checkbox"/><label for="toctree-checkbox-38"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-c/index.html">附錄 C：深入機器模式：RustSBI</a><input aria-label="Toggle navigation of 附錄 C：深入機器模式：RustSBI" class="toctree-checkbox" id="toctree-checkbox-39" name="toctree-checkbox-39" role="switch" type="checkbox"/><label for="toctree-checkbox-39"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-d/index.html">附錄 D：RISC-V相關信息</a><input aria-label="Toggle navigation of 附錄 D：RISC-V相關信息" class="toctree-checkbox" id="toctree-checkbox-40" name="toctree-checkbox-40" role="switch" type="checkbox"/><label for="toctree-checkbox-40"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/1asm.html">RISCV 彙編相關</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../appendix-d/2rv.html">RISCV 硬件相關</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../appendix-e/index.html">附錄 E：操作系統進一步介紹</a><input aria-label="Toggle navigation of 附錄 E：操作系統進一步介紹" class="toctree-checkbox" id="toctree-checkbox-41" name="toctree-checkbox-41" role="switch" type="checkbox"/><label for="toctree-checkbox-41"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../appendix-f/index.html">附錄 F：類 Peterson 算法的侷限性和內存順序</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../terminology.html">術語中英文對照表</a><input aria-label="Toggle navigation of 術語中英文對照表" class="toctree-checkbox" id="toctree-checkbox-42" name="toctree-checkbox-42" role="switch" type="checkbox"/><label for="toctree-checkbox-42"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">開發註記</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../setup-sphinx.html">修改和構建本項目</a><input aria-label="Toggle navigation of 修改和構建本項目" class="toctree-checkbox" id="toctree-checkbox-43" name="toctree-checkbox-43" role="switch" type="checkbox"/><label for="toctree-checkbox-43"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../rest-example.html">reStructuredText 基本語法</a><input aria-label="Toggle navigation of reStructuredText 基本語法" class="toctree-checkbox" id="toctree-checkbox-44" name="toctree-checkbox-44" role="switch" type="checkbox"/><label for="toctree-checkbox-44"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../log.html">更新日誌</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/chapter9/2device-driver-4.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="virtio-gpu">
+<h1>virtio_gpu設備驅動程序<a class="headerlink" href="#virtio-gpu" title="Link to this heading">¶</a></h1>
+<section id="id1">
+<h2>本節導讀<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>本節主要介紹了與操作系統無關的基本virtio_gpu設備驅動程序的設計與實現，以及如何在操作系統中封裝virtio_gpu設備驅動程序，實現對豐富多彩的GUI app的支持。</p>
+</section>
+<section id="id2">
+<h2>virtio-gpu驅動程序<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<p>讓操作系統能夠顯示圖形是一個有趣的目標。這可以通過在QEMU或帶顯示屏的開發板上寫顯示驅動程序來完成。這裡我們主要介紹如何驅動基於QEMU的virtio-gpu虛擬顯示設備。大家不用擔心這個驅動實現很困難，其實它主要完成的事情就是對顯示內存進行寫操作而已。我們看到的圖形顯示屏幕其實是由一個一個的像素點來組成的，顯示驅動程序的主要目標就是把每個像素點用內存單元來表示，並把代表所有這些像素點的內存區域（也稱顯示內存，顯存， frame buffer）“通知”顯示I/O控制器（也稱圖形適配器，graphics adapter），然後顯示I/O控制器會根據內存內容渲染到圖形顯示屏上。這裡我們以Rust語言為例，給出virtio-gpu設備驅動程序的設計與實現。主要包括如下內容：</p>
+<ul class="simple">
+<li><p>virtio-gpu設備的關鍵數據結構</p></li>
+<li><p>初始化virtio-gpu設備</p></li>
+<li><p>操作系統對接virtio-gpu設備初始化</p></li>
+<li><p>virtio-gpu設備的I/O操作</p></li>
+<li><p>操作系統對接virtio-gpu設備I/O操作</p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>virtio-gpu設備的關鍵數據結構<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// virtio-drivers/src/gpu.rs</span>
+<span class="linenos"> 2</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">VirtIOGpu</span><span class="o">&lt;&#39;</span><span class="na">a</span><span class="p">,</span><span class="w"> </span><span class="n">H</span><span class="p">:</span><span class="w"> </span><span class="nc">Hal</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">     </span><span class="n">header</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="n">VirtIOHeader</span><span class="p">,</span>
+<span class="linenos"> 4</span><span class="w">     </span><span class="sd">/// 顯示區域的分辨率</span>
+<span class="linenos"> 5</span><span class="w">     </span><span class="n">rect</span><span class="p">:</span><span class="w"> </span><span class="nc">Rect</span><span class="p">,</span>
+<span class="linenos"> 6</span><span class="w">     </span><span class="sd">/// 顯示內存frame buffer</span>
+<span class="linenos"> 7</span><span class="w">     </span><span class="n">frame_buffer_dma</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">DMA</span><span class="o">&lt;</span><span class="n">H</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="linenos"> 8</span><span class="w">     </span><span class="sd">/// 光標圖像內存cursor image buffer.</span>
+<span class="linenos"> 9</span><span class="w">     </span><span class="n">cursor_buffer_dma</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">DMA</span><span class="o">&lt;</span><span class="n">H</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="linenos">10</span><span class="w">     </span><span class="sd">/// Queue for sending control commands.</span>
+<span class="linenos">11</span><span class="w">     </span><span class="n">control_queue</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtQueue</span><span class="o">&lt;&#39;</span><span class="na">a</span><span class="p">,</span><span class="w"> </span><span class="n">H</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="linenos">12</span><span class="w">     </span><span class="sd">/// Queue for sending cursor commands.</span>
+<span class="linenos">13</span><span class="w">     </span><span class="n">cursor_queue</span><span class="p">:</span><span class="w"> </span><span class="nc">VirtQueue</span><span class="o">&lt;&#39;</span><span class="na">a</span><span class="p">,</span><span class="w"> </span><span class="n">H</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="linenos">14</span><span class="w">     </span><span class="sd">/// Queue buffer</span>
+<span class="linenos">15</span><span class="w">     </span><span class="n">queue_buf_dma</span><span class="p">:</span><span class="w"> </span><span class="nc">DMA</span><span class="o">&lt;</span><span class="n">H</span><span class="o">&gt;</span><span class="p">,</span>
+<span class="linenos">16</span><span class="w">     </span><span class="sd">/// Send buffer for queue.</span>
+<span class="linenos">17</span><span class="w">     </span><span class="n">queue_buf_send</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="na">a</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">],</span>
+<span class="linenos">18</span><span class="w">     </span><span class="sd">/// Recv buffer for queue.</span>
+<span class="linenos">19</span><span class="w">     </span><span class="n">queue_buf_recv</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="na">a</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">],</span>
+<span class="linenos">20</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">header</span></code> 成員對應的 <code class="docutils literal notranslate"><span class="pre">VirtIOHeader</span></code> 數據結構是virtio設備的共有屬性，包括版本號、設備id、設備特徵等信息，其內存佈局和成員變量的含義與本章前述的 <a class="reference internal" href="2device-driver-2.html#term-virtio-mmio-regs"><span class="std std-ref">virt-mmio設備的寄存器內存佈局</span></a> 是一致的。而 <a class="reference internal" href="2device-driver-3.html#term-virtqueue-struct"><span class="std std-ref">VirtQueue數據結構的內存佈局</span></a> 和 <a class="reference internal" href="2device-driver-2.html#term-virtqueue"><span class="std std-ref">virtqueue的含義</span></a> 與本章前述內容一致。與 <a class="reference internal" href="2device-driver-3.html#term-virtio-hal"><span class="std std-ref">具體操作系統相關的服務函數接口Hal</span></a> 在上一節已經介紹過，這裡不再贅述。</p>
+<p>顯示內存區域 <code class="docutils literal notranslate"><span class="pre">frame_buffer_dma</span></code> 是一塊要由操作系統或運行時分配的顯示內存，當把表示像素點的值就寫入這個區域後，virtio-gpu設備會在Qemu虛擬的顯示器上顯示出圖形。光標圖像內存區域 <code class="docutils literal notranslate"><span class="pre">cursor_buffer_dma</span></code> 用於存放光標圖像的數據，當光標圖像數據更新後，virtio-gpu設備會在Qemu虛擬的顯示器上顯示出光標圖像。這兩塊區域與  <code class="docutils literal notranslate"><span class="pre">queue_buf_dma</span></code> 區域都是用於與I/O設備進行數據傳輸的 <a class="reference internal" href="1io-interface.html#term-dma-tech"><span class="std std-ref">DMA內存</span></a>，都由操作系統進行分配等管理。所以在 <code class="docutils literal notranslate"><span class="pre">virtio_drivers</span></code> 中建立了對應的 <code class="docutils literal notranslate"><span class="pre">DMA</span></code> 結構，用於操作系統管理這些DMA內存。</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// virtio-drivers/src/gpu.rs</span>
+<span class="linenos"> 2</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">DMA</span><span class="o">&lt;</span><span class="n">H</span><span class="p">:</span><span class="w"> </span><span class="nc">Hal</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">     </span><span class="n">paddr</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w">  </span><span class="c1">// DMA內存起始物理地址</span>
+<span class="linenos"> 4</span><span class="w">     </span><span class="n">pages</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w">  </span><span class="c1">// DMA內存所佔物理頁數量</span>
+<span class="linenos"> 5</span><span class="w">     </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos"> 6</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos"> 7</span><span class="w"> </span><span class="k">impl</span><span class="o">&lt;</span><span class="n">H</span><span class="p">:</span><span class="w"> </span><span class="nc">Hal</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DMA</span><span class="o">&lt;</span><span class="n">H</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">     </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">pages</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="bp">Self</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">         </span><span class="c1">//操作系統分配 pages*頁大小的DMA內存</span>
+<span class="linenos">10</span><span class="w">         </span><span class="kd">let</span><span class="w"> </span><span class="n">paddr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">H</span><span class="p">::</span><span class="n">dma_alloc</span><span class="p">(</span><span class="n">pages</span><span class="p">);</span>
+<span class="linenos">11</span><span class="w">         </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos">12</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">13</span><span class="w">     </span><span class="c1">// DMA內存的物理地址</span>
+<span class="linenos">14</span><span class="w">     </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">paddr</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">15</span><span class="w">         </span><span class="bp">self</span><span class="p">.</span><span class="n">paddr</span>
+<span class="linenos">16</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">17</span><span class="w">     </span><span class="c1">// DMA內存的虛擬地址</span>
+<span class="linenos">18</span><span class="w">     </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">vaddr</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">19</span><span class="w">         </span><span class="n">H</span><span class="p">::</span><span class="n">phys_to_virt</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">paddr</span><span class="p">)</span>
+<span class="linenos">20</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">21</span><span class="w">     </span><span class="c1">// DMA內存的物理頁幀號</span>
+<span class="linenos">22</span><span class="w">     </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">pfn</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">u32</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">23</span><span class="w">         </span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">paddr</span><span class="w"> </span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u32</span>
+<span class="linenos">24</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">25</span><span class="w">     </span><span class="c1">// 把DMA內存轉為便於Rust處理的可變一維數組切片</span>
+<span class="linenos">26</span><span class="w">     </span><span class="k">pub</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">as_buf</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">27</span><span class="w">         </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">vaddr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">PAGE_SIZE</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pages</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span>
+<span class="linenos">28</span><span class="w">     </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos">29</span><span class="w"> </span><span class="k">impl</span><span class="o">&lt;</span><span class="n">H</span><span class="p">:</span><span class="w"> </span><span class="nc">Hal</span><span class="o">&gt;</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">DMA</span><span class="o">&lt;</span><span class="n">H</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">30</span><span class="w">     </span><span class="c1">// 操作系統釋放DMA內存</span>
+<span class="linenos">31</span><span class="w">     </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">32</span><span class="w">         </span><span class="kd">let</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">H</span><span class="p">::</span><span class="n">dma_dealloc</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">paddr</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">pages</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">);</span>
+<span class="linenos">33</span><span class="w">         </span><span class="o">..</span><span class="p">.</span>
+</pre></div>
+</div>
+<p>virtio-gpu驅動程序與virtio-gpu設備之間通過兩個 virtqueue 來進行交互訪問，<code class="docutils literal notranslate"><span class="pre">control_queue</span></code> 用於驅動程序發送顯示相關控制命令（如設置顯示內存的起始地址等）給virtio-gpu設備， <code class="docutils literal notranslate"><span class="pre">cursor_queue</span></code> 用於驅動程序給給virtio-gpu設備發送顯示鼠標更新的相關控制命令。 <code class="docutils literal notranslate"><span class="pre">queue_buf_dma</span></code> 是存放控制命令和返回結果的內存， <code class="docutils literal notranslate"><span class="pre">queue_buf_send</span></code> 和 <code class="docutils literal notranslate"><span class="pre">queue_buf_recv</span></code> 是 <code class="docutils literal notranslate"><span class="pre">queue_buf_dma</span></code> DMA內存的可變一維數組切片形式，分別用於虛擬隊列的接收與發送。</p>
+</section>
+<section id="id4">
+<h2>初始化virtio-gpu設備<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<p>在 <code class="docutils literal notranslate"><span class="pre">virtio-drivers</span></code> crate的 <code class="docutils literal notranslate"><span class="pre">examples/riscv/src/main.rs</span></code> 文件中的 <code class="docutils literal notranslate"><span class="pre">virtio_probe</span></code> 函數識別出virtio-gpu設備後，會調用 <code class="docutils literal notranslate"><span class="pre">virtio_gpu(header)</span></code> 函數來完成對virtio-gpu設備的初始化過程。virtio-gpu設備初始化的工作主要是查詢顯示設備的信息（如分辨率等），並將該信息用於初始顯示掃描（scanout）設置。下面的命令可以看到虛擬GPU的創建和識別過程：</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1"># 在virtio-drivers倉庫的example/riscv目錄下執行如下命令</span>
+<span class="linenos"> 2</span>make<span class="w"> </span>run
+<span class="linenos"> 3</span><span class="c1">## 通過 qemu-system-riscv64 命令啟動 Qemu 模擬器，創建 virtio-gpu 設備</span>
+<span class="linenos"> 4</span>qemu-system-riscv64<span class="w"> </span><span class="se">\</span>
+<span class="linenos"> 5</span><span class="w">     </span>-device<span class="w"> </span>virtio-gpu-device<span class="w"> </span>...
+<span class="linenos"> 6</span><span class="c1">## 可以看到設備驅動查找到的virtio-gpu設備色信息</span>
+<span class="linenos"> 7</span>...
+<span class="linenos"> 8</span><span class="o">[</span><span class="w"> </span>INFO<span class="o">]</span><span class="w"> </span>Detected<span class="w"> </span>virtio<span class="w"> </span>MMIO<span class="w"> </span>device<span class="w"> </span>with<span class="w"> </span>vendor<span class="w"> </span>id<span class="w"> </span>0x554D4551,<span class="w"> </span>device<span class="w"> </span><span class="nb">type</span><span class="w"> </span>GPU,<span class="w"> </span>version<span class="w"> </span>Modern
+<span class="linenos"> 9</span><span class="o">[</span><span class="w"> </span>INFO<span class="o">]</span><span class="w"> </span>Device<span class="w"> </span>features<span class="w"> </span>EDID<span class="w"> </span><span class="p">|</span><span class="w"> </span>RING_INDIRECT_DESC<span class="w"> </span><span class="p">|</span><span class="w"> </span>RING_EVENT_IDX<span class="w"> </span><span class="p">|</span><span class="w"> </span>VERSION_1
+<span class="linenos">10</span><span class="o">[</span><span class="w"> </span>INFO<span class="o">]</span><span class="w"> </span>events_read:<span class="w"> </span>0x0,<span class="w"> </span>num_scanouts:<span class="w"> </span>0x1
+<span class="linenos">11</span><span class="o">[</span><span class="w"> </span>INFO<span class="o">]</span><span class="w"> </span>GPU<span class="w"> </span>resolution<span class="w"> </span>is<span class="w"> </span>1280x800
+<span class="linenos">12</span><span class="o">[</span><span class="w"> </span>INFO<span class="o">]</span><span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span>RespDisplayInfo<span class="w"> </span><span class="o">{</span><span class="w"> </span>header:<span class="w"> </span>CtrlHeader<span class="w"> </span><span class="o">{</span><span class="w"> </span>hdr_type:<span class="w"> </span>OkDisplayInfo,<span class="w"> </span>flags:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span>fence_id:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span>ctx_id:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span>_padding:<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">}</span>,<span class="w"> </span>rect:<span class="w"> </span>Rect<span class="w"> </span><span class="o">{</span><span class="w"> </span>x:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span>y:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span>width:<span class="w"> </span><span class="m">1280</span>,<span class="w"> </span>height:<span class="w"> </span><span class="m">800</span><span class="w"> </span><span class="o">}</span>,<span class="w"> </span>enabled:<span class="w"> </span><span class="m">1</span>,<span class="w"> </span>flags:<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">}</span>
+</pre></div>
+</div>
+<p>並看到Qemu輸出的圖形顯示：</p>
+<a class="reference internal image-reference" href="../_images/virtio-test-example2.png" id="virtio-test-example2"><img alt="../_images/virtio-test-example2.png" class="align-center" id="virtio-test-example2" src="../_images/virtio-test-example2.png" style="width: 385.5px; height: 244.2px;" />
+</a>
+<p>接下來我們看看virtio-gpu設備初始化的具體過程如：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="w"> </span><span class="c1">// virtio-drivers/examples/riscv/src/main.rs</span>
+<span class="linenos">2</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_gpu</span><span class="p">(</span><span class="n">header</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="n">VirtIOHeader</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">3</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">gpu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">VirtIOGpu</span><span class="p">::</span><span class="o">&lt;</span><span class="n">HalImpl</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">header</span><span class="p">).</span><span class="n">expect</span><span class="p">(</span><span class="s">&quot;failed to create gpu driver&quot;</span><span class="p">);</span>
+<span class="linenos">4</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gpu</span><span class="p">.</span><span class="n">resolution</span><span class="p">().</span><span class="n">expect</span><span class="p">(</span><span class="s">&quot;failed to get resolution&quot;</span><span class="p">);</span>
+<span class="linenos">5</span><span class="w">     </span><span class="n">info</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;GPU resolution is {}x{}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="p">);</span>
+<span class="linenos">6</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">fb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gpu</span><span class="p">.</span><span class="n">setup_framebuffer</span><span class="p">().</span><span class="n">expect</span><span class="p">(</span><span class="s">&quot;failed to get fb&quot;</span><span class="p">);</span>
+<span class="linenos">7</span><span class="w">     </span><span class="o">..</span><span class="p">.</span>
+</pre></div>
+</div>
+<p>在 <code class="docutils literal notranslate"><span class="pre">virtio_gpu</span></code> 函數調用創建了 <code class="docutils literal notranslate"><span class="pre">VirtIOGpu::&lt;HalImpl&gt;::new(header)</span></code> 函數，獲得關於virtio-gpu設備的重要信息：顯示分辨率 <code class="docutils literal notranslate"><span class="pre">1280x800</span></code> ；而且會建立virtio虛擬隊列，並基於這些信息來創建表示virtio-gpu的 <code class="docutils literal notranslate"><span class="pre">gpu</span></code> 結構。然後會進一步調用 <code class="docutils literal notranslate"><span class="pre">gpu.setup_framebuffer()</span></code> 函數來建立和配置顯示內存緩衝區，打通設備驅動與virtio-gpu設備間的顯示數據傳輸通道。</p>
+<p id="term-virtio-driver-gpu-new"><code class="docutils literal notranslate"><span class="pre">VirtIOGpu::&lt;HalImpl&gt;::new(header)</span></code> 函數主要完成了virtio-gpu設備的初始化工作：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// virtio-drivers/src/gpu.rs</span>
+<span class="linenos"> 2</span><span class="k">impl</span><span class="w"> </span><span class="n">VirtIOGpu</span><span class="o">&lt;&#39;</span><span class="nb">_</span><span class="p">,</span><span class="w"> </span><span class="n">H</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">header</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="n">VirtIOHeader</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="bp">Self</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">     </span><span class="n">header</span><span class="p">.</span><span class="n">begin_init</span><span class="p">(</span><span class="o">|</span><span class="n">features</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">         </span><span class="kd">let</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Features</span><span class="p">::</span><span class="n">from_bits_truncate</span><span class="p">(</span><span class="n">features</span><span class="p">);</span>
+<span class="linenos"> 6</span><span class="w">         </span><span class="kd">let</span><span class="w"> </span><span class="n">supported_features</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Features</span><span class="p">::</span><span class="n">empty</span><span class="p">();</span>
+<span class="linenos"> 7</span><span class="w">         </span><span class="p">(</span><span class="n">features</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">supported_features</span><span class="p">).</span><span class="n">bits</span><span class="p">()</span>
+<span class="linenos"> 8</span><span class="w">     </span><span class="p">});</span>
+<span class="linenos"> 9</span>
+<span class="linenos">10</span><span class="w">     </span><span class="c1">// read configuration space</span>
+<span class="linenos">11</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="n">header</span><span class="p">.</span><span class="n">config_space</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">Config</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">control_queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">VirtQueue</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">header</span><span class="p">,</span><span class="w"> </span><span class="n">QUEUE_TRANSMIT</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">14</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">cursor_queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">VirtQueue</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">header</span><span class="p">,</span><span class="w"> </span><span class="n">QUEUE_CURSOR</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">15</span>
+<span class="linenos">16</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">queue_buf_dma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">17</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">queue_buf_send</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">queue_buf_dma</span><span class="p">.</span><span class="n">as_buf</span><span class="p">()[</span><span class="o">..</span><span class="n">PAGE_SIZE</span><span class="p">]</span><span class="w"> </span><span class="p">};</span>
+<span class="linenos">18</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">queue_buf_recv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">queue_buf_dma</span><span class="p">.</span><span class="n">as_buf</span><span class="p">()[</span><span class="n">PAGE_SIZE</span><span class="o">..</span><span class="p">]</span><span class="w"> </span><span class="p">};</span>
+<span class="linenos">19</span>
+<span class="linenos">20</span><span class="w">     </span><span class="n">header</span><span class="p">.</span><span class="n">finish_init</span><span class="p">();</span>
+<span class="linenos">21</span>
+<span class="linenos">22</span><span class="w">     </span><span class="nb">Ok</span><span class="p">(</span><span class="n">VirtIOGpu</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">23</span><span class="w">         </span><span class="n">header</span><span class="p">,</span>
+<span class="linenos">24</span><span class="w">         </span><span class="n">frame_buffer_dma</span><span class="p">:</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span>
+<span class="linenos">25</span><span class="w">         </span><span class="n">rect</span><span class="p">:</span><span class="w"> </span><span class="nc">Rect</span><span class="p">::</span><span class="n">default</span><span class="p">(),</span>
+<span class="linenos">26</span><span class="w">         </span><span class="n">control_queue</span><span class="p">,</span>
+<span class="linenos">27</span><span class="w">         </span><span class="n">cursor_queue</span><span class="p">,</span>
+<span class="linenos">28</span><span class="w">         </span><span class="n">queue_buf_dma</span><span class="p">,</span>
+<span class="linenos">29</span><span class="w">         </span><span class="n">queue_buf_send</span><span class="p">,</span>
+<span class="linenos">30</span><span class="w">         </span><span class="n">queue_buf_recv</span><span class="p">,</span>
+<span class="linenos">31</span><span class="w">     </span><span class="p">})</span>
+<span class="linenos">32</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p>首先是 <code class="docutils literal notranslate"><span class="pre">header.begin_init</span></code> 函數完成了對virtio設備的共性初始化的常規步驟的前六步；第七步在這裡被忽略；第八步讀取virtio-gpu設備的配置空間（config space）信息；緊接著是創建兩個虛擬隊列：控制命令隊列、光標管理隊列。併為控制命令隊列分配兩個 page （8KB）的內存空間用於放置虛擬隊列中的控制命令和返回結果；最後的第九步，調用 <code class="docutils literal notranslate"><span class="pre">header.finish_init</span></code> 函數，將virtio-gpu設備設置為活躍可用狀態。</p>
+<p>雖然virtio-gpu初始化完畢，但它目前還不能進行顯示。為了能夠進行正常的顯示，我們還需建立顯存區域 frame buffer，並綁定在virtio-gpu設備上。這主要是通過 <code class="docutils literal notranslate"><span class="pre">VirtIOGpu.setup_framebuffer</span></code> 函數來完成的。</p>
+<div class="highlight-Rust notranslate" id="term-virtio-driver-gpu-setupfb"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// virtio-drivers/src/gpu.rs</span>
+<span class="linenos"> 2</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">setup_framebuffer</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;&amp;</span><span class="k">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">     </span><span class="c1">// get display info</span>
+<span class="linenos"> 4</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">display_info</span><span class="p">:</span><span class="w"> </span><span class="nc">RespDisplayInfo</span><span class="w"> </span><span class="o">=</span>
+<span class="linenos"> 5</span><span class="w">         </span><span class="bp">self</span><span class="p">.</span><span class="n">request</span><span class="p">(</span><span class="n">CtrlHeader</span><span class="p">::</span><span class="n">with_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">GetDisplayInfo</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos"> 6</span><span class="w">     </span><span class="n">display_info</span><span class="p">.</span><span class="n">header</span><span class="p">.</span><span class="n">check_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">OkDisplayInfo</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos"> 7</span><span class="w">     </span><span class="bp">self</span><span class="p">.</span><span class="n">rect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">display_info</span><span class="p">.</span><span class="n">rect</span><span class="p">;</span>
+<span class="linenos"> 8</span>
+<span class="linenos"> 9</span><span class="w">     </span><span class="c1">// create resource 2d</span>
+<span class="linenos">10</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">rsp</span><span class="p">:</span><span class="w"> </span><span class="nc">CtrlHeader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">request</span><span class="p">(</span><span class="n">ResourceCreate2D</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">11</span><span class="w">         </span><span class="n">header</span><span class="p">:</span><span class="w"> </span><span class="nc">CtrlHeader</span><span class="p">::</span><span class="n">with_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">ResourceCreate2d</span><span class="p">),</span>
+<span class="linenos">12</span><span class="w">         </span><span class="n">resource_id</span><span class="p">:</span><span class="w"> </span><span class="nc">RESOURCE_ID</span><span class="p">,</span>
+<span class="linenos">13</span><span class="w">         </span><span class="n">format</span><span class="p">:</span><span class="w"> </span><span class="nc">Format</span><span class="p">::</span><span class="n">B8G8R8A8UNORM</span><span class="p">,</span>
+<span class="linenos">14</span><span class="w">         </span><span class="n">width</span><span class="p">:</span><span class="w"> </span><span class="nc">display_info</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">width</span><span class="p">,</span>
+<span class="linenos">15</span><span class="w">         </span><span class="n">height</span><span class="p">:</span><span class="w"> </span><span class="nc">display_info</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">height</span><span class="p">,</span>
+<span class="linenos">16</span><span class="w">     </span><span class="p">})</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">17</span><span class="w">     </span><span class="n">rsp</span><span class="p">.</span><span class="n">check_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">OkNodata</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span><span class="w">     </span><span class="c1">// alloc continuous pages for the frame buffer</span>
+<span class="linenos">20</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">display_info</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">width</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">display_info</span><span class="p">.</span><span class="n">rect</span><span class="p">.</span><span class="n">height</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">21</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">frame_buffer_dma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DMA</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">pages</span><span class="p">(</span><span class="n">size</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">))</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">22</span>
+<span class="linenos">23</span><span class="w">     </span><span class="c1">// resource_attach_backing</span>
+<span class="linenos">24</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">rsp</span><span class="p">:</span><span class="w"> </span><span class="nc">CtrlHeader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">request</span><span class="p">(</span><span class="n">ResourceAttachBacking</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">25</span><span class="w">         </span><span class="n">header</span><span class="p">:</span><span class="w"> </span><span class="nc">CtrlHeader</span><span class="p">::</span><span class="n">with_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">ResourceAttachBacking</span><span class="p">),</span>
+<span class="linenos">26</span><span class="w">         </span><span class="n">resource_id</span><span class="p">:</span><span class="w"> </span><span class="nc">RESOURCE_ID</span><span class="p">,</span>
+<span class="linenos">27</span><span class="w">         </span><span class="n">nr_entries</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="linenos">28</span><span class="w">         </span><span class="n">addr</span><span class="p">:</span><span class="w"> </span><span class="nc">frame_buffer_dma</span><span class="p">.</span><span class="n">paddr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span>
+<span class="linenos">29</span><span class="w">         </span><span class="n">length</span><span class="p">:</span><span class="w"> </span><span class="nc">size</span><span class="p">,</span>
+<span class="linenos">30</span><span class="w">         </span><span class="n">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="linenos">31</span><span class="w">     </span><span class="p">})</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">32</span><span class="w">     </span><span class="n">rsp</span><span class="p">.</span><span class="n">check_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">OkNodata</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">33</span>
+<span class="linenos">34</span><span class="w">     </span><span class="c1">// map frame buffer to screen</span>
+<span class="linenos">35</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">rsp</span><span class="p">:</span><span class="w"> </span><span class="nc">CtrlHeader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">request</span><span class="p">(</span><span class="n">SetScanout</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">36</span><span class="w">         </span><span class="n">header</span><span class="p">:</span><span class="w"> </span><span class="nc">CtrlHeader</span><span class="p">::</span><span class="n">with_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">SetScanout</span><span class="p">),</span>
+<span class="linenos">37</span><span class="w">         </span><span class="n">rect</span><span class="p">:</span><span class="w"> </span><span class="nc">display_info</span><span class="p">.</span><span class="n">rect</span><span class="p">,</span>
+<span class="linenos">38</span><span class="w">         </span><span class="n">scanout_id</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="linenos">39</span><span class="w">         </span><span class="n">resource_id</span><span class="p">:</span><span class="w"> </span><span class="nc">RESOURCE_ID</span><span class="p">,</span>
+<span class="linenos">40</span><span class="w">     </span><span class="p">})</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">41</span><span class="w">     </span><span class="n">rsp</span><span class="p">.</span><span class="n">check_type</span><span class="p">(</span><span class="n">Command</span><span class="p">::</span><span class="n">OkNodata</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<span class="linenos">42</span>
+<span class="linenos">43</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">buf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">frame_buffer_dma</span><span class="p">.</span><span class="n">as_buf</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+<span class="linenos">44</span><span class="w">     </span><span class="bp">self</span><span class="p">.</span><span class="n">frame_buffer_dma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">frame_buffer_dma</span><span class="p">);</span>
+<span class="linenos">45</span><span class="w">     </span><span class="nb">Ok</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span>
+<span class="linenos">46</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p>上面的函數主要完成的工作有如下幾個步驟，其實就是驅動程序給virtio-gpu設備發控制命令，建立好顯存區域：</p>
+<ol class="arabic simple">
+<li><p>發出 <code class="docutils literal notranslate"><span class="pre">GetDisplayInfo</span></code> 命令，獲得virtio-gpu設備的顯示分辨率;</p></li>
+<li><p>發出 <code class="docutils literal notranslate"><span class="pre">ResourceCreate2D</span></code> 命令，讓設備以分辨率大小（ <code class="docutils literal notranslate"><span class="pre">width</span> <span class="pre">*height</span></code> ），像素信息（ <code class="docutils literal notranslate"><span class="pre">Red/Green/Blue/Alpha</span></code> 各佔1字節大小，即一個像素佔4字節），來配置設備顯示資源；</p></li>
+<li><p>分配 <code class="docutils literal notranslate"><span class="pre">width</span> <span class="pre">*height</span> <span class="pre">*</span> <span class="pre">4</span></code> 字節的連續物理內存空間作為顯存， 發出 <code class="docutils literal notranslate"><span class="pre">ResourceAttachBacking</span></code> 命令，讓設備把顯存附加到設備顯示資源上；</p></li>
+<li><p>發出 <code class="docutils literal notranslate"><span class="pre">SetScanout</span></code> 命令，把設備顯示資源鏈接到顯示掃描輸出上，這樣才能讓顯存的像素信息顯示出來；</p></li>
+</ol>
+<p>到這一步，才算是把virtio-gpu設備初始化完成了。做完這一步後，virtio-gpu設備和設備驅動之間的虛擬隊列接口就打通了，顯示緩衝區也建立好了，就可以進行顯存數據讀寫了。</p>
+</section>
+<section id="virtio-gpui-o">
+<h2>virtio-gpu設備的I/O操作<a class="headerlink" href="#virtio-gpui-o" title="Link to this heading">¶</a></h2>
+<p>對初始化好的virtio-gpu設備進行圖形顯示其實很簡單，主要就是兩個步驟：</p>
+<ol class="arabic simple">
+<li><p>把要顯示的像素數據寫入到顯存中；</p></li>
+<li><p>發出刷新命令，讓virtio-gpu在Qemu模擬的顯示區上顯示圖形。</p></li>
+</ol>
+<p>下面簡單代碼完成了對虛擬GPU的圖形顯示：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// virtio-drivers/src/gpu.rs</span>
+<span class="linenos"> 2</span><span class="k">fn</span><span class="w"> </span><span class="nf">virtio_gpu</span><span class="p">(</span><span class="n">header</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="n">VirtIOHeader</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">     </span><span class="o">..</span><span class="p">.</span>
+<span class="linenos"> 4</span><span class="w">     </span><span class="c1">//把像素數據寫入顯存</span>
+<span class="linenos"> 5</span><span class="w">     </span><span class="k">for</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">height</span><span class="w"> </span><span class="p">{</span><span class="w">    </span><span class="c1">//height=800</span>
+<span class="linenos"> 6</span><span class="w">         </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="n">width</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="c1">//width=1280</span>
+<span class="linenos"> 7</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos"> 8</span><span class="w">             </span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos"> 9</span><span class="w">             </span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos">10</span><span class="w">             </span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos">11</span><span class="w">         </span><span class="p">}</span>
+<span class="linenos">12</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">13</span><span class="w">     </span><span class="c1">// 發出刷新命令</span>
+<span class="linenos">14</span><span class="w">     </span><span class="n">gpu</span><span class="p">.</span><span class="n">flush</span><span class="p">().</span><span class="n">expect</span><span class="p">(</span><span class="s">&quot;failed to flush&quot;</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>這裡需要注意的是對virtio-gpu進行刷新操作比較耗時，所以我們儘量先把顯示的圖形像素值都寫入顯存中，再發出刷新命令，減少刷新命令的執行次數。</p>
+</section>
+<section id="id5">
+<h2>操作系統對接virtio-gpu設備初始化<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<p>雖然virtio-gpu設備驅動程序已經完成了，但是還需要操作系統對接virtio-gpu設備，才能真正的把virtio-gpu設備驅動程序和操作系統對接起來。這裡以侏羅獵龍操作系統 --Device OS 為例，來介紹virtio-gpu設備在操作系統中的初始化過程。其初始化過程主要包括：</p>
+<ol class="arabic simple">
+<li><p>調用virtio-drivers/gpu.rs中提供 <code class="docutils literal notranslate"><span class="pre">VirtIOGpu::new()</span></code> 方法，初始化virtio_gpu設備；</p></li>
+<li><p>建立顯存緩衝區的可變一維數組引用，便於後續寫顯存來顯示圖形；</p></li>
+<li><p>建立顯示窗口中的光標圖形；</p></li>
+<li><p>設定表示virtio_gpu設備的全局變量。</p></li>
+</ol>
+<p>先看看操作系統需要建立的表示virtio_gpu設備的全局變量 <code class="docutils literal notranslate"><span class="pre">GPU_DEVICE</span></code> ：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="w"> </span><span class="c1">// os/src/drivers/gpu/mod.rs</span>
+<span class="linenos"> 2</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">GpuDevice</span><span class="p">:</span><span class="w"> </span><span class="nb">Send</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Sync</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Any</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">     </span><span class="k">fn</span><span class="w"> </span><span class="nf">update_cursor</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span><span class="w"> </span><span class="c1">//更新光標，目前暫時沒用</span>
+<span class="linenos"> 4</span><span class="w">     </span><span class="k">fn</span><span class="w"> </span><span class="nf">get_framebuffer</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">];</span>
+<span class="linenos"> 5</span><span class="w">     </span><span class="k">fn</span><span class="w"> </span><span class="nf">flush</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span>
+<span class="linenos"> 6</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos"> 7</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">VirtIOGpuWrapper</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">     </span><span class="n">gpu</span><span class="p">:</span><span class="w"> </span><span class="nc">UPIntrFreeCell</span><span class="o">&lt;</span><span class="n">VirtIOGpu</span><span class="o">&lt;&#39;</span><span class="nb">static</span><span class="p">,</span><span class="w"> </span><span class="n">VirtioHal</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="linenos"> 9</span><span class="w">     </span><span class="n">fb</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">],</span>
+<span class="linenos">10</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">11</span><span class="w"> </span><span class="n">lazy_static</span><span class="p">::</span><span class="n">lazy_static</span><span class="o">!</span><span class="p">(</span>
+<span class="linenos">12</span><span class="w">     </span><span class="k">pub</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">ref</span><span class="w"> </span><span class="n">GPU_DEVICE</span><span class="p">:</span><span class="w"> </span><span class="nc">Arc</span><span class="o">&lt;</span><span class="k">dyn</span><span class="w"> </span><span class="n">GpuDevice</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">VirtIOGpuWrapper</span><span class="p">::</span><span class="n">new</span><span class="p">());</span>
+<span class="linenos">13</span><span class="w"> </span><span class="p">);</span>
+</pre></div>
+</div>
+<p>從上面的代碼可以看到，操作系統中表示表示virtio_gpu設備的全局變量 <code class="docutils literal notranslate"><span class="pre">GPU_DEVICE</span></code> 的類型是 <code class="docutils literal notranslate"><span class="pre">VirtIOGpuWrapper</span></code> ,封裝了來自virtio_derivers 模塊的 <code class="docutils literal notranslate"><span class="pre">VirtIOGpu</span></code> 類型，以及一維字節數組引用表示的顯存緩衝區 <code class="docutils literal notranslate"><span class="pre">fb</span></code> 。這樣，操作系統內核就可以通過 <code class="docutils literal notranslate"><span class="pre">GPU_DEVICE</span></code> 全局變量來訪問gpu_blk設備了。而操作系統對virtio_blk設備的初始化就是調用 <code class="docutils literal notranslate"><span class="pre">VirtIOGpuWrapper::&lt;VirtioHal&gt;::new()</span></code> 。</p>
+<p>當用戶態應用程序要進行圖形顯示時，至少需要得到操作系統的兩個基本圖形顯示服務。一個是得到顯存在用戶態可訪問的的內存地址，這樣應用程序可以在用戶態把表示圖形的像素值寫入顯存中；第二個是給virtio-gpu設備發出 <code class="docutils literal notranslate"><span class="pre">flush</span></code> 刷新指令，這樣virtio-gpu設備能夠更新顯示器中的圖形顯示內容。</p>
+<p>為此，操作系統在 <code class="docutils literal notranslate"><span class="pre">VirtIOGpuWrapper</span></code> 結構類型中需要實現 <code class="docutils literal notranslate"><span class="pre">GpuDevice</span></code> trait，該 trait需要實現兩個函數來支持應用程序所需要的基本顯示服務：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="w"> </span><span class="k">impl</span><span class="w"> </span><span class="n">GpuDevice</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">VirtIOGpuWrapper</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 2</span><span class="w">     </span><span class="c1">// 通知virtio-gpu設備更新圖形顯示內容</span>
+<span class="linenos"> 3</span><span class="w">     </span><span class="k">fn</span><span class="w"> </span><span class="nf">flush</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">         </span><span class="bp">self</span><span class="p">.</span><span class="n">gpu</span><span class="p">.</span><span class="n">exclusive_access</span><span class="p">().</span><span class="n">flush</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos"> 5</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos"> 6</span><span class="w">     </span><span class="c1">// 得到顯存的基於內核態虛地址的一維字節數組引用</span>
+<span class="linenos"> 7</span><span class="w">     </span><span class="k">fn</span><span class="w"> </span><span class="nf">get_framebuffer</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">         </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">fb</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">const</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos">10</span><span class="w">             </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">ptr</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">fb</span><span class="p">.</span><span class="n">len</span><span class="p">())</span>
+<span class="linenos">11</span><span class="w">         </span><span class="p">}</span>
+<span class="linenos">12</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">13</span><span class="w"> </span><span class="o">..</span><span class="p">.</span>
+</pre></div>
+</div>
+<p>接下來，看一下操作系統對virtio-gpu設備的初始化過程：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="w"> </span><span class="c1">// os/src/drivers/gpu/mod.rs</span>
+<span class="linenos"> 2</span><span class="w"> </span><span class="k">impl</span><span class="w"> </span><span class="n">VirtIOGpuWrapper</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">     </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">         </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">             </span><span class="c1">// 1. 執行virtio-drivers的gpu.rs中virto-gpu基本初始化</span>
+<span class="linenos"> 6</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">virtio</span><span class="w"> </span><span class="o">=</span>
+<span class="linenos"> 7</span><span class="w">                 </span><span class="n">VirtIOGpu</span><span class="p">::</span><span class="o">&lt;</span><span class="n">VirtioHal</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="o">*</span><span class="p">(</span><span class="n">VIRTIO7</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="n">VirtIOHeader</span><span class="p">)).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos"> 8</span><span class="w">             </span><span class="c1">// 2. 設置virtio-gpu設備的顯存，初始化顯存的一維字節數組引用</span>
+<span class="linenos"> 9</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">fbuffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">virtio</span><span class="p">.</span><span class="n">setup_framebuffer</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">10</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fbuffer</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+<span class="linenos">11</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fbuffer</span><span class="p">.</span><span class="n">as_mut_ptr</span><span class="p">();</span>
+<span class="linenos">12</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">fb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">ptr</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">);</span>
+<span class="linenos">13</span><span class="w">             </span><span class="c1">// 3. 初始化光標圖像的像素值</span>
+<span class="linenos">14</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">bmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Bmp</span><span class="p">::</span><span class="o">&lt;</span><span class="n">Rgb888</span><span class="o">&gt;</span><span class="p">::</span><span class="n">from_slice</span><span class="p">(</span><span class="n">BMP_DATA</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">15</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bmp</span><span class="p">.</span><span class="n">as_raw</span><span class="p">();</span>
+<span class="linenos">16</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
+<span class="linenos">17</span><span class="w">             </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">raw</span><span class="p">.</span><span class="n">image_data</span><span class="p">().</span><span class="n">chunks</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">18</span><span class="w">                 </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="p">.</span><span class="n">to_vec</span><span class="p">();</span>
+<span class="linenos">19</span><span class="w">                 </span><span class="n">b</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+<span class="linenos">20</span><span class="w">                 </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p">[</span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">21</span><span class="w">                     </span><span class="n">b</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mh">0x0</span><span class="p">)</span>
+<span class="linenos">22</span><span class="w">                 </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">23</span><span class="w">                     </span><span class="n">b</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mh">0xff</span><span class="p">)</span>
+<span class="linenos">24</span><span class="w">                 </span><span class="p">}</span>
+<span class="linenos">25</span><span class="w">             </span><span class="p">}</span>
+<span class="linenos">26</span><span class="w">             </span><span class="c1">// 4. 設置virtio-gpu設備的光標圖像</span>
+<span class="linenos">27</span><span class="w">             </span><span class="n">virtio</span><span class="p">.</span><span class="n">setup_cursor</span><span class="p">(</span><span class="n">b</span><span class="p">.</span><span class="n">as_slice</span><span class="p">(),</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">28</span><span class="w">             </span><span class="c1">// 5. 返回VirtIOGpuWrapper結構類型</span>
+<span class="linenos">29</span><span class="w">             </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">30</span><span class="w">                 </span><span class="n">gpu</span><span class="p">:</span><span class="w"> </span><span class="nc">UPIntrFreeCell</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">virtio</span><span class="p">),</span>
+<span class="linenos">31</span><span class="w">                 </span><span class="n">fb</span><span class="p">,</span>
+<span class="linenos">32</span><span class="w">             </span><span class="p">}</span>
+<span class="linenos">33</span><span class="w">     </span><span class="o">..</span><span class="p">.</span>
+</pre></div>
+</div>
+<p>在上述初始化過程中，我們先看到 <code class="docutils literal notranslate"><span class="pre">VIRTIO7</span></code> ，這是 Qemu模擬的virtio_gpu設備中I/O寄存器的物理內存地址， <code class="docutils literal notranslate"><span class="pre">VirtIOGpu</span></code> 需要這個地址來對 <code class="docutils literal notranslate"><span class="pre">VirtIOHeader</span></code> 數據結構所表示的virtio-gpu I/O控制寄存器進行讀寫操作，從而完成對某個具體的virtio-gpu設備的初始化過程。整個初始化過程的步驟如下：</p>
+<ol class="arabic simple">
+<li><p>執行virtio-drivers的gpu.rs中virto-gpu基本初始化</p></li>
+<li><p>設置virtio-gpu設備的顯存，初始化顯存的一維字節數組引用</p></li>
+<li><p>（可選）初始化光標圖像的像素值</p></li>
+<li><p>（可選）設置virtio-gpu設備的光標圖像</p></li>
+<li><p>返回VirtIOGpuWrapper結構類型</p></li>
+</ol>
+<p>上述步驟的第一步  <a class="reference internal" href="#term-virtio-driver-gpu-new"><span class="std std-ref">&quot;virto-gpu基本初始化&quot;</span></a> 和第二步 <a class="reference internal" href="#term-virtio-driver-gpu-setupfb"><span class="std std-ref">設置顯存</span></a> 是核心內容，都由 virtio-drivers中與具體操作系統無關的virtio-gpu裸機驅動實現，極大降低本章從操作系統的代碼複雜性。至此，我們已經完成了操作系統對 virtio-gpu設備的初始化過程，接下來，我們看一下操作系統對virtio-gpu設備的I/O處理過程。</p>
+</section>
+<section id="id6">
+<h2>操作系統對接virtio-gpu設備I/O處理<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h2>
+<p>操作系統的virtio-gpu驅動的主要功能是給操作系統提供支持，讓運行在用戶態應用能夠顯示圖形。為此，應用程序需要知道可讀寫的顯存在哪裡，並能把更新的像素值寫入顯存。另外還需要能夠通知virtio-gpu設備更新顯示內容。可以看出，這主要與操作系統的進程管理和虛存管理有直接的關係。</p>
+<p>在操作系統與virtio-drivers crate中virtio-gpu裸機驅動對接的過程中，需要注意的關鍵問題是操作系統的virtio-gpu驅動如何封裝virtio-blk裸機驅動的基本功能，完成如下服務：</p>
+<ol class="arabic simple">
+<li><p>根據virtio-gpu裸機驅動提供的顯存信息，建立應用程序訪問的用戶態顯存地址空間；</p></li>
+<li><p>實現系統調用，把用戶態顯存地址空間的基址和範圍發給應用程序；</p></li>
+<li><p>實現系統調用，把更新顯存的命令發給virtio-gpu設備。</p></li>
+</ol>
+<p>這裡我們還是做了一些簡化，即應用程序預先知道了virtio-blk的顯示分辨率為 <code class="docutils literal notranslate"><span class="pre">1280x800</span></code> ，採用的是R/G/B/Alpha 像素顯示，即一個像素點佔用4個字節。這樣整個顯存大小為 <code class="docutils literal notranslate"><span class="pre">1280x800x4=4096000</span></code> 字節，即大約4000KB，近4MB。</p>
+<p>我們先看看圖形應用程序所需要的兩個系統調用：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="w"> </span><span class="c1">// os/src/syscall/mod.rs</span>
+<span class="linenos"> 2</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">SYSCALL_FRAMEBUFFER</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2000</span><span class="p">;</span>
+<span class="linenos"> 3</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">SYSCALL_FRAMEBUFFER_FLUSH</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2001</span><span class="p">;</span>
+<span class="linenos"> 4</span><span class="w"> </span><span class="c1">// os/src/syscall/gui.rs</span>
+<span class="linenos"> 5</span><span class="w"> </span><span class="c1">// 顯存的用戶態起始虛擬地址</span>
+<span class="linenos"> 6</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">FB_VADDR</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0x10000000</span><span class="p">;</span>
+<span class="linenos"> 7</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_framebuffer</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">     </span><span class="c1">// 獲得顯存的起始物理頁幀和結束物理頁幀</span>
+<span class="linenos"> 9</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">gpu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPU_DEVICE</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+<span class="linenos">10</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">fb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">gpu</span><span class="p">.</span><span class="n">get_framebuffer</span><span class="p">();</span>
+<span class="linenos">11</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fb</span><span class="p">.</span><span class="n">len</span><span class="p">();</span>
+<span class="linenos">12</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">fb_ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PhysAddr</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="n">fb</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">).</span><span class="n">floor</span><span class="p">();</span>
+<span class="linenos">13</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">fb_end_ppn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PhysAddr</span><span class="p">::</span><span class="n">from</span><span class="p">(</span><span class="n">fb</span><span class="p">.</span><span class="n">as_ptr</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">len</span><span class="p">).</span><span class="n">ceil</span><span class="p">();</span>
+<span class="linenos">14</span><span class="w">     </span><span class="c1">// 獲取當前進程的地址空間結構 mem_set</span>
+<span class="linenos">15</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">current_process</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_process</span><span class="p">();</span>
+<span class="linenos">16</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">current_process</span><span class="p">.</span><span class="n">inner_exclusive_access</span><span class="p">();</span>
+<span class="linenos">17</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">mem_set</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">memory_set</span><span class="p">;</span>
+<span class="linenos">18</span><span class="w">     </span><span class="c1">// 把顯存的物理頁幀映射到起始地址為FB_VADDR的用戶態虛擬地址空間</span>
+<span class="linenos">19</span><span class="w">     </span><span class="n">mem_set</span><span class="p">.</span><span class="n">push_noalloc</span><span class="p">(</span>
+<span class="linenos">20</span><span class="w">         </span><span class="n">MapArea</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<span class="linenos">21</span><span class="w">             </span><span class="p">(</span><span class="n">FB_VADDR</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">).</span><span class="n">into</span><span class="p">(),</span>
+<span class="linenos">22</span><span class="w">             </span><span class="p">(</span><span class="n">FB_VADDR</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">).</span><span class="n">into</span><span class="p">(),</span>
+<span class="linenos">23</span><span class="w">             </span><span class="n">MapType</span><span class="p">::</span><span class="n">Framed</span><span class="p">,</span>
+<span class="linenos">24</span><span class="w">             </span><span class="n">MapPermission</span><span class="p">::</span><span class="n">R</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">MapPermission</span><span class="p">::</span><span class="n">W</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">MapPermission</span><span class="p">::</span><span class="n">U</span><span class="p">,</span>
+<span class="linenos">25</span><span class="w">         </span><span class="p">),</span>
+<span class="linenos">26</span><span class="w">         </span><span class="n">PPNRange</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">fb_ppn</span><span class="p">,</span><span class="w"> </span><span class="n">fb_end_ppn</span><span class="p">),</span>
+<span class="linenos">27</span><span class="w">     </span><span class="p">);</span>
+<span class="linenos">28</span><span class="w">     </span><span class="c1">// 返回起始地址為FB_VADDR</span>
+<span class="linenos">29</span><span class="w">     </span><span class="n">FB_VADDR</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">isize</span>
+<span class="linenos">30</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">31</span><span class="w"> </span><span class="c1">// 要求virtio-gpu設備刷新圖形顯示</span>
+<span class="linenos">32</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_framebuffer_flush</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">33</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">gpu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GPU_DEVICE</span><span class="p">.</span><span class="n">clone</span><span class="p">();</span>
+<span class="linenos">34</span><span class="w">     </span><span class="n">gpu</span><span class="p">.</span><span class="n">flush</span><span class="p">();</span>
+<span class="linenos">35</span><span class="w">     </span><span class="mi">0</span>
+<span class="linenos">36</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p>有了這兩個系統調用，就可以很容易建立圖形應用程序了。下面這個應用程序，可以在Qemu模擬的屏幕上顯示一個彩色的矩形。</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// user/src/bin/gui_simple.rs</span>
+<span class="linenos"> 2</span><span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">VIRTGPU_XRES</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1280</span><span class="p">;</span><span class="w"> </span><span class="c1">// 顯示分辨率的寬度</span>
+<span class="linenos"> 3</span><span class="k">pub</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">VIRTGPU_YRES</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">800</span><span class="p">;</span><span class="w">  </span><span class="c1">// 顯示分辨率的高度</span>
+<span class="linenos"> 4</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 5</span><span class="w">     </span><span class="c1">// 訪問sys_framebuffer系統調用，獲得顯存基址</span>
+<span class="linenos"> 6</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">fb_ptr</span><span class="w"> </span><span class="o">=</span><span class="n">framebuffer</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos"> 7</span><span class="w">     </span><span class="c1">// 把顯存轉換為一維字節數組</span>
+<span class="linenos"> 8</span><span class="w">     </span><span class="kd">let</span><span class="w"> </span><span class="n">fb</span><span class="o">=</span><span class="w"> </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">fb_ptr</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">VIRTGPU_XRES</span><span class="o">*</span><span class="n">VIRTGPU_YRES</span><span class="o">*</span><span class="mi">4</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">)};</span>
+<span class="linenos"> 9</span><span class="w">     </span><span class="c1">// 更新顯存的像素值</span>
+<span class="linenos">10</span><span class="w">     </span><span class="k">for</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">800</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">11</span><span class="w">         </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">1280</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">12</span><span class="w">             </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1280</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">13</span><span class="w">             </span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos">14</span><span class="w">             </span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos">15</span><span class="w">             </span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos">16</span><span class="w">         </span><span class="p">}</span>
+<span class="linenos">17</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">18</span><span class="w">     </span><span class="c1">// 訪問sys_framebuffer_flush系統調用，要求virtio-gpu設備刷新圖形顯示</span>
+<span class="linenos">19</span><span class="w">     </span><span class="n">framebuffer_flush</span><span class="p">();</span>
+<span class="linenos">20</span><span class="w">     </span><span class="mi">0</span>
+<span class="linenos">21</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>到目前為止，看到的操作系統支持工作還是比較簡單的，但其實我們還沒分析如何給應用程序提供顯存虛擬地址空間的。以前章節的操作系統支持應用程序的 <a class="reference internal" href="../chapter4/5kernel-app-spaces.html#term-vm-app-addr-space"><span class="std std-ref">用戶態地址空間</span></a> ，都是在創建應用程序對應進程的初始化過程中建立，涉及不少工作，具體包括：</p>
+<ul class="simple">
+<li><p>分配空閒 <a class="reference internal" href="../chapter4/4sv39-implementation-2.html#term-manage-phys-frame"><span class="std std-ref">物理頁幀</span></a></p></li>
+<li><p>建立 <a class="reference internal" href="../chapter4/5kernel-app-spaces.html#term-vm-memory-set"><span class="std std-ref">進程地址空間(Address Space)</span></a> 中的 <a class="reference internal" href="../chapter4/5kernel-app-spaces.html#term-vm-map-area"><span class="std std-ref">邏輯段（MemArea）</span></a></p></li>
+<li><p>建立映射物理頁幀和虛擬頁的 <a class="reference internal" href="../chapter4/4sv39-implementation-2.html#term-create-pagetable"><span class="std std-ref">頁表</span></a></p></li>
+</ul>
+<p>目前這些工作不能直接支持建立用戶態顯存地址空間。主要原因在於，用戶態顯存的物理頁幀分配和物理虛地址頁表映射，都是由virtio-gpu裸機設備驅動程序在設備初始化時完成。在圖形應用進程的創建過程中，不需要再分配顯存的物理頁幀了，只需建立顯存的用戶態虛擬地址空間。</p>
+<p>為了支持操作系統把用戶態顯存地址空間的基址發給應用程序，需要對操作系統的虛擬內存管理進行一定的擴展， 即實現 <code class="docutils literal notranslate"><span class="pre">sys_framebuffer</span></code> 系統調用中訪問的 <code class="docutils literal notranslate"><span class="pre">mem_set.push_noalloc</span></code> 新函數和其它相關函數。</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="c1">// os/src/mm/memory_set.rs</span>
+<span class="linenos"> 2</span><span class="k">impl</span><span class="w"> </span><span class="n">MemorySet</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">  </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">push_noalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">map_area</span><span class="p">:</span><span class="w"> </span><span class="nc">MapArea</span><span class="p">,</span><span class="w"> </span><span class="n">ppn_range</span><span class="p">:</span><span class="w"> </span><span class="nc">PPNRange</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 4</span><span class="w">     </span><span class="n">map_area</span><span class="p">.</span><span class="n">map_noalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">page_table</span><span class="p">,</span><span class="w"> </span><span class="n">ppn_range</span><span class="p">);</span>
+<span class="linenos"> 5</span><span class="w">     </span><span class="bp">self</span><span class="p">.</span><span class="n">areas</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">map_area</span><span class="p">);</span>
+<span class="linenos"> 6</span><span class="w">  </span><span class="p">}</span>
+<span class="linenos"> 7</span><span class="k">impl</span><span class="w"> </span><span class="n">MapArea</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">  </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">map_noalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">page_table</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">PageTable</span><span class="p">,</span><span class="n">ppn_range</span><span class="p">:</span><span class="nc">PPNRange</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 9</span><span class="w">     </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">vpn</span><span class="p">,</span><span class="n">ppn</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">iter</span><span class="p">::</span><span class="n">zip</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">vpn_range</span><span class="p">,</span><span class="n">ppn_range</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">10</span><span class="w">         </span><span class="bp">self</span><span class="p">.</span><span class="n">data_frames</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">vpn</span><span class="p">,</span><span class="w"> </span><span class="n">FrameTracker</span><span class="p">::</span><span class="n">new_noalloc</span><span class="p">(</span><span class="n">ppn</span><span class="p">));</span>
+<span class="linenos">11</span><span class="w">         </span><span class="kd">let</span><span class="w"> </span><span class="n">pte_flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PTEFlags</span><span class="p">::</span><span class="n">from_bits</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">map_perm</span><span class="p">.</span><span class="n">bits</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">12</span><span class="w">         </span><span class="n">page_table</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="n">vpn</span><span class="p">,</span><span class="w"> </span><span class="n">ppn</span><span class="p">,</span><span class="w"> </span><span class="n">pte_flags</span><span class="p">);</span>
+<span class="linenos">13</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">14</span><span class="w">  </span><span class="p">}</span>
+<span class="linenos">15</span><span class="c1">// os/src/mm/frame_allocator.rs</span>
+<span class="linenos">16</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">FrameTracker</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">17</span><span class="w">  </span><span class="k">pub</span><span class="w"> </span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">,</span>
+<span class="linenos">18</span><span class="w">  </span><span class="k">pub</span><span class="w"> </span><span class="n">nodrop</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+<span class="linenos">19</span><span class="p">}</span>
+<span class="linenos">20</span><span class="k">impl</span><span class="w"> </span><span class="n">FrameTracker</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">21</span><span class="w">  </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new_nowrite</span><span class="p">(</span><span class="n">ppn</span><span class="p">:</span><span class="w"> </span><span class="nc">PhysPageNum</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">22</span><span class="w">     </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ppn</span><span class="p">,</span><span class="w"> </span><span class="n">nodrop</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">23</span><span class="w">  </span><span class="p">}</span>
+<span class="linenos">24</span><span class="k">impl</span><span class="w"> </span><span class="nb">Drop</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">FrameTracker</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">25</span><span class="w">     </span><span class="k">fn</span><span class="w"> </span><span class="nf">drop</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">26</span><span class="w">         </span><span class="k">if</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">nodrop</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">27</span><span class="w">             </span><span class="k">return</span><span class="p">;</span>
+<span class="linenos">28</span><span class="w">         </span><span class="p">}</span>
+<span class="linenos">29</span><span class="w">         </span><span class="n">frame_dealloc</span><span class="p">(</span><span class="bp">self</span><span class="p">.</span><span class="n">ppn</span><span class="p">);</span>
+<span class="linenos">30</span><span class="w">     </span><span class="p">}</span>
+<span class="linenos">31</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>這樣，就可以實現把某一塊已分配的物理頁幀映射到進程的用戶態虛擬地址空間，並且在進程退出是否地址空間的物理頁幀時，不會把顯存的物理頁幀給釋放掉。</p>
+</section>
+<section id="id7">
+<h2>圖形化應用程序設計<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h2>
+<p>現在操作系統有了顯示的彩色圖形顯示功能，也有通過串口接收輸入的功能，我們就可以設計更加豐富多彩的應用了。這裡簡單介紹一個 <code class="docutils literal notranslate"><span class="pre">貪吃蛇</span></code> 圖形小遊戲的設計。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>&quot;貪吃蛇&quot;遊戲簡介</p>
+<p>遊戲中的元素主要有蛇和食物組成，蛇的身體是由若干個格子組成的，初始化時蛇的身體只有一格，吃了食物後會增長。食物也是一個格子，代表食物的格子位置隨機產生。遊戲的主要運行邏輯是，蛇可以移動，通過用戶輸入的字母 <code class="docutils literal notranslate"><span class="pre">asdw</span></code> 的控制蛇的上下左右移動的方向。用戶通過移動貪吃蛇，並與食物格子位置重合，來增加蛇的身體長度。用戶輸入回車鍵時，遊戲結束。</p>
+</div>
+<p>為了簡化設計，我們移植了 <code class="docutils literal notranslate"><span class="pre">embedded-graphics</span></code> 嵌入式圖形庫 <a class="footnote-reference brackets" href="#embedgraph" id="id8" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> 到侏羅獵龍操作系統中，並修改了一個基於此圖形庫的Linux圖形應用 -- embedded-snake-rs <a class="footnote-reference brackets" href="#snakegame" id="id9" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a> ，讓它在侏羅獵龍操作系統中能夠運行。</p>
+<section id="embedded-graphics">
+<h3>移植 <code class="docutils literal notranslate"><span class="pre">embedded-graphics</span></code> 嵌入式圖形庫<a class="headerlink" href="#embedded-graphics" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">embedded-graphics</span></code> 嵌入式圖形庫給出了很詳細的移植說明， 主要是實現 <code class="docutils literal notranslate"><span class="pre">embedded_graphics_core::draw_target::DrawTarget</span></code> trait中的函數接口 <code class="docutils literal notranslate"><span class="pre">fn</span> <span class="pre">draw_iter&lt;I&gt;(&amp;mut</span> <span class="pre">self,</span> <span class="pre">pixels:</span> <span class="pre">I)</span></code> 。為此需要為圖形應用建立一個能夠表示顯存、像素點特徵和顯示區域的數據結構 <code class="docutils literal notranslate"><span class="pre">Display</span></code> 和創建函數 <code class="docutils literal notranslate"><span class="pre">new()</span></code> ：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Display</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 2</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="nc">Size</span><span class="p">,</span>
+<span class="linenos"> 3</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">point</span><span class="p">:</span><span class="w"> </span><span class="nc">Point</span><span class="p">,</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">fb</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">&#39;</span><span class="nb">static</span><span class="w"> </span><span class="nc">mut</span><span class="w"> </span><span class="p">[</span><span class="kt">u8</span><span class="p">],</span>
+<span class="linenos"> 5</span><span class="p">}</span>
+<span class="linenos"> 6</span><span class="k">impl</span><span class="w"> </span><span class="n">Display</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="n">size</span><span class="p">:</span><span class="w"> </span><span class="nc">Size</span><span class="p">,</span><span class="w"> </span><span class="n">point</span><span class="p">:</span><span class="w"> </span><span class="nc">Point</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Self</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">fb_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">framebuffer</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">;</span>
+<span class="linenos"> 9</span><span class="w">        </span><span class="fm">println!</span><span class="p">(</span>
+<span class="linenos">10</span><span class="w">            </span><span class="s">&quot;Hello world from user mode program! 0x{:X} , len {}&quot;</span><span class="p">,</span>
+<span class="linenos">11</span><span class="w">            </span><span class="n">fb_ptr</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">VIRTGPU_LEN</span>
+<span class="linenos">12</span><span class="w">        </span><span class="p">);</span>
+<span class="linenos">13</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">fb</span><span class="w"> </span><span class="o">=</span>
+<span class="linenos">14</span><span class="w">            </span><span class="k">unsafe</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">slice</span><span class="p">::</span><span class="n">from_raw_parts_mut</span><span class="p">(</span><span class="n">fb_ptr</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="o">*</span><span class="k">mut</span><span class="w"> </span><span class="kt">u8</span><span class="p">,</span><span class="w"> </span><span class="n">VIRTGPU_LEN</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span><span class="p">)</span><span class="w"> </span><span class="p">};</span>
+<span class="linenos">15</span><span class="w">        </span><span class="bp">Self</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">point</span><span class="p">,</span><span class="w"> </span><span class="n">fb</span><span class="w"> </span><span class="p">}</span>
+<span class="linenos">16</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">17</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>在這個 <code class="docutils literal notranslate"><span class="pre">Display</span></code> 結構的基礎上，我們就可以實現 <code class="docutils literal notranslate"><span class="pre">DrawTarget</span></code> trait 要求的函數：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">impl</span><span class="w"> </span><span class="n">OriginDimensions</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Display</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 2</span><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Size</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 3</span><span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">size</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos"> 5</span><span class="p">}</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="k">impl</span><span class="w"> </span><span class="n">DrawTarget</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Display</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rgb888</span><span class="p">;</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="nc">Error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">core</span><span class="p">::</span><span class="n">convert</span><span class="p">::</span><span class="n">Infallible</span><span class="p">;</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="w">    </span><span class="k">fn</span><span class="w"> </span><span class="nf">draw_iter</span><span class="o">&lt;</span><span class="n">I</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">pixels</span><span class="p">:</span><span class="w"> </span><span class="nc">I</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="p">(),</span><span class="w"> </span><span class="bp">Self</span><span class="p">::</span><span class="n">Error</span><span class="o">&gt;</span>
+<span class="linenos">12</span><span class="w">    </span><span class="k">where</span>
+<span class="linenos">13</span><span class="w">        </span><span class="n">I</span><span class="p">:</span><span class="w"> </span><span class="nb">IntoIterator</span><span class="o">&lt;</span><span class="n">Item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">embedded_graphics</span><span class="p">::</span><span class="n">Pixel</span><span class="o">&lt;</span><span class="bp">Self</span><span class="p">::</span><span class="n">Color</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="linenos">14</span><span class="w">    </span><span class="p">{</span>
+<span class="linenos">15</span><span class="w">        </span><span class="n">pixels</span><span class="p">.</span><span class="n">into_iter</span><span class="p">().</span><span class="n">for_each</span><span class="p">(</span><span class="o">|</span><span class="n">px</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">16</span><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="bp">self</span><span class="p">.</span><span class="n">point</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">px</span><span class="p">.</span><span class="mf">0.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">VIRTGPU_XRES</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">point</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">px</span><span class="p">.</span><span class="mf">0.</span><span class="n">x</span><span class="p">)</span>
+<span class="linenos">17</span><span class="w">                </span><span class="k">as</span><span class="w"> </span><span class="kt">usize</span>
+<span class="linenos">18</span><span class="w">                </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span>
+<span class="linenos">19</span><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">fb</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">20</span><span class="w">                </span><span class="k">return</span><span class="p">;</span>
+<span class="linenos">21</span><span class="w">            </span><span class="p">}</span>
+<span class="linenos">22</span><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">px</span><span class="p">.</span><span class="mf">1.</span><span class="n">b</span><span class="p">();</span>
+<span class="linenos">23</span><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">px</span><span class="p">.</span><span class="mf">1.</span><span class="n">g</span><span class="p">();</span>
+<span class="linenos">24</span><span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">fb</span><span class="p">[</span><span class="n">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">px</span><span class="p">.</span><span class="mf">1.</span><span class="n">r</span><span class="p">();</span>
+<span class="linenos">25</span><span class="w">        </span><span class="p">});</span>
+<span class="linenos">26</span><span class="w">        </span><span class="n">framebuffer_flush</span><span class="p">();</span>
+<span class="linenos">27</span><span class="w">        </span><span class="nb">Ok</span><span class="p">(())</span>
+<span class="linenos">28</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">29</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>上述的 <code class="docutils literal notranslate"><span class="pre">draw_iter()</span></code> 函數實現了對一個由像素元素組成的顯示區域的繪製迭代器，將迭代器中的像素元素繪製到 <code class="docutils literal notranslate"><span class="pre">Display</span></code> 結構中的顯存中，並調用 <code class="docutils literal notranslate"><span class="pre">framebuffer_flush()</span></code> 函數將顯存中的內容刷新到屏幕上。這樣， <code class="docutils literal notranslate"><span class="pre">embedded-graphics</span></code> 嵌入式圖形庫在侏羅獵龍操作系統的移植任務就完成了。</p>
+</section>
+<section id="id10">
+<h3>實現貪吃蛇遊戲圖形應用<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">embedded-snake-rs</span></code> 的具體實現大約有200多行代碼，提供了一系列的數據結構，主要的數據結構（包含相關方法實現）包括：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ScaledDisplay</span></code> ：封裝了 <code class="docutils literal notranslate"><span class="pre">Dislpay</span></code> 並支持顯示大小可縮放的方塊</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Food</span></code> ：會在隨機位置產生並定期消失的&quot;食物&quot;方塊</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Snake</span></code> : &quot;貪吃蛇&quot;方塊，長度由一系列的方塊組成，可以通過鍵盤控制方向，碰到食物會增長</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SnakeGame</span></code> ：食物和貪吃蛇的遊戲顯示配置和遊戲狀態</p></li>
+</ul>
+<p>有了上述事先準備的數據結構，我們就可以實現貪吃蛇遊戲的主體邏輯了。</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos"> 2</span><span class="w">    </span><span class="c1">// 創建具有virtio-gpu設備顯示內存虛地址的Display結構</span>
+<span class="linenos"> 3</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">disp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Display</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">Size</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">1280</span><span class="p">,</span><span class="w"> </span><span class="mi">800</span><span class="p">),</span><span class="w"> </span><span class="n">Point</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">));</span>
+<span class="linenos"> 4</span><span class="w">    </span><span class="c1">// 初始化遊戲顯示元素的配置：紅色的蛇、黃色的食物，方格大小為20個像素點</span>
+<span class="linenos"> 5</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">game</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SnakeGame</span><span class="p">::</span><span class="o">&lt;</span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="n">Rgb888</span><span class="o">&gt;</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">1280</span><span class="p">,</span><span class="w"> </span><span class="mi">800</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="n">Rgb888</span><span class="p">::</span><span class="n">RED</span><span class="p">,</span><span class="w"> </span><span class="n">Rgb888</span><span class="p">::</span><span class="n">YELLOW</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">);</span>
+<span class="linenos"> 6</span><span class="w">    </span><span class="c1">// 清屏</span>
+<span class="linenos"> 7</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">disp</span><span class="p">.</span><span class="n">clear</span><span class="p">(</span><span class="n">Rgb888</span><span class="p">::</span><span class="n">BLACK</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos"> 8</span><span class="w">    </span><span class="c1">// 啟動遊戲循環</span>
+<span class="linenos"> 9</span><span class="w">    </span><span class="k">loop</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">10</span><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">key_pressed</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">11</span><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getchar</span><span class="p">();</span>
+<span class="linenos">12</span><span class="w">            </span><span class="k">match</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">13</span><span class="w">                </span><span class="n">LF</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">break</span><span class="p">,</span>
+<span class="linenos">14</span><span class="w">                </span><span class="n">CR</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">break</span><span class="p">,</span>
+<span class="linenos">15</span><span class="w">                </span><span class="c1">// 調整蛇行進方向</span>
+<span class="linenos">16</span><span class="w">                </span><span class="sc">b&#39;w&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">game</span><span class="p">.</span><span class="n">set_direction</span><span class="p">(</span><span class="n">Direction</span><span class="p">::</span><span class="n">Up</span><span class="p">),</span>
+<span class="linenos">17</span><span class="w">                </span><span class="sc">b&#39;s&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">game</span><span class="p">.</span><span class="n">set_direction</span><span class="p">(</span><span class="n">Direction</span><span class="p">::</span><span class="n">Down</span><span class="p">),</span>
+<span class="linenos">18</span><span class="w">                </span><span class="sc">b&#39;a&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">game</span><span class="p">.</span><span class="n">set_direction</span><span class="p">(</span><span class="n">Direction</span><span class="p">::</span><span class="n">Left</span><span class="p">),</span>
+<span class="linenos">19</span><span class="w">                </span><span class="sc">b&#39;d&#39;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">game</span><span class="p">.</span><span class="n">set_direction</span><span class="p">(</span><span class="n">Direction</span><span class="p">::</span><span class="n">Right</span><span class="p">),</span>
+<span class="linenos">20</span><span class="w">                </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(),</span>
+<span class="linenos">21</span><span class="w">            </span><span class="p">}</span>
+<span class="linenos">22</span><span class="w">        </span><span class="p">}</span>
+<span class="linenos">23</span><span class="w">        </span><span class="c1">//繪製遊戲界面</span>
+<span class="linenos">24</span><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">disp</span><span class="p">.</span><span class="n">clear</span><span class="p">(</span><span class="n">Rgb888</span><span class="p">::</span><span class="n">BLACK</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<span class="linenos">25</span><span class="w">        </span><span class="n">game</span><span class="p">.</span><span class="n">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">disp</span><span class="p">);</span>
+<span class="linenos">26</span><span class="w">        </span><span class="c1">//暫停一小會</span>
+<span class="linenos">27</span><span class="w">        </span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="linenos">28</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">29</span><span class="w">    </span><span class="mi">0</span>
+<span class="linenos">30</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>這裡看到，為了判斷通過串口輸入的用戶是否按鍵，我們擴展了一個系統調用 <code class="docutils literal notranslate"><span class="pre">sys_key_pressed</span></code> ：</p>
+<div class="highlight-Rust notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="c1">// os/src/syscall/input.rs</span>
+<span class="linenos">2</span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sys_key_pressed</span><span class="p">()</span><span class="w">  </span><span class="p">-&gt;</span><span class="w"> </span><span class="kt">isize</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">3</span><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">res</span><span class="w"> </span><span class="o">=!</span><span class="n">UART</span><span class="p">.</span><span class="n">read_buffer_is_empty</span><span class="p">();</span>
+<span class="linenos">4</span><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">res</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">5</span><span class="w">        </span><span class="mi">1</span>
+<span class="linenos">6</span><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="linenos">7</span><span class="w">        </span><span class="mi">0</span>
+<span class="linenos">8</span><span class="w">    </span><span class="p">}</span>
+<span class="linenos">9</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>這樣，我們結合串口和 <code class="docutils literal notranslate"><span class="pre">virtio-gpu</span></code> 兩種外設，並充分利用已有的Rust庫，設計實現了一個 <code class="docutils literal notranslate"><span class="pre">貪吃蛇</span></code> 小遊戲（如下圖所示）。至此，基於侏羅獵龍操作系統的圖形應用開發任務就完成了。</p>
+<a class="reference internal image-reference" href="../_images/gui-snake.png" id="gui-snake"><img alt="../_images/gui-snake.png" class="align-center" id="gui-snake" src="../_images/gui-snake.png" style="width: 385.5px; height: 247.5px;" />
+</a>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="embedgraph" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id8">1</a><span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://github.com/embedded-graphics/embedded-graphics">https://github.com/embedded-graphics/embedded-graphics</a></p>
+</aside>
+<aside class="footnote brackets" id="snakegame" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id9">2</a><span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://github.com/libesz/embedded-snake-rs">https://github.com/libesz/embedded-snake-rs</a></p>
+</aside>
+</aside>
+</section>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="4exercise.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">練習</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="2device-driver-3.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">virtio_blk塊設備驅動程序</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020-2022, Yu Chen, Yifan Wu
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">virtio_gpu設備驅動程序</a><ul>
+<li><a class="reference internal" href="#id1">本節導讀</a></li>
+<li><a class="reference internal" href="#id2">virtio-gpu驅動程序</a></li>
+<li><a class="reference internal" href="#id3">virtio-gpu設備的關鍵數據結構</a></li>
+<li><a class="reference internal" href="#id4">初始化virtio-gpu設備</a></li>
+<li><a class="reference internal" href="#virtio-gpui-o">virtio-gpu設備的I/O操作</a></li>
+<li><a class="reference internal" href="#id5">操作系統對接virtio-gpu設備初始化</a></li>
+<li><a class="reference internal" href="#id6">操作系統對接virtio-gpu設備I/O處理</a></li>
+<li><a class="reference internal" href="#id7">圖形化應用程序設計</a><ul>
+<li><a class="reference internal" href="#embedded-graphics">移植 <code class="docutils literal notranslate"><span class="pre">embedded-graphics</span></code> 嵌入式圖形庫</a></li>
+<li><a class="reference internal" href="#id10">實現貪吃蛇遊戲圖形應用</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=ea36bcad"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script kind="utterances">
+
+    var commentsRunWhenDOMLoaded = cb => {
+    if (document.readyState != 'loading') {
+        cb()
+    } else if (document.addEventListener) {
+        document.addEventListener('DOMContentLoaded', cb)
+    } else {
+        document.attachEvent('onreadystatechange', function() {
+        if (document.readyState == 'complete') cb()
+        })
+    }
+}
+
+var addUtterances = () => {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://utteranc.es/client.js";
+    script.async = "async";
+
+    script.setAttribute("repo", "rcore-os/rCore-Tutorial-Book-v3");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "github-light");
+    script.setAttribute("label", "comments");
+    script.setAttribute("crossorigin", "anonymous");
+
+    sections = document.querySelectorAll("div.section");
+    if (sections !== null) {
+        section = sections[sections.length-1];
+        section.appendChild(script);
+    }
+}
+commentsRunWhenDOMLoaded(addUtterances);
+</script>
+    <script src="../_static/translations.js?v=beaddf03"></script>
+    <script src="../_static/mermaid.js"></script>
+    </body>
+</html>
